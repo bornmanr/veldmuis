@@ -12,7 +12,7 @@ phase="${1:-all}"
 target_root="${2:-}"
 graphics_choice="${3:-all-open-source}"
 extras_choice="${4:-}"
-live_repo_root="/opt/veldmuis/repo"
+veldmuis_mirrorlist="/etc/pacman.d/veldmuis-mirrorlist"
 installer_package_sets="/usr/lib/veldmuis/installer-package-sets.sh"
 state_dir="/tmp/veldmuis-calamares"
 pacman_conf="${state_dir}/pacman.conf"
@@ -184,11 +184,11 @@ Include = ${arch_mirrorlist}
 
 [veldmuis-core]
 SigLevel = Required DatabaseRequired
-Server = file://${live_repo_root}/veldmuis-core/os/\$arch
+Include = ${veldmuis_mirrorlist}
 
 [veldmuis-extra]
 SigLevel = Required DatabaseRequired
-Server = file://${live_repo_root}/veldmuis-extra/os/\$arch
+Include = ${veldmuis_mirrorlist}
 EOF
 }
 
@@ -433,9 +433,8 @@ initial_target_packages() {
 validate_environment() {
   [[ -n "${target_root}" ]] || die "Missing target root argument."
   [[ -d "${target_root}" ]] || die "Target root does not exist: ${target_root}"
-  [[ -s "${live_repo_root}/veldmuis-core/os/x86_64/veldmuis-core.db.tar.gz" && \
-    -s "${live_repo_root}/veldmuis-extra/os/x86_64/veldmuis-extra.db.tar.gz" ]] || \
-    die "Embedded Veldmuis repositories are incomplete at ${live_repo_root}"
+  [[ -s "${veldmuis_mirrorlist}" ]] || \
+    die "Veldmuis mirrorlist is missing from the live environment: ${veldmuis_mirrorlist}"
   [[ -f /usr/share/pacman/keyrings/veldmuis.gpg ]] || \
     die "Veldmuis keyring is missing from the live environment."
   [[ -r "${installer_package_sets}" ]] || \

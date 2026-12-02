@@ -87,9 +87,9 @@ Collect these logs from the live session:
 /tmp/veldmuis-calamares-bootstrap.log
 ```
 
-The current installer is a network installer for Arch packages. It embeds
-Veldmuis repositories, but Arch packages are resolved from Arch mirrors during
-installation. Check:
+The current installer is a network installer. It resolves both Veldmuis and
+Arch packages from their signed network repositories during installation, so
+the live session needs working networking before the install starts. Check:
 
 - Network is connected in the live session.
 - DNS resolution works.

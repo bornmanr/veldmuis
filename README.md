@@ -66,9 +66,10 @@ include Discover, Flatpak, Steam, Lutris, Discord, qBittorrent, or Syncthing;
 those are either absent from the default install or exposed through optional
 metapackages.
 
-The current ISO embeds the signed Veldmuis package repositories used by the
-installer. Arch packages are still resolved from Arch mirrors during
-installation, so the public image is a network installer.
+The live image only ships the installer session. During installation, the
+installer resolves both Veldmuis and Arch packages from their signed
+repositories over the network, so the public image is a network installer and
+does not embed a package repository.
 
 ## Official Links
 

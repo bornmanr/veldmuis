@@ -84,58 +84,6 @@ validate_release_tag() {
   [[ "${normalized}" == "${date_part}" ]]
 }
 
-validate_embedded_repository() {
-  local repo_name="$1"
-  local repo_dir="${2:-${repo_file_root}/${repo_name}/os/x86_64}"
-  local database_path=""
-  local signature_path=""
-  local database_found=0
-
-  for database_path in \
-    "${repo_dir}/${repo_name}.db.tar.gz" \
-    "${repo_dir}/${repo_name}.db"
-  do
-    [[ -e "${database_path}" ]] || continue
-    database_found=1
-    signature_path="${database_path}.sig"
-
-    [[ -s "${database_path}" ]] || {
-      echo "Embedded Veldmuis repository database is empty: ${database_path}" >&2
-      exit 1
-    }
-    [[ -s "${signature_path}" ]] || {
-      echo "Embedded Veldmuis repository database signature not found: ${signature_path}" >&2
-      exit 1
-    }
-
-    gpgv --keyring "${veldmuis_keyring_root}/veldmuis.gpg" \
-      "${signature_path}" "${database_path}" || {
-      echo "Embedded Veldmuis repository database signature is invalid: ${database_path}" >&2
-      exit 1
-    }
-  done
-
-  (( database_found == 1 )) || {
-    echo "Embedded Veldmuis repository database not found: ${repo_name}" >&2
-    exit 1
-  }
-}
-
-normalize_embedded_repository_aliases() {
-  local repo_name="$1"
-  local repo_dir="${embedded_repo_root}/${repo_name}/os/x86_64"
-  local database_path="${repo_dir}/${repo_name}.db.tar.gz"
-  local signature_path="${database_path}.sig"
-
-  [[ -s "${database_path}" && -s "${signature_path}" ]] || {
-    echo "Embedded Veldmuis repository source pair is incomplete: ${repo_name}" >&2
-    exit 1
-  }
-
-  install -m0644 "${database_path}" "${repo_dir}/${repo_name}.db"
-  install -m0644 "${signature_path}" "${repo_dir}/${repo_name}.db.sig"
-}
-
 cleanup_mounts_under() {
   local mount_root="$1"
   local -a mountpoints=()
@@ -251,7 +199,6 @@ require_cmd find
 require_cmd findmnt
 require_cmd umount
 require_cmd gpg
-require_cmd gpgv
 require_cmd date
 require_cmd sha256sum
 require_cmd stat
@@ -300,22 +247,6 @@ sed -i "s|@VELDMUIS_ISO_VERSION@|${release_tag}|g" "${profile_work}/profiledef.s
 
 trap restore_build_ownership EXIT
 
-# Stage only the repositories used by the network installer. This keeps
-# unrelated files under repos/ from entering the image.
-embedded_repo_root="${profile_work}/airootfs/opt/veldmuis/repo"
-rm -rf "${embedded_repo_root}"
-install -d -m0755 "${embedded_repo_root}"
-for repo_name in veldmuis-core veldmuis-extra; do
-  cp -a "${repo_file_root}/${repo_name}" "${embedded_repo_root}/${repo_name}"
-done
-for repo_name in veldmuis-core veldmuis-extra; do
-  normalize_embedded_repository_aliases "${repo_name}"
-done
-for repo_name in veldmuis-core veldmuis-extra; do
-  validate_embedded_repository \
-    "${repo_name}" "${embedded_repo_root}/${repo_name}/os/x86_64"
-done
-
 rm -rf "${pacman_gpgdir}"
 mkdir -p "${pacman_gpgdir}"
 if [[ -d /etc/pacman.d/gnupg ]]; then
@@ -337,8 +268,9 @@ pacman-key --gpgdir "${pacman_gpgdir}" \
 pacman-key --gpgdir "${pacman_gpgdir}" --updatedb >/dev/null
 
 # Local Veldmuis packages are rebuilt in-place during development, so purge any
-# cached copies before mkarchiso installs from the embedded repo. Otherwise
-# pacman can reuse an older package file with a newer detached signature.
+# cached copies before mkarchiso installs from the local repository tree.
+# Otherwise pacman can reuse an older package file with a newer detached
+# signature.
 purge_cached_local_packages
 
 repo_file_root_escaped="$(printf '%s' "${repo_file_root}" | sed 's/[&|]/\\&/g')"
