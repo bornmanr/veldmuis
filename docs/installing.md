@@ -178,8 +178,12 @@ lists, so an application you do not want is not pulled in:
 | Syncthing | `veldmuis-sync` (Syncthing, setup helper, Firefox bookmark) |
 | Visual Studio Code | `veldmuis-development` (Visual Studio Code, GitHub CLI) |
 | Dotfiles restore | `veldmuis-dotfiles` (chezmoi and the restore helper) |
+| muis | `veldmuis-muis` (optional Veldmuis terminal) |
 | opencode | `opencode` |
 | Codex CLI | `openai-codex` |
+
+Konsole is the default terminal and is always installed with the base desktop.
+muis is optional and is added only when its row is selected.
 
 Steam, Lutris, and Discord used to be one grouped Gaming selection that
 installed the `veldmuis-gaming` metapackage. The installer now installs them

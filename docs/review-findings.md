@@ -51,7 +51,7 @@ Tick the checkbox only when the fix is merged and verified.
 | R11 | Raise the minimum RAM to 8 GiB; keep no swap. | Done in PR #101 |
 | R12 | Leave the opt-in sync integration as-is and document the caveat; downgrade to P3. | Done in PR #107 |
 | R13 | Keep the `/etc/os-release` override, add `VERSION_ID=rolling`, document `/usr/lib`. | Done in PR #105 |
-| R14 | Make muis the default terminal everywhere; ship konsole next to it as the extra terminal instead of removing it entirely. | Done in PR #106; konsole restored to `veldmuis-common` |
+| R14 | Make muis the default terminal everywhere; ship konsole next to it as the extra terminal instead of removing it entirely. | Done in PR #106; later superseded: konsole is the default and muis is installer-optional |
 | R15 | Document the Arch database-signature limitation in `SECURITY.md`. | Done in PR #107 |
 | R16 | Deferred: handle the independent trust anchor through the website at the end. | Deferred |
 | R17 | Disable Actions PR approval and enable Dependabot alerts/security updates. | Done in repository settings |
@@ -406,9 +406,9 @@ friendlier on a live image.
 
 **Resolution**
 
-`veldmuis-common` ships both `veldmuis-muis` and `konsole`, so the live image and
-every default install have a GUI terminal. `muis` remains the KDE default
-terminal; `konsole` is the familiar extra one.
+`veldmuis-common` ships `konsole`, so the live image and every default install
+have a GUI terminal. `konsole` is the KDE default terminal; `muis` is optional
+and installed only when selected on the Calamares Extras page.
 
 **Recommended fix**
 
