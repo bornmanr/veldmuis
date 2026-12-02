@@ -87,7 +87,6 @@ declare -ag veldmuis_installer_dotfiles_packages=(
 declare -ag veldmuis_installer_opencode_packages=(opencode)
 declare -ag veldmuis_installer_codex_packages=(openai-codex)
 
-# The installer always provides the Veldmuis terminal.
-declare -ag veldmuis_installer_terminal_packages=(
-  veldmuis-muis
-)
+# Optional terminal. Konsole is part of veldmuis-common and stays the default;
+# muis is installed only when the Extras page selects it.
+declare -ag veldmuis_installer_muis_packages=(veldmuis-muis)

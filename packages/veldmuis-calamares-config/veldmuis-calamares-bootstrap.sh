@@ -112,7 +112,7 @@ normalize_extras_choice() {
   IFS=',' read -r -a extras <<<"${extras_choice}"
   for extra in "${extras[@]}"; do
     case "${extra}" in
-      gaming|steam|lutris|discord|qbittorrent|syncthing|code|dotfiles|opencode|codex)
+      gaming|steam|lutris|discord|qbittorrent|syncthing|code|dotfiles|muis|opencode|codex)
         validated+=("${extra}")
         ;;
       ""|None)
@@ -381,16 +381,15 @@ selected_extras_packages() {
   if extras_has dotfiles; then
     printf '%s\n' "${veldmuis_installer_dotfiles_packages[@]}"
   fi
+  if extras_has muis; then
+    printf '%s\n' "${veldmuis_installer_muis_packages[@]}"
+  fi
   if extras_has opencode; then
     printf '%s\n' "${veldmuis_installer_opencode_packages[@]}"
   fi
   if extras_has codex; then
     printf '%s\n' "${veldmuis_installer_codex_packages[@]}"
   fi
-}
-
-selected_terminal_packages() {
-  printf '%s\n' "${veldmuis_installer_terminal_packages[@]}"
 }
 
 append_packages_from() {
@@ -406,7 +405,6 @@ append_packages_from() {
 base_phase_packages() {
   PACKAGE_BATCH=("${veldmuis_installer_base_packages[@]}")
   append_packages_from cpu_microcode_packages
-  append_packages_from selected_terminal_packages
   printf '%s\n' "${PACKAGE_BATCH[@]}"
 }
 

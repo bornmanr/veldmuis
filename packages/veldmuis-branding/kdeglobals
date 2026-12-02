@@ -1,8 +1,8 @@
 [General]
 AccentColor=229,156,63
 LastUsedCustomAccentColor=229,156,63
-TerminalApplication=muis
-TerminalService=muis.desktop
+TerminalApplication=konsole
+TerminalService=konsole.desktop
 
 [KDE]
 DefaultDarkLookAndFeel=org.veldmuis.desktop

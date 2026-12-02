@@ -155,14 +155,14 @@ It also installs the Veldmuis `mpv` configuration.
 
 ## Terminal
 
-`veldmuis-common` ships two terminal emulators: `konsole`, the familiar KDE
-terminal, and `muis`, the Veldmuis terminal. Both land on the live image and in
-every default install.
+`veldmuis-common` ships `konsole`, the familiar KDE terminal, as the default
+terminal. `kdeglobals` sets `TerminalApplication=konsole`, so "Open Terminal",
+the taskbar launcher, and the Calamares installer use it. Konsole lands on the
+live image and in every default install.
 
-`muis` is the default: `kdeglobals` sets `TerminalApplication=muis`, so "Open
-Terminal", the taskbar launcher, and the Calamares installer use it. `konsole`
-is there for anyone who wants a plain KDE terminal, without having to learn the
-muis-specific keys; it only starts when picked from the menu.
+`muis`, the Veldmuis terminal, is optional. The Calamares Extras page installs
+`veldmuis-muis` only when it is selected, and the package can also be installed
+later with pacman.
 
 `veldmuis-muis` repackages the prebuilt binaries from the latest signed muis
 GitHub release. `development/resolve-muis-release.sh` verifies the release
