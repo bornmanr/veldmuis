@@ -165,7 +165,7 @@ request is opened with the `VELDMUIS_SYNC_TOKEN` repository secret so its checks
 run without an approval prompt.
 
 `veldmuis-skemer` is part of `veldmuis-common` and the installer base package
-set, so the live image and every default install include it. The
+set, so every default install includes it. The
 `Skemer Release Watch` workflow pins new signed releases on the
 `chore/skemer-release-pin` branch.
 
@@ -224,11 +224,11 @@ The ISO build requires:
 - a built local `repos/` tree
 - Veldmuis keyring files under `packages/veldmuis-keyring/`
 
-The script copies the local repositories into the live image at:
-
-```text
-/opt/veldmuis/repo/
-```
+The script uses the local repositories from `repos/` as the package source when
+`mkarchiso` builds the live image. The repositories are not copied into the
+image; the installer fetches signed Veldmuis packages from
+`https://packages.veldmuislinux.org/` at install time, the same source an
+installed system uses.
 
 Local ISO output is written outside the repository, under the workspace-level
 build directory:

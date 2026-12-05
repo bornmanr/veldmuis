@@ -3,9 +3,27 @@ amd-ucode
 intel-ucode
 mkinitcpio-archiso
 
+# Live base: kernel, firmware, NetworkManager, sudo and the filesystem tools
+# Calamares uses. The live image installs the target system over the network,
+# so it does not carry the target desktop or its applications.
+veldmuis-base
+
 # Installer live-session requirements
 reflector
+veldmuis-release
+veldmuis-branding
+veldmuis-displaymanager
 veldmuis-calamares-config
 
-# Current Veldmuis install targets
-veldmuis-desktop
+# Filesystem and boot tools Calamares invokes directly.
+e2fsprogs
+efibootmgr
+mdadm
+parted
+
+# Minimal Plasma session for the installer.
+plasma-desktop
+plasma-nm
+kscreen
+konsole
+noto-fonts

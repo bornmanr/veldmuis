@@ -157,8 +157,8 @@ It also installs the Veldmuis `mpv` configuration.
 
 `veldmuis-common` ships `konsole`, the familiar KDE terminal, as the default
 terminal. `kdeglobals` sets `TerminalApplication=konsole`, so "Open Terminal",
-the taskbar launcher, and the Calamares installer use it. Konsole lands on the
-live image and in every default install.
+the taskbar launcher, and the Calamares installer use it. Konsole is part of the
+minimal live session and every default install.
 
 `muis`, the Veldmuis terminal, is optional. The Calamares Extras page installs
 `veldmuis-muis` only when it is selected, and the package can also be installed
@@ -183,8 +183,8 @@ Skemer release and installs `skemer`, the privileged `skemer-helper`, the
 D-Bus/polkit files, the desktop entry, and the `veldmuis-update` symlink.
 
 The package is part of `veldmuis-common` and the installer base package set, so
-the live image and every default install include it. The
-`Skemer Release Watch` workflow verifies a release against the vendored key in
+every default install includes it. It is not part of the minimal live session.
+The `Skemer Release Watch` workflow verifies a release against the vendored key in
 `development/skemer-keyring/`, then opens a pull request that pins the version
 and checksum in `packages/veldmuis-skemer/PKGBUILD`; merging it triggers the
 package refresh.
@@ -324,5 +324,6 @@ It then adds:
 - Optional applications: Steam, Lutris, Discord (each individually), qBittorrent,
   Syncthing, Visual Studio Code, dotfiles restore, opencode, and Codex CLI.
 
-Current ISO behavior: Veldmuis repositories are embedded in the ISO, while
-Arch packages are still resolved from Arch mirrors during installation.
+Current ISO behavior: the installer resolves both Veldmuis and Arch packages
+from their signed network repositories during installation. The ISO does not
+embed a package repository.

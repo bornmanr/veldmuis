@@ -51,17 +51,16 @@ signatures on both packages and repository databases.
 
 ## ISO Layer
 
-`development/build-archiso.sh` copies the current local `repos/` tree into the
-archiso profile before running `mkarchiso`. The live image therefore includes
-the signed Veldmuis repositories under:
+`development/build-archiso.sh` points `mkarchiso` at the current local `repos/`
+tree so the live packages are resolved from the signed Veldmuis repositories
+during the build. Nothing from `repos/` is copied into the image. The live
+environment contains only the installer session: the kernel, firmware, a
+minimal Plasma desktop, Calamares and the Veldmuis installer packages. It does
+not carry the target desktop or its applications.
 
-```text
-/opt/veldmuis/repo/
-```
-
-The ISO profile is UEFI-only and uses systemd-boot loader entries. The live
-session exposes Calamares as the graphical installer, which installs over the
-network.
+The ISO profile is UEFI-only and uses systemd-boot loader entries. Calamares
+resolves both Veldmuis and Arch packages from their signed network repositories
+during installation, so the image is a network installer.
 
 ## Installer Layer
 

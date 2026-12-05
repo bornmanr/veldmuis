@@ -7,8 +7,8 @@ live/install ISO.
 
 - UEFI-only ISO boot.
 - `systemd-boot` loader entries.
-- Local `veldmuis-core` and `veldmuis-extra` package repositories embedded into
-  the live image by the build helper.
+- A minimal live session: kernel, firmware, Plasma, Konsole and Calamares. The
+  target desktop and its applications are not installed into the live image.
 - Calamares exposed as the graphical installer in the live Plasma session.
 - Normal and safe-graphics live boot entries.
 
@@ -16,8 +16,8 @@ live/install ISO.
 
 - The live session uses a passwordless `live` user for installer convenience.
   This is live-media-only behavior.
-- The ISO embeds the signed Veldmuis package repositories, but the installer
-  resolves Arch packages from Arch mirrors, so the image is a network
-  installer.
+- The ISO does not embed a package repository. The installer resolves both
+  Veldmuis and Arch packages from their signed network repositories, so the
+  image is a network installer.
 - Broader project architecture and support boundaries are documented in
   `../../docs/architecture.md` and `../../SUPPORT.md`.
