@@ -230,7 +230,7 @@ Install them manually with:
 sudo pacman -S steam
 sudo pacman -S lutris
 sudo pacman -S discord
-sudo pacman -S veldmuis-downloads
+sudo pacman -S qbittorrent
 sudo pacman -S veldmuis-sync
 sudo pacman -S veldmuis-development
 sudo pacman -S veldmuis-dotfiles
@@ -238,9 +238,8 @@ sudo pacman -S opencode
 sudo pacman -S openai-codex
 ```
 
-Steam, Lutris, and Discord are installed individually. `veldmuis-gaming` is
-still published and pulls in all three for anyone who wants the old grouped
-install.
+Steam, Lutris, Discord, and qBittorrent are installed individually. There is no
+grouped gaming or downloads metapackage.
 
 Current optional groups are documented in [Package Composition](packages.md).
 

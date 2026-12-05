@@ -124,8 +124,6 @@ sudo pacman -Syu
 Optional application groups can be added during a full update:
 
 ```sh
-sudo pacman -Syu veldmuis-gaming
-sudo pacman -Syu veldmuis-downloads
 sudo pacman -Syu veldmuis-sync
 sudo pacman -Syu veldmuis-development
 ```

@@ -1,6 +1,6 @@
 pkgname=veldmuis-common
 pkgver=20260305
-pkgrel=9
+pkgrel=10
 pkgdesc="Common user-facing metapackage for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -9,7 +9,6 @@ depends=(
   "veldmuis-base"
   "fuse2"
   "bash-completion"
-  "fish"
   "konsole"
   "veldmuis-skemer"
   "nano"
@@ -23,7 +22,6 @@ depends=(
   "btop"
   "noto-fonts"
   "noto-fonts-emoji"
-  "adobe-source-han-sans-jp-fonts"
 )
 
 package() {

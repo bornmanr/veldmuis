@@ -1,6 +1,6 @@
 pkgname=veldmuis-calamares-config
 pkgver=20260308
-pkgrel=61
+pkgrel=62
 pkgdesc="Veldmuis Calamares configuration and bootstrap scripts"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -21,8 +21,8 @@ source=(
 )
 sha256sums=(
   "225456bc3fef13ee42cd838aaafee90df3a7fa08ea86a92bc48af65a7d272ad2"
-  "e7334c051b16901750f9908e212520288deb8f1d02cdbf6e332e4199c6dd6fbf"
-  "73ba4621c6e801915bc0076d3a5e1be91abc6049d517aae72910c6924d614711"
+  "15cdb1f220cca71239dde7bc5558272d0274f575994448ac8b03783abe3c195a"
+  "9d0d50efc3f2f2bb6440b02111b8f220b6d54ee27646009eb1634cd30a49d561"
 )
 _payload_sha256sums=(
   "efbead495c34756036bdcb57a271ef284dcb1eb10e695346321b0cb780c87102  modules/bootloader.conf"
@@ -33,7 +33,7 @@ _payload_sha256sums=(
   "f806f0a882d022d9e05ac2ad9f807a626abd8c6b205b8dd1c3fc03e7ca720282  modules/locale.conf"
   "b2d927beede0c097c51e2b86dc986ad3b892b0852072837b1fbd101525d37433  modules/partition.conf"
   "6ce527f16f583c0b45c69d1a58f76cf014264392ffa122b50385cab482eab06c  modules/services-systemd.conf"
-  "6835cb9c4b2b2849a91d2288f582bf9d2ffb6caf3727ef1dc9413ef5a49b8414  modules/users.conf"
+  "4732765b6efe628548371d2682cb411faa2aaa7f2d50452372c6cbb3f76bb853  modules/users.conf"
   "b2894e23003e8631071e36ef2c06e47c6f7e55934732eb9aa6496fea4c1ba082  modules/veldmuis-boot-finalize.conf"
   "d01a2483d941efd66c9e23dfb35fcce6646a237c09410c54e8e6b77b59ed0c83  modules/veldmuis-bootstrap-prepare.conf"
   "f0e4ebef218e7d95353e57e0eda842a6dc77dafecec733f1dbb95f0cff97ed31  modules/veldmuis-bootstrap-base.conf"

@@ -27,8 +27,7 @@ That means Veldmuis makes no promises it cannot keep:
   does before they run it.
 - It does not pretend to be a mass-market distribution, and it does not
   accumulate feature groups by default. The default install stays close to KDE
-  Plasma, and optional groups (gaming, downloads, sync, development, NVIDIA)
-  are opt-in.
+  Plasma, and optional groups (sync, development, NVIDIA) are opt-in.
 - Release metadata records signed repositories, signed release manifests, and
   immutable ISO paths. Verify those records before using an official download.
 
@@ -60,8 +59,9 @@ The current default install target is a KDE Plasma desktop with Veldmuis
 release, keyring, boot, display-manager, multimedia, and branding packages.
 
 The installer supports open-source graphics choices and an optional NVIDIA
-580xx DKMS path. Optional application groups currently include gaming, download,
-sync, and development packages. The default KDE package set does not currently
+580xx DKMS path. Optional application groups currently include sync and
+development packages; Steam, Lutris, Discord and qBittorrent are selected
+individually. The default KDE package set does not currently
 include Discover, Flatpak, Steam, Lutris, Discord, qBittorrent, or Syncthing;
 those are either absent from the default install or exposed through optional
 metapackages.
@@ -183,8 +183,6 @@ current signing-key details.
 Optional package groups include:
 
 - `veldmuis-development`
-- `veldmuis-gaming`
-- `veldmuis-downloads`
 - `veldmuis-sync`
 - `veldmuis-nvidia-legacy`
 - `veldmuis-dotfiles`
@@ -216,8 +214,8 @@ EndeavourOS and CachyOS do that well; Veldmuis is not trying to outrun them.
 **Why KDE Plasma?**
 KDE Plasma is the default desktop: mature, configurable, and comfortable in the
 evening light. The Veldmuis branding package carries a dusk-and-ember color
-scheme, and optional groups add gaming, downloads, sync, and development tools
-without cluttering the default install.
+scheme, and optional groups add sync and development tools without cluttering
+the default install.
 
 **Why is it a network installer?**
 The public image resolves Arch packages from Arch mirrors during installation,

@@ -55,20 +55,13 @@ declare -ag veldmuis_installer_graphics_nvidia_580xx_packages=(
   veldmuis-nvidia-legacy
 )
 
-declare -ag veldmuis_installer_gaming_packages=(
-  veldmuis-gaming
-)
-
 # One array per selectable application. The Extras page installs these directly
-# so each application can be removed independently; the grouped metapackage is
-# only kept for the legacy "gaming" token.
+# so each application can be removed independently.
 declare -ag veldmuis_installer_steam_packages=(steam)
 declare -ag veldmuis_installer_lutris_packages=(lutris)
 declare -ag veldmuis_installer_discord_packages=(discord)
 
-declare -ag veldmuis_installer_downloads_packages=(
-  veldmuis-downloads
-)
+declare -ag veldmuis_installer_downloads_packages=(qbittorrent)
 
 declare -ag veldmuis_installer_sync_packages=(
   veldmuis-sync

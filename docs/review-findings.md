@@ -38,7 +38,7 @@ Tick the checkbox only when the fix is merged and verified.
 
 | ID | Decision | Status |
 | --- | --- | --- |
-| R1 | Keep the `fish` dependency; add it to `veldmuis-common`. | Done in PR #95 |
+| R1 | Remove `fish` from the default install and use `/bin/bash` as the login shell. | Done 2026-12-05 |
 | R2 | Enable autolock and lock-on-resume with a 10-minute timeout. | Done in PR #96 |
 | R3 | Keep KWallet disabled and document the intended secrets workflow. | Done in PR #97 |
 | R4 | Remove the custom CPU service; set performance once on first boot through PPD; remove forced PowerDevil overrides. | Done in PR #100 (stacked on #96) |
@@ -73,11 +73,17 @@ Tick the checkbox only when the fix is merged and verified.
 
 ## P0 — Fix Before Handing It To Anyone
 
-### R1. Fresh installs use `/usr/bin/fish` but fish is not installed
+### R1. Fresh installs used `/usr/bin/fish` without a guaranteed fish package
 
-- [ ] Fix and verify on a clean VM install
+- [ ] Verify on a clean VM install
 
-**Evidence**
+**Resolution (2026-12-05)**
+
+`fish` was removed from `veldmuis-common`, and Calamares `users.conf` now sets
+`shell: "/bin/bash"`. The default install no longer depends on fish; muis keeps
+it only as an optional dependency for OSC 133 integration.
+
+**Original evidence**
 
 - `packages/veldmuis-calamares-config/modules/users.conf:28` sets
   `shell: "/usr/bin/fish"`.
@@ -88,18 +94,11 @@ Tick the checkbox only when the fix is merged and verified.
 - On an installed system, `pacman -Qi fish` reports
   `Install Reason: Explicitly installed` and `Required By: None`.
 
-**Impact**
+**Original impact**
 
-`useradd -s /usr/bin/fish` creates the user, but the login shell does not
-exist. The GUI session may still start, but TTY/SSH login, `su -`, `sudo -i`,
-and anything using `$SHELL` will fail. This is the first issue a friend will
-hit on a fresh install.
-
-**Recommended fix**
-
-Add `fish` to the `depends` array in `packages/veldmuis-common/PKGBUILD` and
-bump `pkgrel`. Update the package list in `docs/packages.md`. Alternatively,
-set the Calamares shell back to `/bin/bash` until fish is a real dependency.
+`useradd -s /usr/bin/fish` created the user, but the login shell did not
+exist. TTY/SSH login, `su -`, `sudo -i`, and anything using `$SHELL` could
+fail.
 
 **Verification**
 
@@ -108,7 +107,7 @@ Install from a fresh VM, log in on a TTY, and confirm:
 ```sh
 getent passwd "$USER"
 echo "$SHELL"
-fish --version
+bash --version
 sudo -i true
 ```
 
@@ -756,7 +755,7 @@ verifies every action reference ends in a full 40-character commit SHA.
 - Why is the screen unlocked by default? (R2)
 - Why is KWallet off? (R3)
 - Why is the CPU pinned at performance? (R4)
-- Why does a fresh install use fish without installing it? (R1)
+- Why did fresh installs use fish without installing it? (R1, resolved)
 - Why does mpv start muted and loop? (R5)
 - Why can’t I download last month’s signed ISO? (R23)
 - Why does `/usr/lib/os-release` say Arch? (R13)

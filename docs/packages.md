@@ -62,9 +62,7 @@ xfsprogs
 ```text
 fuse2
 bash-completion
-fish
 konsole
-veldmuis-muis
 veldmuis-skemer
 nano
 git
@@ -77,11 +75,11 @@ htop
 btop
 noto-fonts
 noto-fonts-emoji
-adobe-source-han-sans-jp-fonts
 ```
 
 `fuse2` provides the legacy `libfuse.so.2` runtime required by many AppImages.
-`fish` is the default interactive shell configured by the installer.
+Bash is the default interactive shell configured by the installer. `muis` is
+optional and is not part of `veldmuis-common`.
 
 ## Boot Policy
 
@@ -128,8 +126,8 @@ Current non-defaults:
 
 - Discover is not in the default KDE package set.
 - Flatpak is not in the default KDE package set.
-- Steam, Lutris, and Discord are optional through `veldmuis-gaming`.
-- qBittorrent is optional through `veldmuis-downloads`.
+- Steam, Lutris, and Discord are installed individually when selected.
+- qBittorrent is installed directly when selected.
 - Syncthing is optional through `veldmuis-sync`.
 - Yakuake and Spice guest tools are not in the default KDE package set.
 
@@ -207,9 +205,8 @@ so that a missing or locked wallet does not block login or prompt unexpectedly.
 ## Optional Application Groups
 
 Optional applications are installed only when selected in the installer or
-installed manually later. The installer offers them per application; the
-grouped metapackages below are kept for manual installs and for the legacy
-`gaming` installer answer.
+installed manually later. The installer offers them per application so each
+can be removed independently.
 
 Installed individually by the installer:
 
@@ -217,22 +214,9 @@ Installed individually by the installer:
 steam
 lutris
 discord
+qbittorrent
 opencode
 openai-codex
-```
-
-`veldmuis-gaming` (all three game applications):
-
-```text
-steam
-lutris
-discord
-```
-
-`veldmuis-downloads`:
-
-```text
-qbittorrent
 ```
 
 `veldmuis-sync`:

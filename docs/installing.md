@@ -174,7 +174,7 @@ lists, so an application you do not want is not pulled in:
 | Steam | `steam` |
 | Lutris | `lutris` |
 | Discord | `discord` |
-| qBittorrent | `veldmuis-downloads` (qBittorrent) |
+| qBittorrent | `qbittorrent` |
 | Syncthing | `veldmuis-sync` (Syncthing, setup helper, Firefox bookmark) |
 | Visual Studio Code | `veldmuis-development` (Visual Studio Code, GitHub CLI) |
 | Dotfiles restore | `veldmuis-dotfiles` (chezmoi and the restore helper) |
@@ -185,10 +185,8 @@ lists, so an application you do not want is not pulled in:
 Konsole is the default terminal and is always installed with the base desktop.
 muis is optional and is added only when its row is selected.
 
-Steam, Lutris, and Discord used to be one grouped Gaming selection that
-installed the `veldmuis-gaming` metapackage. The installer now installs them
-individually so each can be removed on its own; `veldmuis-gaming` is still
-published for manual installs.
+Steam, Lutris, Discord, and qBittorrent are installed individually so each can
+be removed on its own. There is no grouped gaming or downloads metapackage.
 
 Claude Code is not offered yet: it is AUR-only and its license does not allow
 Veldmuis to redistribute a built package.
