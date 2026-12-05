@@ -19,8 +19,6 @@ veldmuis_core_package_order=(
   "veldmuis-desktop-kde"
   "veldmuis-dotfiles"
   "veldmuis-development"
-  "veldmuis-gaming"
-  "veldmuis-downloads"
   "veldmuis-sync"
   "veldmuis-multimedia"
   "veldmuis-branding"

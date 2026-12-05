@@ -100,8 +100,7 @@ normalize_graphics_choice() {
 }
 
 # Extras tokens accepted by the installer UI. Every token maps to exactly one
-# selectable row; "gaming" is the legacy grouped token and still installs the
-# veldmuis-gaming metapackage so older answers keep working.
+# selectable row.
 normalize_extras_choice() {
   local extra
   local -a extras=()
@@ -112,7 +111,7 @@ normalize_extras_choice() {
   IFS=',' read -r -a extras <<<"${extras_choice}"
   for extra in "${extras[@]}"; do
     case "${extra}" in
-      gaming|steam|lutris|discord|qbittorrent|syncthing|code|dotfiles|muis|opencode|codex)
+      steam|lutris|discord|qbittorrent|syncthing|code|dotfiles|muis|opencode|codex)
         validated+=("${extra}")
         ;;
       ""|None)
@@ -357,9 +356,6 @@ selected_graphics_packages() {
 }
 
 selected_extras_packages() {
-  if extras_has gaming; then
-    printf '%s\n' "${veldmuis_installer_gaming_packages[@]}"
-  fi
   if extras_has steam; then
     printf '%s\n' "${veldmuis_installer_steam_packages[@]}"
   fi
