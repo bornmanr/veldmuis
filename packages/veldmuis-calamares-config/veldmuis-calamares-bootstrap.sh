@@ -111,7 +111,7 @@ normalize_extras_choice() {
   IFS=',' read -r -a extras <<<"${extras_choice}"
   for extra in "${extras[@]}"; do
     case "${extra}" in
-      steam|lutris|discord|qbittorrent|syncthing|code|dotfiles|muis|opencode|codex|video-wallpaper)
+      steam|lutris|discord|qbittorrent|syncthing|code|dotfiles|muis|opencode|codex|video-wallpaper|wallpaper-engine)
         validated+=("${extra}")
         ;;
       ""|None)
@@ -388,6 +388,9 @@ selected_extras_packages() {
   fi
   if extras_has video-wallpaper; then
     printf '%s\n' "${veldmuis_installer_video_wallpaper_packages[@]}"
+  fi
+  if extras_has wallpaper-engine; then
+    printf '%s\n' "${veldmuis_installer_wallpaper_engine_packages[@]}"
   fi
 }
 

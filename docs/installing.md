@@ -184,6 +184,7 @@ lists, so an application you do not want is not pulled in:
 | opencode | `opencode` |
 | Codex CLI | `openai-codex` |
 | Video wallpapers | `plasma6-wallpapers-smart-video-wallpaper-reborn` |
+| Wallpaper Engine | `wallpaper-engine-kde-plugin` (needs a local Steam copy of Wallpaper Engine) |
 
 Konsole is the default terminal and is always installed with the base desktop.
 muis is optional and is added only when its row is selected.

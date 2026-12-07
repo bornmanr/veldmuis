@@ -1,0 +1,88 @@
+pkgname=wallpaper-engine-kde-plugin
+pkgver=0.9.0
+pkgrel=1
+pkgdesc="Wallpaper Engine scene, video, and web wallpapers for KDE Plasma 6"
+arch=("x86_64")
+url="https://github.com/RainyPixel/wallpaper-engine-kde-plugin"
+license=("GPL-2.0-only")
+install="${pkgname}.install"
+depends=(
+  "ffmpeg"
+  "freetype2"
+  "gst-libav"
+  "kirigami"
+  "libplasma"
+  "libpulse"
+  "lz4"
+  "mpv"
+  "plasma-workspace"
+  "plasma5support"
+  "qt6-5compat"
+  "qt6-declarative"
+  "qt6-multimedia"
+  "qt6-webchannel"
+  "qt6-webengine"
+  "vulkan-icd-loader"
+)
+makedepends=(
+  "cmake"
+  "extra-cmake-modules"
+  "ninja"
+  "vulkan-headers"
+)
+optdepends=(
+  "vulkan-driver: required for scene wallpapers"
+)
+options=("!debug")
+source=(
+  "${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz"
+  "eigen::https://gitlab.com/libeigen/eigen/-/archive/bc3b39870ecb690a623a3f49149a358b95c5781d/eigen-bc3b39870ecb690a623a3f49149a358b95c5781d.tar.gz"
+  "spirv-reflect::https://github.com/KhronosGroup/SPIRV-Reflect/archive/f3e261fda74ca81b44d1941931c6b7b5fe236d0e.tar.gz"
+  "glslang::https://github.com/KhronosGroup/glslang/archive/e1b562a8bed273a02f30b59b66a5d499793cede5.tar.gz"
+  "miniaudio::https://github.com/mackron/miniaudio/archive/877ea4a7c2601c7b0f2a44e83dfac42e6470fea6.tar.gz"
+  "nlohmann::https://github.com/nlohmann/json/archive/55f93686c01528224f448c19128836e7df245f72.tar.gz"
+)
+sha256sums=(
+  "c8edcc450ef9b5503386cd80f55387531d5c1fc879b8a471c98fb767491daa7c"
+  "5f6557d1aca6e959a4b955c55f2935261fd30de59c0c79e35bc6d5cbe1de22d1"
+  "86162ff30baa482389f601e1c378fbc085b2a890e6f64f2ff58dc028b4250fca"
+  "907174a24713c6202c146f164bf81783f1fbc79c8cb821a30f18f159eb980312"
+  "b142cefa199ec27cfe77c5da7514d4a82fdc208444dd0abef947efeada14b60d"
+  "67f4cdd9ca930c9c1e130af4a437c7fc98fab77a2846fc2d2a14b4943831f8ef"
+)
+
+# The five git submodules are pinned by commit and shipped as archives so the
+# build never clones from the network.
+prepare() {
+  local third_party="wallpaper-engine-kde-plugin-${pkgver}/src/backend_scene/third_party"
+  local entry name dest
+
+  for entry in \
+    "eigen:Eigen" \
+    "spirv-reflect:SPIRV-Reflect" \
+    "glslang:glslang" \
+    "miniaudio:miniaudio" \
+    "nlohmann:nlohmann"
+  do
+    name="${entry%%:*}"
+    dest="${third_party}/${entry#*:}"
+    rm -rf "${dest}"
+    mkdir -p "${dest}"
+    tar xf "${srcdir}/${name}" -C "${dest}" --strip-components=1
+  done
+}
+
+build() {
+  cmake -B build -S "wallpaper-engine-kde-plugin-${pkgver}" \
+    -GNinja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="${pkgdir}" cmake --install build
+
+  install -Dm644 "wallpaper-engine-kde-plugin-${pkgver}/LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

@@ -69,6 +69,12 @@ declare -ag veldmuis_installer_video_wallpaper_packages=(
   plasma6-wallpapers-smart-video-wallpaper-reborn
 )
 
+# Wallpaper Engine wallpaper plugin. Renders scene, video, and web wallpapers
+# from a local Steam library and does not ship any Wallpaper Engine assets.
+declare -ag veldmuis_installer_wallpaper_engine_packages=(
+  wallpaper-engine-kde-plugin
+)
+
 declare -ag veldmuis_installer_sync_packages=(
   veldmuis-sync
 )

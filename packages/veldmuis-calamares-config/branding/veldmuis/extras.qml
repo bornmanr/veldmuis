@@ -61,6 +61,9 @@ Rectangle {
         if (videoWallpaper.checked) {
             selected.push("video-wallpaper")
         }
+        if (wallpaperEngine.checked) {
+            selected.push("wallpaper-engine")
+        }
         chooserConfig.packageChoice = selected.length > 0 ? selected.join(",") : noSelectionToken
     }
 
@@ -86,6 +89,7 @@ Rectangle {
         opencode.checked = selected.indexOf("opencode") >= 0
         codex.checked = selected.indexOf("codex") >= 0
         videoWallpaper.checked = selected.indexOf("video-wallpaper") >= 0
+        wallpaperEngine.checked = selected.indexOf("wallpaper-engine") >= 0
         syncing = false
         // Publish the normalized selection right away so the global storage key exists
         // even when the user leaves this page without toggling anything.
@@ -314,6 +318,12 @@ Rectangle {
                     id: videoWallpaper
                     title: qsTr("Video wallpapers")
                     description: qsTr("Play a local video file as the desktop and lock screen wallpaper")
+                }
+
+                OptionRow {
+                    id: wallpaperEngine
+                    title: qsTr("Wallpaper Engine")
+                    description: qsTr("Scenes and web wallpapers from a local Steam library")
                 }
 
                 Item {

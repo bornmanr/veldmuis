@@ -237,6 +237,7 @@ sudo pacman -S veldmuis-dotfiles
 sudo pacman -S opencode
 sudo pacman -S openai-codex
 sudo pacman -S plasma6-wallpapers-smart-video-wallpaper-reborn
+sudo pacman -S wallpaper-engine-kde-plugin
 ```
 
 Steam, Lutris, Discord, and qBittorrent are installed individually. There is no
@@ -248,6 +249,19 @@ plasmashell so the new wallpaper type shows up in System Settings:
 ```sh
 systemctl --user restart plasma-plasmashell.service
 ```
+
+Wallpaper Engine wallpapers need a local Steam copy of Wallpaper Engine and its
+workshop content; the plugin scans Steam libraries on its own. If scene
+wallpapers stay black on NVIDIA, force the Vulkan Qt Quick backend for
+plasmashell with a user drop-in:
+
+```ini
+# ~/.config/systemd/user/plasma-plasmashell.service.d/override.conf
+[Service]
+Environment=QSG_RHI_BACKEND=vulkan
+```
+
+Then run `systemctl --user daemon-reload` and restart plasmashell.
 
 Current optional groups are documented in [Package Composition](packages.md).
 

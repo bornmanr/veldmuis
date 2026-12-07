@@ -175,6 +175,17 @@ systemctl --user restart plasma-plasmashell.service
 The default install does not use it: `veldmuis-branding` keeps the static
 Veldmuis Dawn wallpaper, including on the login screen.
 
+`wallpaper-engine-kde-plugin` is a separate opt-in package for Wallpaper Engine
+content. It renders scene, video, and web wallpapers from a local Steam library,
+detects Steam installations in standard, Flatpak, and Snap locations, and
+follows the Wallpaper Engine profile when asked to. Veldmuis ships no Wallpaper
+Engine assets: scene and web wallpapers come from the user's own Steam copy of
+Wallpaper Engine, and a Vulkan driver is required for scene rendering.
+
+Both plugins are optional and independent. The installer's Extras page adds them
+only through the **Video wallpapers** and **Wallpaper Engine** rows, and both can
+be removed with pacman.
+
 ## Terminal
 
 `veldmuis-common` ships `konsole`, the familiar KDE terminal, as the default
