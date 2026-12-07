@@ -251,17 +251,11 @@ systemctl --user restart plasma-plasmashell.service
 ```
 
 Wallpaper Engine wallpapers need a local Steam copy of Wallpaper Engine and its
-workshop content; the plugin scans Steam libraries on its own. If scene
-wallpapers stay black on NVIDIA, force the Vulkan Qt Quick backend for
-plasmashell with a user drop-in:
-
-```ini
-# ~/.config/systemd/user/plasma-plasmashell.service.d/override.conf
-[Service]
-Environment=QSG_RHI_BACKEND=vulkan
-```
-
-Then run `systemctl --user daemon-reload` and restart plasmashell.
+workshop content; the plugin scans Steam libraries on its own. Scenes render
+with the default Qt Quick backend, including on the NVIDIA 580xx driver. Do not
+force `QSG_RHI_BACKEND=vulkan` for plasmashell: with this plugin it crashes the
+shell. If a scene stays black right after installing, re-apply the wallpaper
+once.
 
 Current optional groups are documented in [Package Composition](packages.md).
 

@@ -5,11 +5,10 @@ post_install() {
   echo "plasmashell restarts:"
   echo "  systemctl --user restart plasma-plasmashell.service"
   echo ""
-  echo "If scene wallpapers render black on NVIDIA, plasmashell may need the"
-  echo "Vulkan Qt Quick backend:"
-  echo "  ~/.config/systemd/user/plasma-plasmashell.service.d/override.conf"
-  echo "  [Service]"
-  echo "  Environment=QSG_RHI_BACKEND=vulkan"
+  echo "Scenes render with the default Qt Quick backend. Do not force"
+  echo "QSG_RHI_BACKEND=vulkan for plasmashell: with this plugin it crashes the"
+  echo "shell on the NVIDIA driver. If a scene stays black right after install,"
+  echo "re-apply the wallpaper once."
 }
 
 post_upgrade() {
