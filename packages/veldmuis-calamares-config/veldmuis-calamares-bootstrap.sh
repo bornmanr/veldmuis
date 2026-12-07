@@ -1,10 +1,16 @@
 #!/usr/bin/env bash
 
-# Installing the target system in phases lets Calamares advance its progress bar
+# Installing the target system in phases lets the installer report progress
 # during the long package download instead of sitting on a single opaque job.
-# Each phase is a separate shellprocess job (see settings.conf) that calls this
+# Each phase is a separate Calamares job (see settings.conf) that calls this
 # script with its phase name; "all" runs every phase in one go and is kept for
 # manual runs.
+#
+# The plan step "<phase> plan" resolves the packages of an install phase,
+# including dependencies, and writes a <phase>.tsv plan (package, download
+# bytes, installed bytes) into the state directory. The Calamares job in
+# modules/veldmuis-bootstrap/main.py calls that step before each phase and
+# turns the moving byte counters into progress-bar movement.
 
 set -euo pipefail
 
@@ -12,15 +18,22 @@ phase="${1:-all}"
 target_root="${2:-}"
 graphics_choice="${3:-all-open-source}"
 extras_choice="${4:-}"
+plan_phase="${5:-}"
 veldmuis_mirrorlist="/etc/pacman.d/veldmuis-mirrorlist"
 installer_package_sets="/usr/lib/veldmuis/installer-package-sets.sh"
 state_dir="/tmp/veldmuis-calamares"
 pacman_conf="${state_dir}/pacman.conf"
 arch_mirrorlist="${state_dir}/mirrorlist"
 log_file="/tmp/veldmuis-calamares-bootstrap.log"
+target_db_path="${target_root}/var/lib/pacman"
+target_cache_path="${target_root}/var/cache/pacman/pkg"
+
+# Extra pacman arguments for firmware packages that are not downloaded because
+# no device of that vendor is present.
+declare -ag firmware_assume_args=()
 
 log() {
-  printf '[veldmuis-calamares-bootstrap] %s\n' "$*"
+  printf '[veldmuis-calamares-bootstrap] %s %s\n' "$(date +%H:%M:%S)" "$*"
 }
 
 die() {
@@ -162,6 +175,10 @@ write_pacman_conf() {
   pacman_conf="${state_dir}/pacman.conf"
 
   write_arch_mirrorlist
+  # Parallel downloads keep 800+ packages moving when a mirror throttles a
+  # single connection. The download timeout stays at the pacman default so a
+  # stalled mirror is abandoned for the next one instead of hanging the install
+  # for the remainder of the job timeout.
   cat >"${pacman_conf}" <<EOF
 [options]
 HoldPkg = pacman glibc
@@ -169,8 +186,7 @@ Architecture = auto
 CheckSpace
 SigLevel = Required DatabaseOptional
 LocalFileSigLevel = Optional
-ParallelDownloads = 1
-DisableDownloadTimeout
+ParallelDownloads = 5
 
 [core]
 Include = ${arch_mirrorlist}
@@ -200,6 +216,198 @@ ensure_pacman_conf() {
   fi
 
   write_pacman_conf
+}
+
+# pacman against the target root, with the prepared configuration, the live
+# keyring (populated in the prepare phase) and the target's own package cache.
+# This replaces pacstrap so later phases can reuse the databases that prepare
+# already synchronized and pass "--needed" and "--assume-installed".
+target_pacman() {
+  pacman \
+    --root "${target_root}" \
+    --dbpath "${target_db_path}" \
+    --config "${pacman_conf}" \
+    --gpgdir /etc/pacman.d/gnupg \
+    --cachedir "${target_cache_path}" \
+    "$@"
+}
+
+# Package scriptlets run chrooted into the target, so the same pseudo file
+# systems that pacstrap used to mount have to be available while packages are
+# installed. Each install phase sets them up and removes them again.
+target_chroot_setup() {
+  local efivars="${target_root}/sys/firmware/efi/efivars"
+
+  install -d -m755 "${target_root}/proc" "${target_root}/sys" "${target_root}/dev" \
+    "${target_root}/dev/pts" "${target_root}/dev/shm" "${target_root}/run" "${target_root}/tmp"
+
+  mountpoint -q "${target_root}/proc" || \
+    mount -t proc proc "${target_root}/proc" -o nosuid,noexec,nodev
+  mountpoint -q "${target_root}/sys" || \
+    mount -t sysfs sys "${target_root}/sys" -o nosuid,noexec,nodev,ro
+  if [[ -d "${efivars}" ]] && ! mountpoint -q "${efivars}"; then
+    mount -t efivarfs efivarfs "${efivars}" 2>/dev/null || true
+  fi
+  mountpoint -q "${target_root}/dev" || \
+    mount -t devtmpfs udev "${target_root}/dev" -o mode=0755,nosuid
+  mountpoint -q "${target_root}/dev/pts" || \
+    mount -t devpts devpts "${target_root}/dev/pts" -o mode=0620,gid=5,nosuid,noexec
+  mountpoint -q "${target_root}/dev/shm" || \
+    mount -t tmpfs shm "${target_root}/dev/shm" -o mode=1777,nosuid,nodev
+  mountpoint -q "${target_root}/run" || \
+    mount --bind --make-private /run "${target_root}/run"
+  mountpoint -q "${target_root}/tmp" || \
+    mount -t tmpfs tmp "${target_root}/tmp" -o mode=1777,strictatime,nodev,nosuid
+}
+
+target_chroot_cleanup() {
+  local path
+
+  for path in tmp run dev/shm dev/pts dev sys proc; do
+    if mountpoint -q "${target_root}/${path}"; then
+      umount -l "${target_root}/${path}" || true
+    fi
+  done
+}
+
+# One database synchronization for the whole install. pacstrap used to run
+# "-Sy" again for every phase, re-downloading every repository database.
+sync_target_databases() {
+  install -d -m755 "${target_db_path}" "${target_cache_path}"
+  log "Synchronizing target package databases"
+  target_pacman -Sy --noconfirm
+}
+
+# Resolve the packages that this phase will actually install, including
+# dependencies, without downloading anything. This validates the package names
+# before the first byte is fetched, so a bad name fails in seconds instead of
+# after a full download.
+phase_package_names() {
+  local package_function="$1"
+  local -a packages=()
+
+  mapfile -t packages < <("${package_function}")
+  ((${#packages[@]} > 0)) || return 0
+
+  target_pacman -Sp --print-format '%n' "${firmware_assume_args[@]}" -- "${packages[@]}" | sort -u
+}
+
+# Write <phase>.tsv with one "name<TAB>download bytes<TAB>installed bytes" line
+# per package for the Calamares progress job.
+write_phase_plan() {
+  local phase="$1"
+  local package_function="$2"
+  local plan_path="${state_dir}/plan-${phase}.tsv"
+  local names_output=""
+  local -a names=()
+
+  names_output="$(phase_package_names "${package_function}")" || \
+    die "Could not resolve the package list for the ${phase} phase."
+
+  : >"${plan_path}"
+
+  if [[ -z "${names_output}" ]]; then
+    log "No packages planned for the ${phase} phase"
+    return 0
+  fi
+
+  mapfile -t names <<<"${names_output}"
+
+  if ! target_pacman -Si -- "${names[@]}" | awk '
+    function tobytes(value, fields, number, unit) {
+      gsub(/^[ \t]+|[ \t]+$/, "", value)
+      split(value, fields, /[ \t]+/)
+      number = fields[1] + 0
+      unit = fields[2]
+      if (unit == "KiB") return number * 1024
+      if (unit == "MiB") return number * 1048576
+      if (unit == "GiB") return number * 1073741824
+      return number
+    }
+
+    BEGIN { FS = ":" }
+
+    /^Name[ \t]*:/ {
+      name = $2
+      gsub(/^[ \t]+|[ \t]+$/, "", name)
+    }
+
+    /^Download Size[ \t]*:/ { download = tobytes($2) }
+
+    /^Installed Size[ \t]*:/ {
+      installed = tobytes($2)
+      if (name != "") {
+        printf "%s\t%d\t%d\n", name, download, installed
+      }
+      name = ""
+      download = 0
+      installed = 0
+    }
+  ' >"${plan_path}"; then
+    die "Could not resolve package sizes for the ${phase} phase."
+  fi
+
+  log "Planned ${#names[@]} packages for the ${phase} phase"
+}
+
+# Firmware packages are split per device vendor upstream. Every one of them is
+# a dependency of the linux-firmware metapackage, so the ones for hardware that
+# is not present are passed to pacman as already installed instead of being
+# downloaded.
+firmware_vendors() {
+  printf '%s\n' amd amdgpu atheros broadcom cirrus intel mediatek nvidia other radeon realtek ti
+}
+
+detected_device_vendor_ids() {
+  local path
+  {
+    cat /sys/bus/pci/devices/*/vendor 2>/dev/null || true
+    for path in /sys/bus/usb/devices/*/idVendor; do
+      cat "${path}" 2>/dev/null || true
+    done
+  } | tr '[:upper:]' '[:lower:]' | sed 's/^0x//' | grep -E '^[0-9a-f]{4}$' | sort -u || true
+}
+
+select_firmware_packages() {
+  local ids vendor
+  local -a kept=(amd cirrus other)
+  local -a skipped=()
+
+  firmware_assume_args=()
+
+  ids="$(detected_device_vendor_ids)"
+  if [[ -z "${ids}" ]]; then
+    log "Device vendor detection returned nothing; installing every firmware package"
+    return 0
+  fi
+
+  keep_vendors_for() {
+    local id="$1"
+    shift
+    grep -qxF "${id}" <<<"${ids}" || return 0
+    kept+=("$@")
+  }
+
+  keep_vendors_for 1002 amdgpu radeon
+  keep_vendors_for 10de nvidia
+  keep_vendors_for 8086 intel
+  keep_vendors_for 168c atheros
+  keep_vendors_for 0013 atheros
+  keep_vendors_for 14e4 broadcom
+  keep_vendors_for 0e8d mediatek
+  keep_vendors_for 10ec realtek
+  keep_vendors_for 104c ti
+
+  while IFS= read -r vendor; do
+    [[ " ${kept[*]} " == *" ${vendor} "* ]] || skipped+=("linux-firmware-${vendor}")
+  done < <(firmware_vendors)
+
+  ((${#skipped[@]} == 0)) && return 0
+
+  for vendor in "${skipped[@]}"; do
+    firmware_assume_args+=(--assume-installed "${vendor}")
+  done
+  log "Skipping firmware for absent device vendors: ${skipped[*]}"
 }
 
 has_secret_key() {
@@ -418,14 +626,6 @@ extras_phase_packages() {
   printf '%s\n' "${PACKAGE_BATCH[@]}"
 }
 
-initial_target_packages() {
-  PACKAGE_BATCH=()
-  append_packages_from base_phase_packages
-  append_packages_from graphics_phase_packages
-  append_packages_from extras_phase_packages
-  printf '%s\n' "${PACKAGE_BATCH[@]}"
-}
-
 validate_environment() {
   [[ -n "${target_root}" ]] || die "Missing target root argument."
   [[ -d "${target_root}" ]] || die "Target root does not exist: ${target_root}"
@@ -446,14 +646,55 @@ log_selection() {
 }
 
 # Mirrors, pacman configuration, target root skeleton and the live keyring. This
-# is the only phase that ranks mirrors, so later phases start quickly.
+# is the only phase that ranks mirrors, so later phases start quickly. It also
+# synchronizes the target databases once and resolves the install phases, so the
+# progress job has exact byte totals and bad package names fail here.
 phase_prepare() {
   normalize_graphics_choice
   normalize_extras_choice
   write_pacman_conf
   prepare_target_root
   ensure_keyring_populated /etc/pacman.d/gnupg /usr/share/pacman/keyrings live
+  sync_target_databases
+  select_firmware_packages
+  validate_phase_packages
   log_selection
+}
+
+# Resolve every install phase once, before the first download, so a package that
+# does not exist in the repositories fails the install in seconds.
+validate_phase_packages() {
+  local entry phase_name package_function
+
+  for entry in \
+    "base:base_phase_packages" \
+    "graphics:graphics_phase_packages" \
+    "extras:extras_phase_packages"
+  do
+    phase_name="${entry%%:*}"
+    package_function="${entry#*:}"
+    log "Validating packages for the ${phase_name} phase"
+    phase_package_names "${package_function}" >/dev/null
+  done
+}
+
+# Plan the phase that is about to run, using the target state as it is now, so
+# the byte totals match what this phase will actually download. Calamares calls
+# this before the phase itself (see modules/veldmuis-bootstrap/main.py).
+phase_plan() {
+  local target_phase="$1"
+
+  normalize_graphics_choice
+  normalize_extras_choice
+  ensure_pacman_conf
+  select_firmware_packages
+
+  case "${target_phase}" in
+    base) write_phase_plan base base_phase_packages ;;
+    graphics) write_phase_plan graphics graphics_phase_packages ;;
+    extras) write_phase_plan extras extras_phase_packages ;;
+    *) die "Unknown plan target: ${target_phase}" ;;
+  esac
 }
 
 install_phase_packages() {
@@ -469,7 +710,11 @@ install_phase_packages() {
   fi
 
   log "Installing ${label} packages into ${target_root}: ${packages[*]}"
-  pacstrap -C "${pacman_conf}" "${target_root}" "${packages[@]}"
+  target_chroot_setup
+  trap target_chroot_cleanup EXIT
+  target_pacman -S --noconfirm --needed "${firmware_assume_args[@]}" -- "${packages[@]}"
+  target_chroot_cleanup
+  trap - EXIT
 }
 
 # The base phase installs the desktop closure, which dominates the download.
@@ -477,6 +722,7 @@ phase_base() {
   normalize_graphics_choice
   normalize_extras_choice
   ensure_pacman_conf
+  select_firmware_packages
   install_phase_packages "base system" base_phase_packages
 }
 
@@ -517,39 +763,21 @@ phase_finalize() {
 
 # Single-shot mode for manual runs: every phase in one job.
 phase_all() {
-  local release_key_id=""
-  local -a packages=()
-
-  normalize_graphics_choice
-  normalize_extras_choice
-  write_pacman_conf
-  prepare_target_root
-  ensure_keyring_populated /etc/pacman.d/gnupg /usr/share/pacman/keyrings live
-  release_key_id="$(release_key_id_from_dir /usr/share/pacman/keyrings)"
-
-  mapfile -t packages < <(initial_target_packages)
-  log "Installing Veldmuis package stack into ${target_root}: ${packages[*]}"
-  pacstrap -C "${pacman_conf}" "${target_root}" "${packages[@]}"
-
-  install_target_arch_mirrorlist
-  ensure_target_keyring_populated "${release_key_id}"
-  normalize_keyring_permissions "${target_root}/etc/pacman.d/gnupg"
-
-  if ! grep -qxF 'Include = /etc/pacman.conf.d/veldmuis.conf' "${target_root}/etc/pacman.conf"; then
-    printf '\nInclude = /etc/pacman.conf.d/veldmuis.conf\n' >> "${target_root}/etc/pacman.conf"
-  fi
-
-  log_selection
-  cleanup
+  phase_prepare
+  phase_base
+  phase_graphics
+  phase_extras
+  phase_finalize
 }
 
 main() {
-  require_cmd pacstrap
+  require_cmd pacman
   require_cmd pacman-key
   require_cmd gpg
   require_cmd arch-chroot
 
-  exec > >(tee "${log_file}") 2>&1
+  # Append so the plan step and the install step of every phase share one log.
+  exec > >(tee -a "${log_file}") 2>&1
 
   validate_environment
   log "Bootstrap phase '${phase}' starting"
@@ -557,6 +785,9 @@ main() {
   case "${phase}" in
     prepare|base|graphics|extras|finalize)
       "phase_${phase}"
+      ;;
+    plan)
+      phase_plan "${plan_phase}"
       ;;
     all)
       phase_all

@@ -4,6 +4,8 @@ packages/*/*.pkg.tar.*
 repos/
 artifacts/
 temp/
+__pycache__/
+*.pyc
 
 # Local signing-key exports, recovery files, and encrypted backup bundles.
 **/VELDMUIS_GPG_PRIVATE_KEY.asc

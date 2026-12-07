@@ -20,8 +20,8 @@ source=(
   "installer-package-sets.sh"
 )
 sha256sums=(
-  "225456bc3fef13ee42cd838aaafee90df3a7fa08ea86a92bc48af65a7d272ad2"
-  "15cdb1f220cca71239dde7bc5558272d0274f575994448ac8b03783abe3c195a"
+  "a5bedf1d046cfb6307ea282f1cece9af6a0c1e5e8cdcc749ce1f6c99cd22d923"
+  "53caf12753964e13240a4b4d8fc7e8a0a70ea2c8ff8b4284b9743f5434edf98e"
   "9d0d50efc3f2f2bb6440b02111b8f220b6d54ee27646009eb1634cd30a49d561"
 )
 _payload_sha256sums=(
@@ -35,11 +35,13 @@ _payload_sha256sums=(
   "6ce527f16f583c0b45c69d1a58f76cf014264392ffa122b50385cab482eab06c  modules/services-systemd.conf"
   "441e6979a2b8a68086c0bdee2c07c9ef2152158f59980316b8ec62963129d003  modules/users.conf"
   "b2894e23003e8631071e36ef2c06e47c6f7e55934732eb9aa6496fea4c1ba082  modules/veldmuis-boot-finalize.conf"
-  "d01a2483d941efd66c9e23dfb35fcce6646a237c09410c54e8e6b77b59ed0c83  modules/veldmuis-bootstrap-prepare.conf"
-  "f0e4ebef218e7d95353e57e0eda842a6dc77dafecec733f1dbb95f0cff97ed31  modules/veldmuis-bootstrap-base.conf"
-  "782ec18e7d96744188fb33b4427e4301d7b137c5fa7e29a39853be2b8fcf8b74  modules/veldmuis-bootstrap-graphics.conf"
-  "b8567d9e0835ec0ab29e476c503b39394d7d0e4522a654e47d67be40a606e9f2  modules/veldmuis-bootstrap-extras.conf"
-  "ca9d070f2a88ace94de85d4b4a1aa5e24e4159b9a34599efd8bb9148b65fa4c2  modules/veldmuis-bootstrap-finalize.conf"
+  "59aa31b3fa07a4a9bbca2fef20aa468f79b9681bb504e5d7eaffe382ee0ce0e6  modules/veldmuis-bootstrap-prepare.conf"
+  "f9c39049995f687d8a22673f03c9b8c5e791c88a667c1290973a0f55e0265c37  modules/veldmuis-bootstrap-base.conf"
+  "23d807720286cdc1addc93707c7ae710a0adadc0466f5b0eee11465f1238a89f  modules/veldmuis-bootstrap-graphics.conf"
+  "a36291dbd41bc5fca86ced83364fb20d1ab6501ff30ee7fa5bb8023d1df91341  modules/veldmuis-bootstrap-extras.conf"
+  "b3b0cb94ab6e205ec4a15908550b745e60b0008a963f3cc159aafea071836ac7  modules/veldmuis-bootstrap-finalize.conf"
+  "adecf388656317ed857be4019a7484021530e72c4ca11d0074774ec964aca542  modules/veldmuis-bootstrap/main.py"
+  "d43c9bd17bbd3819f3d3ab90e5dd5b1e29a2d89a4bea3b9f9cbbefe53a78b979  modules/veldmuis-bootstrap/module.desc"
   "0d9a56a7e31181824b19150cdbee3f5fdbdaa02722a5a7b4626a0980117cf6aa  modules/welcome.conf"
   "0e075750ffaea5f65c7dc029d577f2c0bcc52866e97b7d9f2f4fdffe0dcff8ad  branding/veldmuis/branding.desc"
   "35f5c54e35342c985547da09fb25d714a49b6cd37c4982fc4386e42510c3b116  branding/veldmuis/logomain.png"
@@ -90,6 +92,11 @@ package() {
     "${pkgdir}/usr/lib/veldmuis/veldmuis-calamares-bootstrap.sh"
   install -Dm644 "${srcdir}/installer-package-sets.sh" \
     "${pkgdir}/usr/lib/veldmuis/installer-package-sets.sh"
+
+  install -Dm755 "${_source_root}/modules/veldmuis-bootstrap/main.py" \
+    "${pkgdir}/usr/lib/calamares/modules/veldmuis-bootstrap/main.py"
+  install -Dm644 "${_source_root}/modules/veldmuis-bootstrap/module.desc" \
+    "${pkgdir}/usr/lib/calamares/modules/veldmuis-bootstrap/module.desc"
 
   install -Dm644 "${_source_root}/branding/veldmuis/branding.desc" \
     "${pkgdir}/etc/calamares/branding/veldmuis/branding.desc"

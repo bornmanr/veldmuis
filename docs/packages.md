@@ -304,6 +304,8 @@ veldmuis-desktop
 It then adds:
 
 - CPU microcode for detected AMD or Intel CPUs.
+- Firmware for the device vendors present in the machine. Firmware packages for
+  absent vendors are not downloaded.
 - The selected graphics package set.
 - Optional applications: Steam, Lutris, Discord (each individually), qBittorrent,
   Syncthing, Visual Studio Code, dotfiles restore, opencode, and Codex CLI.
