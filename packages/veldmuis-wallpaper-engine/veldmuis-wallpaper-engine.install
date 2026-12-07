@@ -1,0 +1,16 @@
+post_install() {
+  echo "Wallpaper Engine wallpapers need the Windows Wallpaper Engine installed"
+  echo "in a local Steam library; the plugin scans the library automatically."
+  echo "The plugin appears in System Settings > Desktop and Wallpaper after"
+  echo "plasmashell restarts:"
+  echo "  systemctl --user restart plasma-plasmashell.service"
+  echo ""
+  echo "Scenes render with the default Qt Quick backend. Do not force"
+  echo "QSG_RHI_BACKEND=vulkan for plasmashell: with this plugin it crashes the"
+  echo "shell on the NVIDIA driver. If a scene stays black right after install,"
+  echo "re-apply the wallpaper once."
+}
+
+post_upgrade() {
+  post_install
+}

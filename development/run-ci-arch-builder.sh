@@ -24,24 +24,43 @@ common_packages=(
   cmake
   curl
   extra-cmake-modules
+  ffmpeg
+  freetype2
+  gettext
   git
   gnupg
+  gst-libav
   hwinfo
+  kcmutils
   kcoreaddons
   kcrash
   kdbusaddons
   kglobalaccel
+  ki18n
   kirigami
+  knighttime
   kpmcore
+  libplasma
+  libpulse
   libpwquality
+  lz4
+  mpv
+  ninja
   pacman-contrib
+  plasma5support
   polkit-qt6
   python
+  qt6-5compat
   qt6-declarative
+  qt6-multimedia
   qt6-svg
   qt6-tools
   qt6-translations
+  qt6-webchannel
+  qt6-webengine
   sudo
+  vulkan-headers
+  vulkan-icd-loader
   yaml-cpp
 )
 

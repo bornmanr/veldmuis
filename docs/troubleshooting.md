@@ -257,10 +257,26 @@ sudo pacman -S veldmuis-development
 sudo pacman -S veldmuis-dotfiles
 sudo pacman -S opencode
 sudo pacman -S openai-codex
+sudo pacman -S veldmuis-video-wallpaper
+sudo pacman -S veldmuis-wallpaper-engine
 ```
 
 Steam, Lutris, Discord, and qBittorrent are installed individually. There is no
 grouped gaming or downloads metapackage.
+
+The video wallpaper plugin is also optional. After installing it, restart
+plasmashell so the new wallpaper type shows up in System Settings:
+
+```sh
+systemctl --user restart plasma-plasmashell.service
+```
+
+Wallpaper Engine wallpapers need a local Steam copy of Wallpaper Engine and its
+workshop content; the plugin scans Steam libraries on its own. Scenes render
+with the default Qt Quick backend, including on the NVIDIA 580xx driver. Do not
+force `QSG_RHI_BACKEND=vulkan` for plasmashell: with this plugin it crashes the
+shell. If a scene stays black right after installing, re-apply the wallpaper
+once.
 
 Current optional groups are documented in [Package Composition](packages.md).
 

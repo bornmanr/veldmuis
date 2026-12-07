@@ -183,6 +183,8 @@ lists, so an application you do not want is not pulled in:
 | muis | `veldmuis-muis` (optional Veldmuis terminal) |
 | opencode | `opencode` |
 | Codex CLI | `openai-codex` |
+| Video wallpapers | `veldmuis-video-wallpaper` |
+| Wallpaper Engine | `veldmuis-wallpaper-engine` (needs a local Steam copy of Wallpaper Engine) |
 
 Konsole is the default terminal and is always installed with the base desktop.
 muis is optional and is added only when its row is selected.
