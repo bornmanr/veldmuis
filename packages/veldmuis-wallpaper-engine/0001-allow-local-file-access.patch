@@ -1,0 +1,17 @@
+From: Veldmuis <packaging@veldmuis.invalid>
+Subject: [PATCH] allow local web wallpapers to load their assets
+
+Web wallpapers ship an index.html that references local files such as
+images or scripts. Without localContentCanAccessFileUrls the page loads
+but those assets are blocked, so the wallpaper renders black.
+
+--- a/plugin/contents/ui/backend/QtWebView.qml
++++ b/plugin/contents/ui/backend/QtWebView.qml
+@@ -91,6 +91,7 @@
+             settings.pdfViewerEnabled = false;
+             settings.showScrollBars = false;
+ 
++            settings.localContentCanAccessFileUrls = true;
+             settings.localContentCanAccessRemoteUrls = true;
+             settings.allowGeolocationOnInsecureOrigins = true;
+             _init = true;

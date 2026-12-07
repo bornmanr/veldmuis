@@ -1,6 +1,6 @@
 pkgname=veldmuis-calamares-config
 pkgver=20260308
-pkgrel=64
+pkgrel=67
 pkgdesc="Veldmuis Calamares configuration and bootstrap scripts"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -21,8 +21,8 @@ source=(
 )
 sha256sums=(
   "a5bedf1d046cfb6307ea282f1cece9af6a0c1e5e8cdcc749ce1f6c99cd22d923"
-  "89cc4512d4cb0d252ba2412ed211e4a3fd8ff9249afe5da0fc64e3d1f285913c"
-  "9d0d50efc3f2f2bb6440b02111b8f220b6d54ee27646009eb1634cd30a49d561"
+  "2e4ab181d347d3de7dda5c976904083e8a948bf819a4cdcf33e7d84e5b4fdd88"
+  "2a381976178add1b0fe4722ff662be60405534d21576ac5ecc19c74d630ce416"
 )
 _payload_sha256sums=(
   "efbead495c34756036bdcb57a271ef284dcb1eb10e695346321b0cb780c87102  modules/bootloader.conf"
@@ -45,7 +45,7 @@ _payload_sha256sums=(
   "0d9a56a7e31181824b19150cdbee3f5fdbdaa02722a5a7b4626a0980117cf6aa  modules/welcome.conf"
   "0e075750ffaea5f65c7dc029d577f2c0bcc52866e97b7d9f2f4fdffe0dcff8ad  branding/veldmuis/branding.desc"
   "35f5c54e35342c985547da09fb25d714a49b6cd37c4982fc4386e42510c3b116  branding/veldmuis/logomain.png"
-  "184b0c598f29bbcb66da51b2348fa8364dcb6b165689c3376c1eabf58bcc7c7a  branding/veldmuis/extras.qml"
+  "93f050a67096a346fdbe7ba1500c3da06c28f248ad3ce21ad9e5a034022e68d0  branding/veldmuis/extras.qml"
   "a516733b5892000e3c1dab72f98087009194c184e459a85fb7a32f1baa2f2142  branding/veldmuis/show.qml"
   "b9eff90f8078a5ab2acbe66ed289403249d7fd2dcb91f617d41969fabc9fda0b  branding/veldmuis/stylesheet.qss"
   "b4aa6280684e2e96ffec0d63725eee4df9fab42ae718eb0f857449335b000ef4  branding/veldmuis/stylesheet.qss.in"

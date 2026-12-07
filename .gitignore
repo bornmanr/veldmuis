@@ -16,3 +16,8 @@ __pycache__/
 **/keyring-backup*.gpg
 **/keyring-backup*.zip
 **/ci-release-secrets/
+
+# makepkg downloads sources into the package directory when SRCDEST is unset.
+packages/*/*.tar.gz
+packages/*/*.tar.xz
+packages/*/*.tar.zst
