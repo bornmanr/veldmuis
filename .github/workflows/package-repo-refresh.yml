@@ -12,6 +12,7 @@ on:
       - packages/veldmuis-common/**
       - development/package-manifest.sh
       - development/check-installer-packages.sh
+      - development/installer-package-retirements.txt
       - development/build-nvidia-packages.sh
       - development/scan-nvidia-packages.sh
       - development/check-package-repo-refresh.sh
