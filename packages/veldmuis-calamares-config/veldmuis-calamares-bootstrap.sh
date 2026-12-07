@@ -758,6 +758,12 @@ phase_plan() {
   select_firmware_packages
 
   case "${target_phase}" in
+    prepare|finalize)
+      # These phases set up the target and finish it; they install no packages
+      # of their own, so their plan is empty.
+      : >"${state_dir}/plan-${target_phase}.tsv"
+      log "No packages planned for the ${target_phase} phase"
+      ;;
     base) write_phase_plan base base_phase_packages ;;
     graphics) write_phase_plan graphics graphics_phase_packages ;;
     extras) write_phase_plan extras extras_phase_packages ;;
