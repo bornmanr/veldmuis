@@ -123,7 +123,8 @@ the image is older than the package change:
 - A base package no longer exists. The install now stops during preparation,
   before downloading anything. Use a newer image.
 
-Released images stay installable for 60 days after release. See
+Only the current image is expected to install. Older images are replaced by
+rebuilding, so download the current image if an install fails this way. See
 [Package Name Compatibility](../CONTRIBUTING.md#package-name-compatibility).
 
 ## Package Signature Or Keyring Errors

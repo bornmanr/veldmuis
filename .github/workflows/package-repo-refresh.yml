@@ -11,6 +11,7 @@ on:
       - packages/veldmuis-skemer/**
       - packages/veldmuis-common/**
       - development/package-manifest.sh
+      - development/check-installer-packages.sh
       - development/build-nvidia-packages.sh
       - development/scan-nvidia-packages.sh
       - development/check-package-repo-refresh.sh
@@ -79,7 +80,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 1
+          fetch-depth: 0
           persist-credentials: false
           ref: refs/heads/main
 
@@ -176,6 +177,17 @@ jobs:
         run: |
           set -euo pipefail
           ./development/run-ci-arch-builder.sh packages
+
+      # A released image is frozen, but it resolves package names against this
+      # repository. Refuse to publish a database that drops a name the current
+      # image still asks for, which is how every image up to 2026.12.05 broke
+      # when the downloads and gaming metapackages were removed.
+      - name: Check installer packages against the staged repository
+        if: steps.refresh_check.outputs.refresh_needed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./development/check-installer-packages.sh --db-dir "${PWD}/repos"
 
       - name: Install archive inspection tooling
         if: steps.refresh_check.outputs.refresh_needed == 'true'

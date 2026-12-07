@@ -1,0 +1,14 @@
+# Package names the installer once requested and that are intentionally no
+# longer built.
+#
+# Policy is the Arch one: the current image is expected to install, older images
+# are expected to be replaced. An entry here records that a removal was
+# deliberate, so the installer package check stops failing on the current image
+# and reports the accepted break instead. Never add an entry to silence an
+# accident - the check exists so an unintended removal cannot ship.
+#
+# Deleting a name from this file makes the check demand it again.
+#
+# name                retired     replacement
+veldmuis-downloads    2026-12-07  qbittorrent, installed directly by the Extras page since 2026.12.05
+veldmuis-gaming       2026-12-07  steam, lutris and discord, installed directly by the Extras page since 2026.12.05
