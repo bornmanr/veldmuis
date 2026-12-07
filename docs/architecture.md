@@ -68,9 +68,17 @@ Calamares configuration lives under `packages/veldmuis-calamares-config/`.
 
 During installation, `veldmuis-calamares-bootstrap.sh` prepares a temporary
 pacman configuration, initializes Arch and Veldmuis keyrings, and installs the
-selected package stack into the target root with `pacstrap`. It runs as several
-Calamares jobs (`prepare`, `base`, `graphics`, `extras`, `finalize`) so the
-progress bar advances through the download instead of stalling on one job.
+selected package stack into the target root with pacman. It runs as several
+Calamares jobs (`prepare`, `base`, `graphics`, `extras`, `finalize`). Each job
+is driven by the `veldmuis-bootstrap` Python module, which resolves the phase's
+packages first and then reports progress from the target package cache and the
+target pacman log, so the progress bar follows downloaded and installed bytes
+instead of moving only at job boundaries.
+
+The `prepare` phase synchronizes the target package databases once, and every
+phase reuses them. It also validates the full package list of each install
+phase before the first download, and skips firmware packages for device vendors
+that are not present by passing them to pacman as already installed.
 
 The default target package is:
 
