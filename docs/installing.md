@@ -219,7 +219,12 @@ Installer logs are written to:
 ```text
 /tmp/veldmuis-calamares-debug.log
 /tmp/veldmuis-calamares-bootstrap.log
+/tmp/veldmuis-calamares-skipped.log
 ```
+
+`veldmuis-calamares-skipped.log` lists optional packages (graphics and Extras
+rows) that the current repositories no longer provide. The install continues
+without them instead of failing.
 
 Keep the live session open while copying the logs to another drive or preparing
 an issue. Do not publish secrets, account tokens, private keys, or private

@@ -24,6 +24,7 @@ installer_package_sets="/usr/lib/veldmuis/installer-package-sets.sh"
 state_dir="/tmp/veldmuis-calamares"
 pacman_conf="${state_dir}/pacman.conf"
 arch_mirrorlist="${state_dir}/mirrorlist"
+skipped_log="/tmp/veldmuis-calamares-skipped.log"
 log_file="/tmp/veldmuis-calamares-bootstrap.log"
 target_db_path="${target_root}/var/lib/pacman"
 target_cache_path="${target_root}/var/cache/pacman/pkg"
@@ -282,6 +283,25 @@ sync_target_databases() {
 # dependencies, without downloading anything. This validates the package names
 # before the first byte is fetched, so a bad name fails in seconds instead of
 # after a full download.
+# Prints the requested packages for a phase that the target repositories can
+# still provide. Only the base phase is returned unfiltered, so its resolution
+# stays fatal.
+available_phase_packages() {
+  local phase_name="$1"
+  local package_function="$2"
+  local name
+
+  if [[ "${phase_name}" == "base" ]]; then
+    "${package_function}"
+    return 0
+  fi
+
+  while IFS= read -r name; do
+    [[ -n "${name}" ]] || continue
+    target_pacman -Si -- "${name}" >/dev/null 2>&1 && printf '%s\n' "${name}"
+  done < <("${package_function}")
+}
+
 phase_package_names() {
   local package_function="$1"
   local -a packages=()
@@ -292,6 +312,12 @@ phase_package_names() {
   target_pacman -Sp --print-format '%n' "${firmware_assume_args[@]}" -- "${packages[@]}" | sort -u
 }
 
+resolve_package_names() {
+  (($# > 0)) || return 0
+
+  target_pacman -Sp --print-format '%n' "${firmware_assume_args[@]}" -- "$@" | sort -u
+}
+
 # Write <phase>.tsv with one "name<TAB>download bytes<TAB>installed bytes" line
 # per package for the Calamares progress job.
 write_phase_plan() {
@@ -300,9 +326,13 @@ write_phase_plan() {
   local plan_path="${state_dir}/plan-${phase}.tsv"
   local names_output=""
   local -a names=()
+  local -a requested=()
 
-  names_output="$(phase_package_names "${package_function}")" || \
-    die "Could not resolve the package list for the ${phase} phase."
+  mapfile -t requested < <(available_phase_packages "${phase}" "${package_function}")
+  if ((${#requested[@]} > 0)); then
+    names_output="$(resolve_package_names "${requested[@]}")" || \
+      die "Could not resolve the package list for the ${phase} phase."
+  fi
 
   : >"${plan_path}"
 
@@ -657,14 +687,32 @@ phase_prepare() {
   ensure_keyring_populated /etc/pacman.d/gnupg /usr/share/pacman/keyrings live
   sync_target_databases
   select_firmware_packages
+  rm -f "${skipped_log}"
   validate_phase_packages
   log_selection
 }
 
+# Optional phases must not take the install down: a graphics or Extras package
+# that the repositories no longer serve is recorded and skipped.
+record_skipped_packages() {
+  local label="$1"
+  shift
+  local package
+
+  install -d -m700 "$(dirname "${skipped_log}")"
+  for package in "$@"; do
+    printf '%s %s\n' "${label}" "${package}" >>"${skipped_log}"
+  done
+  log "Skipped ${label} packages are recorded in ${skipped_log}"
+}
+
 # Resolve every install phase once, before the first download, so a package that
-# does not exist in the repositories fails the install in seconds.
+# does not exist in the repositories fails the install in seconds. Only the base
+# phase is fatal: graphics and Extras are optional, so a name the repositories
+# no longer serve there is recorded and skipped instead of aborting the install.
 validate_phase_packages() {
-  local entry phase_name package_function
+  local entry phase_name package_function name
+  local -a missing=()
 
   for entry in \
     "base:base_phase_packages" \
@@ -674,7 +722,21 @@ validate_phase_packages() {
     phase_name="${entry%%:*}"
     package_function="${entry#*:}"
     log "Validating packages for the ${phase_name} phase"
-    phase_package_names "${package_function}" >/dev/null
+
+    if [[ "${phase_name}" == "base" ]]; then
+      phase_package_names "${package_function}" >/dev/null
+      continue
+    fi
+
+    missing=()
+    while IFS= read -r name; do
+      [[ -n "${name}" ]] || continue
+      target_pacman -Si -- "${name}" >/dev/null 2>&1 || missing+=("${name}")
+    done < <("${package_function}")
+
+    ((${#missing[@]} == 0)) && continue
+
+    log "Optional ${phase_name} packages the repositories no longer serve, they will be skipped: ${missing[*]}"
   done
 }
 
@@ -700,7 +762,12 @@ phase_plan() {
 install_phase_packages() {
   local label="$1"
   local package_function="$2"
+  local mode="${3:-required}"
   local -a packages=()
+  local -a available=()
+  local -a skipped=()
+  local -a failed=()
+  local package
 
   mapfile -t packages < <("${package_function}")
 
@@ -709,12 +776,53 @@ install_phase_packages() {
     return 0
   fi
 
+  if [[ "${mode}" == "optional" ]]; then
+    for package in "${packages[@]}"; do
+      if target_pacman -Si -- "${package}" >/dev/null 2>&1; then
+        available+=("${package}")
+      else
+        skipped+=("${package}")
+      fi
+    done
+    if ((${#skipped[@]} > 0)); then
+      log "Skipping ${label} packages the repositories no longer serve: ${skipped[*]}"
+      record_skipped_packages "${label}" "${skipped[@]}"
+    fi
+    packages=("${available[@]}")
+    ((${#packages[@]} > 0)) || return 0
+  fi
+
   log "Installing ${label} packages into ${target_root}: ${packages[*]}"
   target_chroot_setup
   trap target_chroot_cleanup EXIT
-  target_pacman -S --noconfirm --needed "${firmware_assume_args[@]}" -- "${packages[@]}"
+  if target_pacman -S --noconfirm --needed "${firmware_assume_args[@]}" -- "${packages[@]}"; then
+    target_chroot_cleanup
+    trap - EXIT
+    return 0
+  fi
   target_chroot_cleanup
   trap - EXIT
+
+  if [[ "${mode}" != "optional" ]]; then
+    die "Installing the ${label} packages failed."
+  fi
+
+  # One broken optional package must not take the whole install down, especially
+  # after the base system has already been written.
+  log "The ${label} transaction failed; retrying package by package"
+  target_chroot_setup
+  trap target_chroot_cleanup EXIT
+  for package in "${packages[@]}"; do
+    target_pacman -S --noconfirm --needed "${firmware_assume_args[@]}" -- "${package}" \
+      || failed+=("${package}")
+  done
+  target_chroot_cleanup
+  trap - EXIT
+
+  if ((${#failed[@]} > 0)); then
+    log "Skipping ${label} packages that failed to install: ${failed[*]}"
+    record_skipped_packages "${label}" "${failed[@]}"
+  fi
 }
 
 # The base phase installs the desktop closure, which dominates the download.
@@ -730,14 +838,14 @@ phase_graphics() {
   normalize_graphics_choice
   normalize_extras_choice
   ensure_pacman_conf
-  install_phase_packages "graphics" graphics_phase_packages
+  install_phase_packages "graphics" graphics_phase_packages optional
 }
 
 phase_extras() {
   normalize_graphics_choice
   normalize_extras_choice
   ensure_pacman_conf
-  install_phase_packages "optional extras" extras_phase_packages
+  install_phase_packages "optional extras" extras_phase_packages optional
 }
 
 # Target mirrorlist, target keyring and the Veldmuis repository include.
