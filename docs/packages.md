@@ -17,7 +17,8 @@ Veldmuis currently builds two package repositories:
 - `veldmuis-core`
   Native Veldmuis packages and the Calamares package used by the installer.
 - `veldmuis-extra`
-  Optional NVIDIA 580xx support packages and the vendored NVIDIA artifacts.
+  Optional NVIDIA 580xx support packages, the vendored NVIDIA artifacts, and
+  optional desktop add-ons that are not part of the default install.
 
 Installed systems receive repository configuration from `veldmuis-release`.
 
@@ -150,6 +151,29 @@ strawberry
 ```
 
 It also installs the Veldmuis `mpv` configuration.
+
+## Live Wallpapers
+
+`plasma6-wallpapers-smart-video-wallpaper-reborn` is an optional Plasma 6
+wallpaper plugin that plays local video files on the desktop and lock screen.
+It is installed only when the installer's Extras page selects **Video
+wallpapers**, or later with pacman.
+
+The plugin appears as a wallpaper type in System Settings and needs no daemon,
+no Vulkan driver, and no Wallpaper Engine install. It depends on
+`qt6-multimedia` and `qt6-multimedia-ffmpeg`, so codec support matches the rest
+of the Plasma stack. Wallpaper Engine video-type wallpapers are ordinary `.mp4`
+files and can be used by pointing the plugin at them directly.
+
+Plasma loads wallpaper plugins when plasmashell starts. After installing the
+package, restart the shell or log out and back in:
+
+```sh
+systemctl --user restart plasma-plasmashell.service
+```
+
+The default install does not use it: `veldmuis-branding` keeps the static
+Veldmuis Dawn wallpaper, including on the login screen.
 
 ## Terminal
 

@@ -27,6 +27,7 @@ veldmuis_core_package_order=(
 
 veldmuis_extra_package_order=(
   "veldmuis-nvidia-legacy"
+  "plasma6-wallpapers-smart-video-wallpaper-reborn"
 )
 
 veldmuis_package_order=(

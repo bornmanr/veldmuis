@@ -1,0 +1,42 @@
+pkgname=plasma6-wallpapers-smart-video-wallpaper-reborn
+pkgver=2.17.0
+pkgrel=1
+pkgdesc="Plasma 6 wallpaper plugin that plays video files on the desktop and lock screen"
+arch=("x86_64")
+url="https://github.com/luisbocanegra/plasma-smart-video-wallpaper-reborn"
+license=("GPL-2.0-or-later")
+install="${pkgname}.install"
+depends=(
+  "plasma-workspace"
+  "qt6-multimedia"
+  "qt6-multimedia-ffmpeg"
+  "kcmutils"
+  "knighttime"
+)
+makedepends=(
+  "cmake"
+  "extra-cmake-modules"
+  "gettext"
+  "kcmutils"
+  "ki18n"
+  "knighttime"
+  "libplasma"
+  "qt6-declarative"
+)
+options=("!debug")
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/v${pkgver}/plasma-smart-video-wallpaper-reborn-${pkgver}.tar.gz")
+sha256sums=("b0eaafe38d1263fa37c2338ec6d93a992f4a82e8d2060c560e7bb863ca97b80c")
+
+build() {
+  cmake -B build -S "plasma-smart-video-wallpaper-reborn-${pkgver}" \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="${pkgdir}" cmake --install build
+
+  install -Dm644 "plasma-smart-video-wallpaper-reborn-${pkgver}/LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

@@ -236,10 +236,18 @@ sudo pacman -S veldmuis-development
 sudo pacman -S veldmuis-dotfiles
 sudo pacman -S opencode
 sudo pacman -S openai-codex
+sudo pacman -S plasma6-wallpapers-smart-video-wallpaper-reborn
 ```
 
 Steam, Lutris, Discord, and qBittorrent are installed individually. There is no
 grouped gaming or downloads metapackage.
+
+The video wallpaper plugin is also optional. After installing it, restart
+plasmashell so the new wallpaper type shows up in System Settings:
+
+```sh
+systemctl --user restart plasma-plasmashell.service
+```
 
 Current optional groups are documented in [Package Composition](packages.md).
 

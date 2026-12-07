@@ -24,15 +24,20 @@ common_packages=(
   cmake
   curl
   extra-cmake-modules
+  gettext
   git
   gnupg
   hwinfo
+  kcmutils
   kcoreaddons
   kcrash
   kdbusaddons
   kglobalaccel
+  ki18n
   kirigami
+  knighttime
   kpmcore
+  libplasma
   libpwquality
   pacman-contrib
   polkit-qt6

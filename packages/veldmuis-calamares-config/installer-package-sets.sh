@@ -63,6 +63,12 @@ declare -ag veldmuis_installer_discord_packages=(discord)
 
 declare -ag veldmuis_installer_downloads_packages=(qbittorrent)
 
+# Live video wallpaper plugin. Plays local video files on the desktop and lock
+# screen from Plasma's own wallpaper settings; no Wallpaper Engine required.
+declare -ag veldmuis_installer_video_wallpaper_packages=(
+  plasma6-wallpapers-smart-video-wallpaper-reborn
+)
+
 declare -ag veldmuis_installer_sync_packages=(
   veldmuis-sync
 )
