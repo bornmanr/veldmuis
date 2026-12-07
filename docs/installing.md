@@ -124,7 +124,7 @@ Launch the Calamares installer from the live desktop. It guides you through:
 2. Disk partitioning.
 3. Graphics selection.
 4. Optional application groups.
-5. User and password creation.
+5. User, password, and computer-name creation.
 6. A final summary before installation begins.
 
 Review the summary carefully. The installer disables cancellation while it is
@@ -132,8 +132,10 @@ writing the target system.
 
 ### Partitioning
 
-The default filesystem is ext4. The installer also exposes btrfs and XFS, LUKS2
-encryption, LVM, and several swap choices.
+The default filesystem is ext4. An erase-disk install also creates a swap
+partition sized for normal memory pressure, without hibernation support; the
+swap choice remains editable and a hibernation-sized swap is still available.
+The installer also exposes btrfs and XFS, LUKS2 encryption, and LVM.
 
 For UEFI installations, the EFI system partition is mounted at `/boot`. The
 configured minimum EFI partition size is 512 MiB and the recommended size is
