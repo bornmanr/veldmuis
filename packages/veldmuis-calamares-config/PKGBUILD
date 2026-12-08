@@ -1,6 +1,6 @@
 pkgname=veldmuis-calamares-config
 pkgver=20260308
-pkgrel=69
+pkgrel=70
 pkgdesc="Veldmuis Calamares configuration and bootstrap scripts"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -22,7 +22,7 @@ source=(
 sha256sums=(
   "a5bedf1d046cfb6307ea282f1cece9af6a0c1e5e8cdcc749ce1f6c99cd22d923"
   "885e2e09213120c49bf31a82b555718dfe355be6970749c111b8c3efcc0f1534"
-  "2a381976178add1b0fe4722ff662be60405534d21576ac5ecc19c74d630ce416"
+  "a1a176667979a6a1ce093f2289b3bdf487ac71ef67a525f95fab1aa2d8e59942"
 )
 _payload_sha256sums=(
   "efbead495c34756036bdcb57a271ef284dcb1eb10e695346321b0cb780c87102  modules/bootloader.conf"

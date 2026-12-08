@@ -39,11 +39,11 @@ options=("!debug")
 source=(
   "${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz"
   "0001-allow-local-file-access.patch"
-  "eigen::https://gitlab.com/libeigen/eigen/-/archive/bc3b39870ecb690a623a3f49149a358b95c5781d/eigen-bc3b39870ecb690a623a3f49149a358b95c5781d.tar.gz"
-  "spirv-reflect::https://github.com/KhronosGroup/SPIRV-Reflect/archive/f3e261fda74ca81b44d1941931c6b7b5fe236d0e.tar.gz"
-  "glslang::https://github.com/KhronosGroup/glslang/archive/e1b562a8bed273a02f30b59b66a5d499793cede5.tar.gz"
-  "miniaudio::https://github.com/mackron/miniaudio/archive/877ea4a7c2601c7b0f2a44e83dfac42e6470fea6.tar.gz"
-  "nlohmann::https://github.com/nlohmann/json/archive/55f93686c01528224f448c19128836e7df245f72.tar.gz"
+  "eigen.tar.gz::https://gitlab.com/libeigen/eigen/-/archive/bc3b39870ecb690a623a3f49149a358b95c5781d/eigen-bc3b39870ecb690a623a3f49149a358b95c5781d.tar.gz"
+  "spirv-reflect.tar.gz::https://github.com/KhronosGroup/SPIRV-Reflect/archive/f3e261fda74ca81b44d1941931c6b7b5fe236d0e.tar.gz"
+  "glslang.tar.gz::https://github.com/KhronosGroup/glslang/archive/e1b562a8bed273a02f30b59b66a5d499793cede5.tar.gz"
+  "miniaudio.tar.gz::https://github.com/mackron/miniaudio/archive/877ea4a7c2601c7b0f2a44e83dfac42e6470fea6.tar.gz"
+  "nlohmann.tar.gz::https://github.com/nlohmann/json/archive/55f93686c01528224f448c19128836e7df245f72.tar.gz"
 )
 sha256sums=(
   "c8edcc450ef9b5503386cd80f55387531d5c1fc879b8a471c98fb767491daa7c"
@@ -55,8 +55,6 @@ sha256sums=(
   "67f4cdd9ca930c9c1e130af4a437c7fc98fab77a2846fc2d2a14b4943831f8ef"
 )
 
-# The five git submodules are pinned by commit and shipped as archives so the
-# build never clones from the network.
 prepare() {
   local third_party="wallpaper-engine-kde-plugin-${pkgver}/src/backend_scene/third_party"
   local entry name dest
@@ -75,7 +73,7 @@ prepare() {
     dest="${third_party}/${entry#*:}"
     rm -rf "${dest}"
     mkdir -p "${dest}"
-    tar xf "${srcdir}/${name}" -C "${dest}" --strip-components=1
+    tar xf "${srcdir}/${name}.tar.gz" -C "${dest}" --strip-components=1
   done
 }
 
