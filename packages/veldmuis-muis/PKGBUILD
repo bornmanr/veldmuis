@@ -1,5 +1,5 @@
 pkgname=veldmuis-muis
-pkgver=1.8.7
+pkgver=1.8.8
 pkgrel=3
 pkgdesc="muis terminal emulator (prebuilt signed upstream release)"
 arch=("x86_64")
@@ -17,7 +17,7 @@ provides=("muis")
 conflicts=("muis")
 options=("!strip" "!debug")
 source=("muis-${pkgver}-x86_64-linux.tar.gz::${url}/releases/download/v${pkgver}/muis-${pkgver}-x86_64-linux.tar.gz")
-sha256sums=("08287ab0746add16dba0070eebc88f5e3a52b353f5d312d62290a99a1aea59ce")
+sha256sums=("12dd23d7a701806956a60531c3290341fb691eb9ed16a18f5d60e86e3e653fdc")
 
 package() {
   cd "${srcdir}/muis-${pkgver}-x86_64-linux"
