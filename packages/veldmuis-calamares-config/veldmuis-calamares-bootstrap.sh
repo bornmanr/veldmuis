@@ -759,8 +759,6 @@ phase_plan() {
 
   case "${target_phase}" in
     prepare|finalize)
-      # These phases set up the target and finish it; they install no packages
-      # of their own, so their plan is empty.
       : >"${state_dir}/plan-${target_phase}.tsv"
       log "No packages planned for the ${target_phase} phase"
       ;;
@@ -867,6 +865,8 @@ phase_finalize() {
   normalize_graphics_choice
   normalize_extras_choice
   ensure_pacman_conf
+
+  target_chroot_setup
 
   release_key_id="$(release_key_id_from_dir /usr/share/pacman/keyrings)"
   install_target_arch_mirrorlist
