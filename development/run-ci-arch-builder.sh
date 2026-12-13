@@ -459,7 +459,8 @@ run_container_stage() {
       --privileged
       -e VELDMUIS_RELEASE_TAG="${VELDMUIS_RELEASE_TAG:-}"
       -e VELDMUIS_ISO_MODE="network"
-      -e VELDMUIS_RELEASE_BUILD="1"
+      -e VELDMUIS_RELEASE_BUILD="${VELDMUIS_RELEASE_BUILD:-1}"
+      -e VELDMUIS_DEBUG_SSH_PUBKEY="${VELDMUIS_DEBUG_SSH_PUBKEY:-}"
     )
   fi
 
