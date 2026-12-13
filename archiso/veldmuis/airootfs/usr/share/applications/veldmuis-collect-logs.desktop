@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Collect Installer Logs
+Comment=Save the installer logs and machine state to a USB stick
+Exec=/usr/local/bin/veldmuis-collect-logs
+Icon=utilities-log-viewer
+Terminal=true
+Categories=System;

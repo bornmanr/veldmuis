@@ -3,17 +3,24 @@ amd-ucode
 intel-ucode
 mkinitcpio-archiso
 
-# Live base: kernel, firmware, NetworkManager, sudo and the filesystem tools
-# Calamares uses. The live image installs the target system over the network,
-# so it does not carry the target desktop or its applications.
-veldmuis-base
+# The live session is the desktop the image installs, so it can be evaluated
+# before anything is written to disk. This also restores the browser and the
+# file manager the installer needs for captive portals and for copying logs off
+# the machine.
+veldmuis-desktop
 
 # Installer live-session requirements
 reflector
-veldmuis-release
-veldmuis-branding
-veldmuis-displaymanager
 veldmuis-calamares-config
+
+# Optional applications that are small enough to try from the live session.
+# Discord, opencode, codex, qBittorrent, Steam and Lutris remain install-time
+# only.
+veldmuis-muis
+veldmuis-sync
+veldmuis-dotfiles
+veldmuis-video-wallpaper
+veldmuis-wallpaper-engine
 
 # Filesystem and boot tools Calamares invokes directly.
 e2fsprogs
@@ -21,9 +28,8 @@ efibootmgr
 mdadm
 parted
 
-# Minimal Plasma session for the installer.
-plasma-desktop
-plasma-nm
-kscreen
-konsole
-noto-fonts
+# Live-session support: zram keeps memory pressure off the USB stick, openssh
+# is required by debug builds (see VELDMUIS_DEBUG_SSH_PUBKEY), and the reset
+# and log-collection helpers are shell scripts shipped in airootfs.
+zram-generator
+openssh

@@ -111,6 +111,12 @@ main() {
 
   render_graphics_conf all-open-source "${selected_graphics_ids[@]}"
 
+  # Clear leftover mounts and volume groups first: Calamares hides the erase
+  # choice for any device that still has a mounted partition.
+  if [[ -x /usr/local/bin/veldmuis-installer-reset ]]; then
+    /usr/local/bin/veldmuis-installer-reset --preflight-only || true
+  fi
+
   prepare_logs
 
   exec > >(tee "${calamares_log_path}") 2>&1

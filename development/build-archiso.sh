@@ -21,6 +21,8 @@ owner_uid="${SUDO_UID:-}"
 owner_gid="${SUDO_GID:-}"
 release_tag="${VELDMUIS_RELEASE_TAG:-$(date -u +%Y.%m.%d)}"
 iso_mode="${VELDMUIS_ISO_MODE:-network}"
+debug_ssh_pubkey="${VELDMUIS_DEBUG_SSH_PUBKEY:-}"
+release_build="${VELDMUIS_RELEASE_BUILD:-0}"
 sudo_cmd=(sudo)
 
 require_cmd() {
@@ -184,10 +186,28 @@ purge_cached_local_packages() {
 
 setup_askpass_support
 
+if [[ -n "${debug_ssh_pubkey}" ]]; then
+  if [[ "${release_build}" == "1" ]]; then
+    echo "Refusing to build a debug image for a release build." >&2
+    exit 1
+  fi
+  if [[ ! -s "${debug_ssh_pubkey}" ]]; then
+    echo "VELDMUIS_DEBUG_SSH_PUBKEY is not a readable file: ${debug_ssh_pubkey}" >&2
+    exit 1
+  fi
+  if ! grep -Eq '^(ssh-(rsa|ed25519)|ecdsa-sha2-|sk-)' "${debug_ssh_pubkey}"; then
+    echo "VELDMUIS_DEBUG_SSH_PUBKEY is not an SSH public key: ${debug_ssh_pubkey}" >&2
+    exit 1
+  fi
+  debug_ssh_pubkey="$(readlink --canonicalize -- "${debug_ssh_pubkey}")"
+fi
+
 if (( EUID != 0 )); then
   exec "${sudo_cmd[@]}" env \
     VELDMUIS_RELEASE_TAG="${release_tag}" \
     VELDMUIS_ISO_MODE="${iso_mode}" \
+    VELDMUIS_DEBUG_SSH_PUBKEY="${debug_ssh_pubkey}" \
+    VELDMUIS_RELEASE_BUILD="${release_build}" \
     "$0" "$@"
 fi
 
@@ -210,6 +230,7 @@ case "${iso_mode}" in
     exit 1
     ;;
 esac
+
 require_non_negative_integer "ARCHISO_KEEP_BUILDS" "${archiso_keep_builds}"
 require_non_negative_integer "ARCHISO_KEEP_ISOS" "${archiso_keep_isos}"
 validate_release_tag "${release_tag}" || {
@@ -244,6 +265,11 @@ prune_archiso_history
 
 cp -a "${profile_source}" "${profile_work}"
 sed -i "s|@VELDMUIS_ISO_VERSION@|${release_tag}|g" "${profile_work}/profiledef.sh"
+
+if [[ -n "${debug_ssh_pubkey}" ]]; then
+  install -Dm644 "${debug_ssh_pubkey}" \
+    "${profile_work}/airootfs/root/veldmuis-debug-ssh-key"
+fi
 
 trap restore_build_ownership EXIT
 
@@ -283,6 +309,9 @@ echo "Building Veldmuis ISO with profile: ${profile_work}"
 echo "Release tag: ${release_tag}"
 echo "ISO mode: ${iso_mode}"
 echo "Output directory: ${out_dir}"
+if [[ -n "${debug_ssh_pubkey}" ]]; then
+  echo "Debug build: sshd will be enabled for the live user."
+fi
 
 mkarchiso -v \
   -C "${profile_work}/pacman.conf" \
@@ -290,8 +319,13 @@ mkarchiso -v \
   -o "${out_dir}" \
   "${profile_work}"
 
+iso_suffix="${iso_mode}"
+if [[ -n "${debug_ssh_pubkey}" ]]; then
+  iso_suffix="${iso_mode}-debug"
+fi
+
 generated_iso_path="${out_dir}/veldmuis-${release_tag}-x86_64.iso"
-iso_path="${out_dir}/veldmuis-${release_tag}-${iso_mode}-x86_64.iso"
+iso_path="${out_dir}/veldmuis-${release_tag}-${iso_suffix}-x86_64.iso"
 [[ -s "${generated_iso_path}" ]] || {
   echo "Expected ISO output is missing: ${generated_iso_path}" >&2
   exit 1
