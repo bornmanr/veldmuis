@@ -130,7 +130,7 @@ validate_target() {
 
 validate_stage() {
   case "$1" in
-    packages|nvidia|sign|iso|release-metadata) ;;
+    packages|nvidia|sign|offline-download|offline-sign|iso|release-metadata) ;;
     *)
       usage >&2
       die "Unsupported container stage: $1"
@@ -309,6 +309,37 @@ run_signing_stage() {
   chown_output_paths "${container_workspace}/repos"
 }
 
+run_offline_download_stage() {
+  require_env HOST_UID
+  require_env HOST_GID
+  require_env VELDMUIS_ARCH_SNAPSHOT
+
+  cd "${container_workspace}"
+  "${container_support_root}/development/build-offline-install-repo.sh" download
+  chown_output_paths "${container_workspace}/repos"
+}
+
+run_offline_sign_stage() {
+  require_env BUILDER_USER
+  require_env GNUPGHOME
+  require_env HOST_UID
+  require_env HOST_GID
+  require_env VELDMUIS_KEY_FPR_FILE
+  require_env VELDMUIS_GPG_PRIVATE_KEY
+  require_env VELDMUIS_GPG_FPR
+
+  prepare_builder_user
+  import_signing_key
+
+  cd "${container_workspace}"
+  "${container_support_root}/development/build-offline-install-repo.sh" sign
+  chown_output_paths "${container_workspace}/repos"
+
+  # Prove every installer selection resolves from this repository alone before
+  # an image is built from it.
+  "${container_support_root}/development/check-offline-install-repo.sh"
+}
+
 run_iso_stage() {
   require_env HOST_UID
   require_env HOST_GID
@@ -438,6 +469,21 @@ run_container_stage() {
       -e VELDMUIS_GPG_PRIVATE_KEY
       -e VELDMUIS_GPG_FPR
     )
+  elif [[ "${stage}" == "offline-download" ]]; then
+    # Needs the network to fetch the closure from the Arch archive, and the
+    # signing key must stay out of this container.
+    mount_mode="ro"
+    docker_args+=(
+      -e VELDMUIS_ARCH_SNAPSHOT="${VELDMUIS_ARCH_SNAPSHOT:-}"
+    )
+  elif [[ "${stage}" == "offline-sign" ]]; then
+    mount_mode="ro"
+    docker_args+=(
+      --network none
+      -e VELDMUIS_KEY_FPR_FILE
+      -e VELDMUIS_GPG_PRIVATE_KEY
+      -e VELDMUIS_GPG_FPR
+    )
   elif [[ "${stage}" == "release-metadata" ]]; then
     mount_mode="ro"
     docker_args+=(
@@ -476,6 +522,9 @@ run_container_stage() {
   elif [[ "${stage}" == "sign" ]]; then
     mkdir -p "${repo_root}/repos"
     docker_args+=(-v "${repo_root}/repos:${container_workspace}/repos:rw")
+  elif [[ "${stage}" == "offline-download" || "${stage}" == "offline-sign" ]]; then
+    mkdir -p "${repo_root}/repos"
+    docker_args+=(-v "${repo_root}/repos:${container_workspace}/repos:rw")
   elif [[ "${stage}" == "iso" || "${stage}" == "release-metadata" ]]; then
     local host_build_root="${RUNNER_TEMP}/veldmuis-build"
     mkdir -p "${host_build_root}"
@@ -511,6 +560,24 @@ run_build_in_containers() {
   if [[ "${target}" == "iso" ]]; then
     require_env VELDMUIS_RELEASE_TAG
     require_env VELDMUIS_RELEASE_SHA
+    # The embedded closure comes from one frozen Arch archive state. An explicit
+    # VELDMUIS_ARCH_SNAPSHOT always wins; otherwise pick the newest of the last
+    # few days that the archive has actually published.
+    if [[ -z "${VELDMUIS_ARCH_SNAPSHOT:-}" ]]; then
+      require_cmd curl
+      for offset in 1 2 3 4; do
+        candidate="$(date -u -d "${offset} days ago" +%Y/%m/%d)"
+        if curl --fail --silent --head --max-time 20 \
+          "https://archive.archlinux.org/repos/${candidate}/core/os/x86_64/core.db" >/dev/null; then
+          VELDMUIS_ARCH_SNAPSHOT="${candidate}"
+          break
+        fi
+      done
+      [[ -n "${VELDMUIS_ARCH_SNAPSHOT:-}" ]] || \
+        die "No published Arch archive snapshot found in the last four days"
+    fi
+    export VELDMUIS_ARCH_SNAPSHOT
+    echo "[run-ci-arch-builder] Arch snapshot: ${VELDMUIS_ARCH_SNAPSHOT}"
   fi
 
   prepare_trusted_support
@@ -523,6 +590,8 @@ run_build_in_containers() {
   fi
 
   if [[ "${target}" == "iso" ]]; then
+    run_container_stage offline-download "${target}"
+    run_container_stage offline-sign "${target}"
     run_container_stage iso "${target}"
     run_container_stage release-metadata "${target}"
   fi
@@ -555,6 +624,12 @@ main() {
         ;;
       sign)
         run_signing_stage
+        ;;
+      offline-download)
+        run_offline_download_stage
+        ;;
+      offline-sign)
+        run_offline_sign_stage
         ;;
       iso)
         run_iso_stage

@@ -302,6 +302,8 @@ Actions tab with:
 
 - `ref`: branch, tag or commit to build
 - `release_tag`: metadata tag, defaults to today in UTC
+- `arch_snapshot`: Arch Linux Archive date for the embedded closure, defaults
+  to yesterday in UTC
 - `debug_ssh_pubkey`: optional; enables `sshd` for the live user and names the
   image `-debug`
 
@@ -311,13 +313,20 @@ someone else. The artifact expires after seven days.
 The outer script requires Docker and release environment variables, including
 the signing key material used only by network-disabled signing stages. The
 `iso` target additionally requires `VELDMUIS_RELEASE_TAG` and the exact
-`VELDMUIS_RELEASE_SHA`.
+`VELDMUIS_RELEASE_SHA`, and runs the offline repository stages
+(`offline-download`, `offline-sign`) before the image. `VELDMUIS_ARCH_SNAPSHOT`
+selects the Arch Linux Archive date for that repository and defaults to
+yesterday in UTC; a rebuild should pass the date recorded in the manifest of
+the image being reproduced.
 
 The container flow separates stages:
 
 - Native package build stage: no signing key.
 - NVIDIA package build stage: no signing key.
 - Signing stage: receives signing key, validates NVIDIA artifacts, has no network.
+- Offline repository download stage: network, no signing key.
+- Offline repository signing stage: signing key, no network, then validates
+  every installer selection against the embedded repositories.
 - ISO stage: no signing key, repository mounted read-only.
 - Release-metadata stage: receives signing key, has no network, and creates the
   signed manifest, checksum, package inventory, SPDX SBOM, build-input record,
