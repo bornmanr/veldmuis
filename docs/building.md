@@ -263,6 +263,21 @@ Targets:
 ./development/run-ci-arch-builder.sh iso
 ```
 
+### Build An Image Without Publishing
+
+`.github/workflows/installer-image-build.yml` builds packages, repositories and
+an image on the standard runner, then uploads the image as a workflow artifact.
+It creates no tag, no release and no channel update. Dispatch it from the
+Actions tab with:
+
+- `ref`: branch, tag or commit to build
+- `release_tag`: metadata tag, defaults to today in UTC
+- `debug_ssh_pubkey`: optional; enables `sshd` for the live user and names the
+  image `-debug`
+
+Use it to measure an image, test on real hardware, or hand a debug build to
+someone else. The artifact expires after seven days.
+
 The outer script requires Docker and release environment variables, including
 the signing key material used only by network-disabled signing stages. The
 `iso` target additionally requires `VELDMUIS_RELEASE_TAG` and the exact

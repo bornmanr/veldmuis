@@ -1,0 +1,176 @@
+name: Installer Image Build
+
+# Builds a full installer image without publishing it: no tag, no release, no
+# channel update. Used to measure an image, to boot one on real hardware, and to
+# produce a debug image with SSH enabled.
+#
+# The image is uploaded as a workflow artifact and expires after seven days.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to build
+        required: true
+        default: main
+      release_tag:
+        description: Metadata tag in YYYY.MM.DD (defaults to today, UTC)
+        required: false
+        default: ""
+      debug_ssh_pubkey:
+        description: Optional SSH public key; enables sshd in the live session and names the image -debug
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-image-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    environment: release
+    env:
+      BUILDER_USER: builder
+      BUILDER_HOME: /home/builder
+      GNUPGHOME: /home/builder/.gnupg
+      VELDMUIS_KEY_FPR_FILE: /home/builder/current-signing-key.fpr
+      PACKAGE_BASE_URL: ${{ vars.PACKAGE_BASE_URL }}
+      VELDMUIS_PACKAGER: ${{ vars.VELDMUIS_PACKAGER }}
+      VELDMUIS_NVIDIA_ENABLE_FALLBACK: true
+    steps:
+      - name: Check out build ref
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+
+      - name: Validate signing configuration
+        shell: bash
+        env:
+          VELDMUIS_GPG_PRIVATE_KEY: ${{ secrets.VELDMUIS_GPG_PRIVATE_KEY }}
+          VELDMUIS_GPG_FPR: ${{ secrets.VELDMUIS_GPG_FPR }}
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+          INPUT_DEBUG_SSH_PUBKEY: ${{ inputs.debug_ssh_pubkey }}
+        run: |
+          set -euo pipefail
+
+          [[ -n "${VELDMUIS_GPG_PRIVATE_KEY:-}" ]] || {
+            echo "Missing required environment secret: VELDMUIS_GPG_PRIVATE_KEY" >&2
+            exit 1
+          }
+          [[ "${VELDMUIS_GPG_FPR:-}" =~ ^[0-9A-Fa-f]{40}$ ]] || {
+            echo "Missing or invalid environment secret: VELDMUIS_GPG_FPR" >&2
+            exit 1
+          }
+          [[ "${PACKAGE_BASE_URL:-}" =~ ^https:// ]] || {
+            echo "PACKAGE_BASE_URL must be an HTTPS URL" >&2
+            exit 1
+          }
+
+          release_tag="${INPUT_RELEASE_TAG}"
+          if [[ -z "${release_tag}" ]]; then
+            release_tag="$(date -u +%Y.%m.%d)"
+          fi
+          [[ "${release_tag}" =~ ^[0-9]{4}\.(0[1-9]|1[0-2])(\.(0[1-9]|[12][0-9]|3[01]))?$ ]] || {
+            echo "release_tag must be YYYY.MM.DD or YYYY.MM, got: ${release_tag}" >&2
+            exit 1
+          }
+
+          if [[ -n "${INPUT_DEBUG_SSH_PUBKEY}" ]]; then
+            grep -Eq '^(ssh-(rsa|ed25519)|ecdsa-sha2-|sk-)' <<<"${INPUT_DEBUG_SSH_PUBKEY}" || {
+              echo "debug_ssh_pubkey is not an SSH public key" >&2
+              exit 1
+            }
+            # The build container sees the repository at this path, and a debug
+            # build is by definition not a release build.
+            printf '%s\n' "${INPUT_DEBUG_SSH_PUBKEY}" >"${GITHUB_WORKSPACE}/.veldmuis-debug-key.pub"
+            chmod 0644 "${GITHUB_WORKSPACE}/.veldmuis-debug-key.pub"
+            {
+              echo "VELDMUIS_DEBUG_SSH_PUBKEY=/workspace/veldmuis/.veldmuis-debug-key.pub"
+              echo "VELDMUIS_RELEASE_BUILD=0"
+            } >>"${GITHUB_ENV}"
+          else
+            echo "VELDMUIS_RELEASE_BUILD=1" >>"${GITHUB_ENV}"
+          fi
+
+          {
+            echo "VELDMUIS_RELEASE_TAG=${release_tag}"
+            echo "VELDMUIS_RELEASE_SHA=$(git rev-parse HEAD)"
+          } >>"${GITHUB_ENV}"
+
+      - name: Free runner disk space
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo rm -rf \
+            /opt/ghc \
+            /usr/local/.ghcup \
+            /usr/local/lib/android \
+            /usr/share/dotnet
+          docker system prune --all --force --volumes
+          df -h /
+
+      - name: Build packages, repository and image
+        shell: bash
+        env:
+          CI_REPO_ROOT: ${{ github.workspace }}
+          VELDMUIS_GPG_PRIVATE_KEY: ${{ secrets.VELDMUIS_GPG_PRIVATE_KEY }}
+          VELDMUIS_GPG_FPR: ${{ secrets.VELDMUIS_GPG_FPR }}
+          VELDMUIS_ISO_MODE: network
+        run: |
+          set -euo pipefail
+          ./development/run-ci-arch-builder.sh iso
+
+      - name: Report image size
+        id: image
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          output_root="${RUNNER_TEMP}/veldmuis-build/archiso/out"
+          iso_path="$(find "${output_root}" -maxdepth 1 -type f -name 'veldmuis-*.iso' | sort | head -n 1)"
+          [[ -s "${iso_path}" ]] || {
+            echo "No image was produced under ${output_root}" >&2
+            exit 1
+          }
+
+          iso_name="$(basename "${iso_path}")"
+          iso_bytes="$(stat --format '%s' "${iso_path}")"
+
+          echo "iso_name=${iso_name}" >>"${GITHUB_OUTPUT}"
+          echo "iso_bytes=${iso_bytes}" >>"${GITHUB_OUTPUT}"
+          echo "iso_mib=$((iso_bytes / 1048576))" >>"${GITHUB_OUTPUT}"
+          echo "debug=$([[ -n "${VELDMUIS_DEBUG_SSH_PUBKEY:-}" ]] && echo 1 || echo 0)" >>"${GITHUB_OUTPUT}"
+
+          ls -la "${output_root}"
+          du -sh "${output_root}"
+          df -h /
+
+          {
+            echo "## Installer image"
+            echo
+            echo "- File: \`${iso_name}\`"
+            echo "- Size: $((iso_bytes / 1048576)) MiB"
+            echo "- Debug build: $([[ -n "${VELDMUIS_DEBUG_SSH_PUBKEY:-}" ]] && echo yes || echo no)"
+            echo "- Release tag recorded in metadata: \`${VELDMUIS_RELEASE_TAG}\`"
+            echo "- Commit: \`${VELDMUIS_RELEASE_SHA}\`"
+          } >>"${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload image
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ steps.image.outputs.debug == '1' && 'veldmuis-debug-image' || 'veldmuis-image' }}
+          path: |
+            ${{ runner.temp }}/veldmuis-build/archiso/out/veldmuis-*.iso
+            ${{ runner.temp }}/veldmuis-build/archiso/out/veldmuis-*.iso.sha256
+            ${{ runner.temp }}/veldmuis-build/archiso/out/veldmuis-*.manifest.txt
+            ${{ runner.temp }}/veldmuis-build/archiso/out/veldmuis-*.manifest.txt.sig
+          if-no-files-found: error
+          retention-days: 7
