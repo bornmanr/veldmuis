@@ -209,6 +209,34 @@ Requirements:
 
 The script signs package files and repository databases.
 
+## Build The Offline Installer Repository
+
+The offline image carries a signed repository with every official Arch package
+the installer can request, so an installation needs no network.
+
+```sh
+VELDMUIS_KEY_FPR_FILE=/home/builder/current-signing-key.fpr \
+VELDMUIS_ARCH_SNAPSHOT=2026/12/12 \
+  ./development/build-offline-install-repo.sh
+```
+
+`VELDMUIS_ARCH_SNAPSHOT` is an Arch Linux Archive date. The script resolves the
+union of every installer choice from `installer-package-sets.sh`, downloads the
+closure from that frozen snapshot, verifies all Arch and Veldmuis signatures,
+keeps the official Arch packages byte-identical with their signatures under
+`repos/veldmuis-offline/os/x86_64/`, signs the offline database with the release
+key, and writes the package manifest and build record under `repos/manifests/`.
+
+Validate the result before using it:
+
+```sh
+./development/check-offline-install-repo.sh
+```
+
+The validator resolves every installer selection against the embedded
+repositories only, fails if any package would come from a non-local source, and
+reports each selection's Arch package footprint.
+
 ## Build The ISO
 
 Build the ISO from the current local repositories:
