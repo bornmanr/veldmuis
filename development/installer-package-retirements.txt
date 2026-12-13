@@ -12,3 +12,4 @@
 # name                retired     replacement
 veldmuis-downloads    2026-12-07  qbittorrent, installed directly by the Extras page since 2026.12.05
 veldmuis-gaming       2026-12-07  steam, lutris and discord, installed directly by the Extras page since 2026.12.05
+veldmuis-development  2026-12-13  code and github-cli, installed directly by the Extras page since 2026.12.13

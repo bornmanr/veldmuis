@@ -182,7 +182,6 @@ current signing-key details.
 
 Optional package groups include:
 
-- `veldmuis-development`
 - `veldmuis-sync`
 - `veldmuis-nvidia-legacy`
 - `veldmuis-dotfiles`

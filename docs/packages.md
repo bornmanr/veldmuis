@@ -250,9 +250,16 @@ steam
 lutris
 discord
 qbittorrent
+code
+github-cli
 opencode
 openai-codex
 ```
+
+`code` is the proprietary Visual Studio Code package from the Arch
+repositories; it is not the open-source Code - OSS build. There is no
+development metapackage, so the Extras row and the package it installs cannot
+drift apart.
 
 `veldmuis-sync`:
 
@@ -269,16 +276,6 @@ helper, and a one-time editable Firefox bookmark for the local Syncthing UI.
 `syncthing.localhost` alias to `/etc/hosts` and adds the Firefox bookmark. Those
 changes are not reverted when the package is removed, and a Firefox update may
 overwrite the bookmark. Users who do not install the group are not affected.
-
-`veldmuis-development`:
-
-```text
-code
-github-cli
-```
-
-`code` is the proprietary Visual Studio Code package from the Arch
-repositories; it is not the open-source Code - OSS build.
 
 `veldmuis-dotfiles`:
 

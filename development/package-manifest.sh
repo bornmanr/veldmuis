@@ -18,7 +18,6 @@ veldmuis_core_package_order=(
   "veldmuis-skemer"
   "veldmuis-desktop-kde"
   "veldmuis-dotfiles"
-  "veldmuis-development"
   "veldmuis-sync"
   "veldmuis-multimedia"
   "veldmuis-branding"
