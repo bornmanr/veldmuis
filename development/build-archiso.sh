@@ -20,7 +20,6 @@ archiso_keep_isos="${ARCHISO_KEEP_ISOS:-3}"
 owner_uid="${SUDO_UID:-}"
 owner_gid="${SUDO_GID:-}"
 release_tag="${VELDMUIS_RELEASE_TAG:-$(date -u +%Y.%m.%d)}"
-iso_mode="${VELDMUIS_ISO_MODE:-network}"
 debug_ssh_pubkey="${VELDMUIS_DEBUG_SSH_PUBKEY:-}"
 release_build="${VELDMUIS_RELEASE_BUILD:-0}"
 sudo_cmd=(sudo)
@@ -205,7 +204,6 @@ fi
 if (( EUID != 0 )); then
   exec "${sudo_cmd[@]}" env \
     VELDMUIS_RELEASE_TAG="${release_tag}" \
-    VELDMUIS_ISO_MODE="${iso_mode}" \
     VELDMUIS_DEBUG_SSH_PUBKEY="${debug_ssh_pubkey}" \
     VELDMUIS_RELEASE_BUILD="${release_build}" \
     "$0" "$@"
@@ -225,15 +223,6 @@ require_cmd du
 require_cmd date
 require_cmd sha256sum
 require_cmd stat
-case "${iso_mode}" in
-  network)
-    ;;
-  *)
-    echo "VELDMUIS_ISO_MODE must be network, got: ${iso_mode}" >&2
-    exit 1
-    ;;
-esac
-
 require_non_negative_integer "ARCHISO_KEEP_BUILDS" "${archiso_keep_builds}"
 require_non_negative_integer "ARCHISO_KEEP_ISOS" "${archiso_keep_isos}"
 validate_release_tag "${release_tag}" || {
@@ -387,7 +376,6 @@ sed -e "s|@VELDMUIS_REPO_ROOT@|${repo_file_root_escaped}|g" \
 
 echo "Building Veldmuis ISO with profile: ${profile_work}"
 echo "Release tag: ${release_tag}"
-echo "ISO mode: ${iso_mode}"
 echo "Output directory: ${out_dir}"
 if [[ -n "${debug_ssh_pubkey}" ]]; then
   echo "Debug build: sshd will be enabled for the live user."
@@ -399,13 +387,13 @@ mkarchiso -v \
   -o "${out_dir}" \
   "${profile_work}"
 
-iso_suffix="${iso_mode}"
+iso_suffix=""
 if [[ -n "${debug_ssh_pubkey}" ]]; then
-  iso_suffix="${iso_mode}-debug"
+  iso_suffix="-debug"
 fi
 
 generated_iso_path="${out_dir}/veldmuis-${release_tag}-x86_64.iso"
-iso_path="${out_dir}/veldmuis-${release_tag}-${iso_suffix}-x86_64.iso"
+iso_path="${out_dir}/veldmuis-${release_tag}${iso_suffix}-x86_64.iso"
 [[ -s "${generated_iso_path}" ]] || {
   echo "Expected ISO output is missing: ${generated_iso_path}" >&2
   exit 1

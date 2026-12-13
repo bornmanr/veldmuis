@@ -136,7 +136,6 @@ jobs:
           CI_REPO_ROOT: ${{ github.workspace }}
           VELDMUIS_GPG_PRIVATE_KEY: ${{ secrets.VELDMUIS_GPG_PRIVATE_KEY }}
           VELDMUIS_GPG_FPR: ${{ secrets.VELDMUIS_GPG_FPR }}
-          VELDMUIS_ISO_MODE: network
         run: |
           set -euo pipefail
           ./development/run-ci-arch-builder.sh iso

@@ -13,7 +13,7 @@ builder_base_image="${VELDMUIS_BUILDER_BASE_IMAGE:-unknown}"
 builder_base_digest="${VELDMUIS_BUILDER_BASE_DIGEST:-unknown}"
 builder_image_id="${VELDMUIS_BUILDER_IMAGE_ID:-unknown}"
 docker_version="${VELDMUIS_DOCKER_VERSION:-unknown}"
-iso_mode="${VELDMUIS_ISO_MODE:-network}"
+channel="${VELDMUIS_CHANNEL:-network}"
 nvidia_manifest_source="${VELDMUIS_NVIDIA_MANIFEST:-${repo_root}/artifacts/nvidia-packages/current/veldmuis-nvidia-packages.manifest.txt}"
 
 # shellcheck source=development/package-manifest.sh
@@ -153,7 +153,7 @@ write_build_inputs() {
   {
     printf 'release_tag=%s\n' "${release_tag}"
     printf 'release_sha=%s\n' "${release_sha}"
-    printf 'installer=%s\n' "${iso_mode}"
+    printf 'installer=%s\n' "${channel}"
     printf 'veldmuis_repository_source_sha=%s\n' "${release_sha}"
     printf 'builder_base_image=%s\n' "${builder_base_image}"
     printf 'builder_base_digest=%s\n' "${builder_base_digest}"
@@ -194,7 +194,7 @@ write_signed_manifest() {
   {
     printf 'release_tag=%s\n' "${release_tag}"
     printf 'release_sha=%s\n' "${release_sha}"
-    printf 'installer=%s\n' "${iso_mode}"
+    printf 'installer=%s\n' "${channel}"
     printf 'release_path=releases/%s\n' "${release_tag}"
     printf 'iso_name=%s\n' "${iso_name}"
     printf 'sha256=%s\n' "${iso_sha256}"
@@ -247,11 +247,11 @@ main() {
     die "Builder base image digest is not immutable: ${builder_base_digest}"
   [[ "${builder_image_id}" == sha256:* ]] || \
     die "Builder image ID is invalid: ${builder_image_id}"
-  case "${iso_mode}" in
+  case "${channel}" in
     network)
       ;;
     *)
-      die "VELDMUIS_ISO_MODE must be network, got: ${iso_mode}"
+      die "VELDMUIS_CHANNEL must be network, got: ${channel}"
       ;;
   esac
 
@@ -271,7 +271,7 @@ main() {
     extra_package_names["${package_name}"]=1
   done
 
-  expected_iso_name="veldmuis-${release_tag}-${iso_mode}-x86_64.iso"
+  expected_iso_name="veldmuis-${release_tag}-x86_64.iso"
   iso_path="${output_root}/${expected_iso_name}"
   if [[ ! -f "${iso_path}" ]]; then
     # A debug image carries a `-debug` suffix. Accept that image when it is the

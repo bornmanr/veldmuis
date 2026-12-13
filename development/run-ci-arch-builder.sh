@@ -367,7 +367,7 @@ run_release_metadata_stage() {
 
   prepare_builder_user
   import_signing_key
-  run_as_builder "GNUPGHOME=$(shell_quote "${GNUPGHOME}") VELDMUIS_KEY_FPR_FILE=$(shell_quote "${VELDMUIS_KEY_FPR_FILE}") VELDMUIS_RELEASE_OUTPUT_DIR=/workspace/build/archiso/out VELDMUIS_RELEASE_TAG=$(shell_quote "${VELDMUIS_RELEASE_TAG}") VELDMUIS_RELEASE_SHA=$(shell_quote "${VELDMUIS_RELEASE_SHA}") VELDMUIS_BUILDER_BASE_IMAGE=$(shell_quote "${VELDMUIS_BUILDER_BASE_IMAGE}") VELDMUIS_BUILDER_BASE_DIGEST=$(shell_quote "${VELDMUIS_BUILDER_BASE_DIGEST}") VELDMUIS_BUILDER_IMAGE_ID=$(shell_quote "${VELDMUIS_BUILDER_IMAGE_ID}") VELDMUIS_DOCKER_VERSION=$(shell_quote "${VELDMUIS_DOCKER_VERSION:-unknown}") VELDMUIS_ISO_MODE=$(shell_quote "${VELDMUIS_ISO_MODE:-network}") ${container_support_root}/development/generate-release-metadata.sh"
+  run_as_builder "GNUPGHOME=$(shell_quote "${GNUPGHOME}") VELDMUIS_KEY_FPR_FILE=$(shell_quote "${VELDMUIS_KEY_FPR_FILE}") VELDMUIS_RELEASE_OUTPUT_DIR=/workspace/build/archiso/out VELDMUIS_RELEASE_TAG=$(shell_quote "${VELDMUIS_RELEASE_TAG}") VELDMUIS_RELEASE_SHA=$(shell_quote "${VELDMUIS_RELEASE_SHA}") VELDMUIS_BUILDER_BASE_IMAGE=$(shell_quote "${VELDMUIS_BUILDER_BASE_IMAGE}") VELDMUIS_BUILDER_BASE_DIGEST=$(shell_quote "${VELDMUIS_BUILDER_BASE_DIGEST}") VELDMUIS_BUILDER_IMAGE_ID=$(shell_quote "${VELDMUIS_BUILDER_IMAGE_ID}") VELDMUIS_DOCKER_VERSION=$(shell_quote "${VELDMUIS_DOCKER_VERSION:-unknown}") ${container_support_root}/development/generate-release-metadata.sh"
   chown_output_paths /workspace/build
 }
 
@@ -497,14 +497,12 @@ run_container_stage() {
       -e VELDMUIS_BUILDER_BASE_DIGEST="${builder_base_digest}"
       -e VELDMUIS_BUILDER_IMAGE_ID="${builder_image_id}"
       -e VELDMUIS_DOCKER_VERSION="${docker_version}"
-      -e VELDMUIS_ISO_MODE="network"
     )
   elif [[ "${stage}" == "iso" ]]; then
     mount_mode="ro"
     docker_args+=(
       --privileged
       -e VELDMUIS_RELEASE_TAG="${VELDMUIS_RELEASE_TAG:-}"
-      -e VELDMUIS_ISO_MODE="network"
       -e VELDMUIS_RELEASE_BUILD="${VELDMUIS_RELEASE_BUILD:-1}"
       -e VELDMUIS_DEBUG_SSH_PUBKEY="${VELDMUIS_DEBUG_SSH_PUBKEY:-}"
     )
