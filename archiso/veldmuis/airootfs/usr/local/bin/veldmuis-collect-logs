@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+
+# Bundle everything needed to debug an install attempt into one archive.
+#
+# The installer logs live in /tmp, which is tmpfs in the live session, so they
+# disappear on reboot. This writes them, plus the machine state around them, to
+# a USB stick if one is mounted and to the live user's home otherwise.
+
+set -uo pipefail
+
+stamp="$(date +%Y%m%d-%H%M%S)"
+archive_name="veldmuis-logs-${stamp}.tar.zst"
+dest_dir="${1:-}"
+work_dir=""
+result_path=""
+
+log() {
+  printf '[veldmuis-collect-logs] %s\n' "$*"
+}
+
+re_exec_as_root() {
+  (( EUID == 0 )) && return 1
+  if command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+    exec sudo -- "$0" "$@"
+  fi
+  log "ERROR: root is required to read the journal and dmesg."
+  exit 1
+}
+
+cleanup() {
+  [[ -n "${work_dir}" && -d "${work_dir}" ]] && rm -rf "${work_dir}"
+}
+
+collect_file() {
+  local source_path="$1"
+  local target_name="${2:-}"
+
+  [[ -e "${source_path}" ]] || return 0
+  [[ -n "${target_name}" ]] || target_name="$(basename "${source_path}")"
+  cp -a "${source_path}" "${work_dir}/${target_name}" 2>/dev/null || true
+}
+
+collect_command() {
+  local output_name="$1"
+  shift
+  command -v "$1" >/dev/null 2>&1 || return 0
+  "$@" >"${work_dir}/${output_name}" 2>&1 || true
+}
+
+find_removable_destination() {
+  local mount_point
+
+  while read -r mount_point; do
+    [[ -n "${mount_point}" ]] || continue
+    [[ -w "${mount_point}" ]] || continue
+    printf '%s\n' "${mount_point}"
+    return 0
+  done < <(findmnt --raw --noheadings --output TARGET 2>/dev/null | \
+    awk '$0 ~ /^\/run\/media\// && $0 != "/run/media/live" { print }')
+
+  return 1
+}
+
+choose_destination() {
+  local candidate
+
+  if [[ -n "${dest_dir}" ]]; then
+    printf '%s\n' "${dest_dir}"
+    return 0
+  fi
+
+  if candidate="$(find_removable_destination)"; then
+    printf '%s\n' "${candidate}"
+    return 0
+  fi
+
+  printf '%s\n' "/home/live"
+}
+
+write_archive() {
+  local destination="$1"
+  local archive_path="${destination}/${archive_name}"
+
+  install -d -m755 "${destination}" || return 1
+
+  if tar --zstd -cf "${archive_path}" -C "${work_dir}" . 2>/dev/null; then
+    :
+  else
+    archive_path="${destination}/veldmuis-logs-${stamp}.tar.gz"
+    tar -czf "${archive_path}" -C "${work_dir}" . || return 1
+  fi
+
+  if id -u live >/dev/null 2>&1; then
+    chown live:live "${archive_path}" 2>/dev/null || true
+  fi
+
+  result_path="${archive_path}"
+}
+
+main() {
+  re_exec_as_root "$@"
+
+  work_dir="$(mktemp -d -t veldmuis-logs.XXXXXX)"
+  trap cleanup EXIT
+
+  collect_file /tmp/veldmuis-calamares-debug.log
+  collect_file /tmp/veldmuis-calamares-bootstrap.log
+  collect_file /tmp/veldmuis-calamares-skipped.log
+  collect_file /tmp/veldmuis-installer-reset.log
+  collect_file /proc/cmdline
+  collect_file /etc/os-release
+  collect_file /proc/swaps
+  collect_file /etc/fstab
+
+  collect_command journal.txt journalctl --boot --no-pager
+  collect_command dmesg.txt dmesg
+  collect_command lsblk.txt lsblk --fs --output NAME,SIZE,TYPE,FSTYPE,LABEL,UUID,MOUNTPOINTS,MODEL
+  collect_command findmnt.txt findmnt --real
+  collect_command lvs.txt lvs
+  collect_command vgs.txt vgs
+  collect_command pacman.txt pacman -Q
+
+  {
+    printf 'collected_at=%s\n' "${stamp}"
+    printf 'hostname=%s\n' "$(cat /etc/hostname 2>/dev/null || true)"
+    printf 'debug_build=%s\n' "$([[ -f /etc/veldmuis/debug-build ]] && echo 1 || echo 0)"
+    printf 'boot_mode=%s\n' "$(cut -d' ' -f1 /proc/cmdline)"
+  } >"${work_dir}/summary.txt"
+
+  if ! write_archive "$(choose_destination)"; then
+    log "ERROR: could not write the log archive."
+    exit 1
+  fi
+
+  log "Wrote ${result_path}"
+  log "Copy this file somewhere safe before rebooting the live session."
+}
+
+main "$@"

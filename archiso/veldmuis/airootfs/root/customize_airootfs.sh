@@ -35,8 +35,17 @@ install -m 0755 /etc/skel/Desktop/Veldmuis\ Installer.desktop \
   /home/live/Desktop/Veldmuis\ Installer.desktop
 chown live:live /home/live/Desktop/Veldmuis\ Installer.desktop
 chmod 0755 /home/live/Desktop/Veldmuis\ Installer.desktop
+for desktop_entry in \
+  "/usr/share/applications/veldmuis-installer-reset.desktop" \
+  "/usr/share/applications/veldmuis-collect-logs.desktop"
+do
+  install -m 0755 "${desktop_entry}" "/home/live/Desktop/$(basename "${desktop_entry}")"
+  chown live:live "/home/live/Desktop/$(basename "${desktop_entry}")"
+done
 chmod 0755 /usr/local/bin/veldmuis-calamares-launcher
 chmod 0755 /usr/local/bin/veldmuis-calamares-root-runner
+chmod 0755 /usr/local/bin/veldmuis-installer-reset
+chmod 0755 /usr/local/bin/veldmuis-collect-logs
 
 install -d -m 0755 /etc/sudoers.d
 cat >/etc/sudoers.d/00-live <<'EOF'
@@ -44,9 +53,32 @@ live ALL=(ALL:ALL) NOPASSWD: ALL
 EOF
 chmod 0440 /etc/sudoers.d/00-live
 
+# Debug builds bake an authorized key and enable sshd so a real install can be
+# inspected while it runs. VELDMUIS_DEBUG_SSH_PUBKEY is a build-time input and
+# release builds never set it; the key file is removed after it is installed.
+if [[ -f /root/veldmuis-debug-ssh-key ]]; then
+  install -d -m 0700 -o live -g live /home/live/.ssh
+  install -m 0600 -o live -g live /root/veldmuis-debug-ssh-key \
+    /home/live/.ssh/authorized_keys
+  install -d -m 0755 /etc/ssh/sshd_config.d
+  cat >/etc/ssh/sshd_config.d/10-veldmuis-debug.conf <<'EOF'
+AllowUsers live
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+EOF
+  chmod 0644 /etc/ssh/sshd_config.d/10-veldmuis-debug.conf
+  install -d -m 0755 /etc/veldmuis
+  printf 'Debug build: sshd enabled for the live user.\n' >/etc/veldmuis/debug-build
+  printf 'veldmuis-debug\n' >/etc/hostname
+  rm -f /root/veldmuis-debug-ssh-key
+fi
+
 enable_service_if_present plasmalogin.service
 enable_service_if_present NetworkManager.service
-enable_service_if_present bluetooth.service
 enable_service_if_present power-profiles-daemon.service
 enable_service_if_present pacman-init.service
+if [[ -f /etc/veldmuis/debug-build ]]; then
+  enable_service_if_present sshd.service
+fi
 systemctl set-default graphical.target

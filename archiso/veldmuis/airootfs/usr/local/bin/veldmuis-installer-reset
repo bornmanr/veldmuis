@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+
+# Put the live session back into a state where Calamares can see every disk.
+#
+# Calamares hides the "Erase disk" choice for a device as soon as one of its
+# partitions is mounted, so a leftover mount or an activated volume group from
+# an earlier attempt removes the option with no explanation. This clears that
+# state and then starts the installer again.
+#
+# Called with --preflight-only it only clears the state; the installer launcher
+# uses that so a normal start always begins from a clean slate.
+
+set -uo pipefail
+
+log_file="/tmp/veldmuis-installer-reset.log"
+launcher="/usr/local/bin/veldmuis-calamares-launcher"
+preflight_only=0
+
+if [[ "${1:-}" == "--preflight-only" ]]; then
+  preflight_only=1
+fi
+
+log() {
+  printf '[veldmuis-installer-reset] %s %s\n' "$(date +%H:%M:%S)" "$*" | tee -a "${log_file}"
+}
+
+require_root() {
+  if (( EUID == 0 )); then
+    return 0
+  fi
+  if command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+    exec sudo -- "$0" "$@"
+  fi
+  log "ERROR: this helper has to run as root."
+  exit 1
+}
+
+unmount_foreign_mounts() {
+  local target
+  local -a targets=()
+
+  # Everything the live session never mounts itself: udisks locations,
+  # Calamares scratch mounts and manual /mnt mounts.
+  mapfile -t targets < <(
+    findmnt --raw --noheadings --output TARGET 2>/dev/null | \
+      awk '
+        $0 == "/run/media" || $0 ~ /^\/run\/media\// ||
+        $0 == "/media" || $0 ~ /^\/media\// ||
+        $0 ~ /^\/tmp\/calamares/ ||
+        $0 == "/mnt" || $0 ~ /^\/mnt\// { print }
+      ' | awk '{ print length, $0 }' | sort -rn | cut -d' ' -f2-
+  )
+
+  if ((${#targets[@]} == 0)); then
+    log "No foreign mounts to clear"
+    return 0
+  fi
+
+  for target in "${targets[@]}"; do
+    if umount --recursive "${target}" >/dev/null 2>&1; then
+      log "Unmounted ${target}"
+    elif umount --lazy "${target}" >/dev/null 2>&1; then
+      log "Lazily unmounted ${target}"
+    else
+      log "Could not unmount ${target}; leaving it alone"
+    fi
+  done
+}
+
+disable_foreign_swaps() {
+  local device type
+  local found=0
+
+  while read -r device type _; do
+    case "${device}" in
+      Filename|/dev/zram*)
+        continue
+        ;;
+    esac
+    [[ "${type}" == "partition" || "${type}" == "file" ]] || continue
+    found=1
+    if swapoff "${device}" >/dev/null 2>&1; then
+      log "Disabled swap on ${device}"
+    else
+      log "Could not disable swap on ${device}"
+    fi
+  done < <(tail --lines=+2 /proc/swaps)
+
+  ((found == 0)) && log "No foreign swap to disable"
+}
+
+deactivate_foreign_volume_groups() {
+  local vg
+  local -a groups=()
+
+  if ! command -v vgchange >/dev/null 2>&1; then
+    log "LVM tooling is not installed; skipping volume groups"
+    return 0
+  fi
+
+  mapfile -t groups < <(vgs --noheadings --options vg_name 2>/dev/null | awk 'NF { print $1 }')
+  if ((${#groups[@]} == 0)); then
+    log "No volume groups to deactivate"
+    return 0
+  fi
+
+  for vg in "${groups[@]}"; do
+    if vgchange --activate n "${vg}" >/dev/null 2>&1; then
+      log "Deactivated volume group ${vg}"
+    else
+      log "Could not deactivate volume group ${vg}; it may still be in use"
+    fi
+  done
+}
+
+reread_partition_tables() {
+  if command -v partprobe >/dev/null 2>&1; then
+    if partprobe >/dev/null 2>&1; then
+      log "Re-read partition tables"
+    else
+      log "partprobe reported an issue; continuing"
+    fi
+  fi
+  command -v udevadm >/dev/null 2>&1 && udevadm settle >/dev/null 2>&1
+  return 0
+}
+
+main() {
+  install -d -m755 "$(dirname "${log_file}")"
+  touch "${log_file}"
+
+  require_root "$@"
+
+  log "Clearing state left by an earlier install attempt"
+  unmount_foreign_mounts
+  disable_foreign_swaps
+  deactivate_foreign_volume_groups
+  reread_partition_tables
+  log "Done; the installer can see every disk again"
+
+  if ((preflight_only)); then
+    return 0
+  fi
+
+  exec "${launcher}"
+}
+
+# require_root may re-exec with sudo, so only run the body once.
+if [[ "${1:-}" == "--preflight-only" ]] || (( EUID == 0 )); then
+  main "$@"
+else
+  require_root "$@"
+fi

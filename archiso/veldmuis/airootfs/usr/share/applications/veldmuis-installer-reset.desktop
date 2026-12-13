@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Reset Veldmuis Installer
+Comment=Unmount leftover disks and start the installer again
+Exec=/usr/local/bin/veldmuis-installer-reset
+Icon=drive-harddisk
+Terminal=true
+Categories=System;

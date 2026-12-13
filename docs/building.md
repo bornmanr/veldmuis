@@ -237,6 +237,20 @@ build directory:
 ../build/archiso/out/
 ```
 
+### Debug Builds
+
+A debug ISO enables `sshd` in the live session and installs an authorized key
+for the `live` user, so a real install can be inspected while it runs:
+
+```sh
+VELDMUIS_DEBUG_SSH_PUBKEY=~/.ssh/id_debug.pub ./development/build-archiso.sh
+```
+
+The image is named `veldmuis-<tag>-network-debug-x86_64.iso`, sets its hostname
+to `veldmuis-debug`, and carries `/etc/veldmuis/debug-build`. The release
+pipeline sets `VELDMUIS_RELEASE_BUILD=1` and the build refuses to combine that
+with a debug key.
+
 ## CI Container Build
 
 The release and package-refresh workflows use
