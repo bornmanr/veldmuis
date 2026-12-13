@@ -76,7 +76,8 @@ declare -ag veldmuis_installer_sync_packages=(
 )
 
 declare -ag veldmuis_installer_development_packages=(
-  veldmuis-development
+  code
+  github-cli
 )
 
 declare -ag veldmuis_installer_dotfiles_packages=(

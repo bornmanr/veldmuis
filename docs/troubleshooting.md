@@ -253,7 +253,7 @@ sudo pacman -S lutris
 sudo pacman -S discord
 sudo pacman -S qbittorrent
 sudo pacman -S veldmuis-sync
-sudo pacman -S veldmuis-development
+sudo pacman -S code github-cli
 sudo pacman -S veldmuis-dotfiles
 sudo pacman -S opencode
 sudo pacman -S openai-codex

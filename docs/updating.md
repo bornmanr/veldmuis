@@ -119,16 +119,16 @@ Then retry the full update:
 sudo pacman -Syu
 ```
 
-## Installing Optional Groups
+## Installing Optional Applications
 
-Optional application groups can be added during a full update:
+Optional applications can be added during a full update:
 
 ```sh
 sudo pacman -Syu veldmuis-sync
-sudo pacman -Syu veldmuis-development
+sudo pacman -Syu code github-cli
 ```
 
-Install only the groups you want. Their current contents are documented in
+Install only the ones you want. Their current contents are documented in
 [Package composition](packages.md).
 
 ## If An Update Fails
