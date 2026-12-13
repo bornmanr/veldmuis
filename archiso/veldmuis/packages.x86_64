@@ -9,8 +9,9 @@ mkinitcpio-archiso
 # the machine.
 veldmuis-desktop
 
-# Installer live-session requirements
-reflector
+# Installer live-session requirements. The installer resolves every package
+# from /opt/veldmuis/repo, so reflector is only present transitively through
+# veldmuis-mirrorlist for the installed system.
 veldmuis-calamares-config
 
 # Optional applications that are small enough to try from the live session.

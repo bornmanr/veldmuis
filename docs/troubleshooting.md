@@ -91,15 +91,14 @@ Collect these logs from the live session:
 An installer that stops at a package with `target not found` is described in
 [Installer Package Compatibility](#installer-package-compatibility).
 
-The current installer is a network installer. It resolves both Veldmuis and
-Arch packages from their signed network repositories during installation, so
-the live session needs working networking before the install starts. Check:
+The installer resolves every package from the repositories embedded in the
+image, so it does not need networking. Check:
 
-- Network is connected in the live session.
-- DNS resolution works.
-- The selected Arch mirror is reachable.
-- System time is reasonable.
+- The image booted from the medium it was written to, not a stale copy.
 - The target disk is visible and not mounted unexpectedly.
+- The live session clock is reasonable, which package signature checks use.
+- The embedded repository verifies: `/opt/veldmuis/repo` and the
+  `/etc/veldmuis/offline-install` marker must both be present.
 
 To retry Arch mirror ranking in an installed system:
 

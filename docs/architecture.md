@@ -53,14 +53,15 @@ signatures on both packages and repository databases.
 
 `development/build-archiso.sh` points `mkarchiso` at the current local `repos/`
 tree so the live packages are resolved from the signed Veldmuis repositories
-during the build. Nothing from `repos/` is copied into the image. The live
-environment contains only the installer session: the kernel, firmware, a
-minimal Plasma desktop, Calamares and the Veldmuis installer packages. It does
-not carry the target desktop or its applications.
+during the build. It then embeds every repository the installer uses under
+`/opt/veldmuis/repo` and writes the `/etc/veldmuis/offline-install` marker. The
+live environment carries the desktop the image installs, so the browser, the
+file manager and the partition manager are available before anything is written
+to disk.
 
 The ISO profile is UEFI-only and uses systemd-boot loader entries. Calamares
-resolves both Veldmuis and Arch packages from their signed network repositories
-during installation, so the image is a network installer.
+resolves every package from those embedded repositories, so an installation
+needs no network and no network interface.
 
 ## Installer Layer
 

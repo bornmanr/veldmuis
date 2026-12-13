@@ -16,6 +16,10 @@ live/install ISO.
   and Lutris are install-time only.
 - Calamares exposed as the graphical installer, with desktop actions for
   resetting installer state and collecting logs.
+- Every package the installer can request, embedded under
+  `/opt/veldmuis/repo`: the Veldmuis repositories plus a signed repository of
+  official Arch packages. `/etc/veldmuis/offline-install` marks the image as
+  complete, and the installer refuses to run without it.
 
 ## Design Notes
 

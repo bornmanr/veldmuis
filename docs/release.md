@@ -2,7 +2,7 @@
 
 Veldmuis releases are date-tagged builds from `main`. The rolling package
 repository has its own workflow. The installer release workflow publishes the
-network installer. Installer artifacts use immutable
+installer image. Installer artifacts use immutable
 versioned paths while published; the small channel document selects the currently
 promoted build without storing a second copy of the ISO.
 
@@ -40,7 +40,7 @@ if `2026.04.22` exists, the next release on that date must be
 
 Release tags and release-specific object paths are immutable while published.
 Do not move, overwrite, or reuse them. After publishing and verifying a new
-network installer and its channel, the workflow removes every older release
+installer image and its channel, the workflow removes every older release
 prefix while protecting the new tag. Git tags, GitHub releases, and their
 authenticated metadata remain the historical record. If a published release is
 wrong, fix the source and publish the next valid release tag.
@@ -79,7 +79,7 @@ At a high level, the workflow:
 7. Generates the package inventory, SPDX SBOM, build-input record, checksum,
    and signed manifest in a network-disabled container.
 8. Creates the annotated tag for the exact built commit.
-9. Uploads and verifies immutable network-installer release objects.
+9. Uploads and verifies immutable installer release objects.
 10. Promotes the small network channel document and signed channel manifest.
 11. Removes legacy mutable ISO aliases after the channel is usable.
 12. Creates the GitHub release and attaches the authenticated metadata.

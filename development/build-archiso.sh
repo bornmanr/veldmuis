@@ -219,6 +219,9 @@ require_cmd find
 require_cmd findmnt
 require_cmd umount
 require_cmd gpg
+require_cmd gpgv
+require_cmd awk
+require_cmd du
 require_cmd date
 require_cmd sha256sum
 require_cmd stat
@@ -258,6 +261,66 @@ for keyring_file in veldmuis.gpg veldmuis-trusted veldmuis-revoked; do
   fi
 done
 
+offline_repo_dir="${repo_file_root}/veldmuis-offline/os/x86_64"
+offline_manifest="${repo_file_root}/manifests/veldmuis-offline-packages.tsv"
+offline_build_info="${repo_file_root}/manifests/veldmuis-offline-build.txt"
+offline_manifest_counter="${repo_root}/development/count-offline-manifest-packages.awk"
+
+offline_build_value() {
+  local key="$1"
+
+  awk -F= -v wanted="${key}" '$1 == wanted { print substr($0, index($0, "=") + 1); exit }' \
+    "${offline_build_info}"
+}
+
+validate_offline_repository() {
+  local offline_db="${offline_repo_dir}/veldmuis-offline.db.tar.gz"
+  local expected_hash=""
+  local actual_hash=""
+  local expected_count=""
+  local actual_count=""
+  local expected_bytes=""
+  local actual_bytes=""
+
+  [[ -s "${offline_db}" && -s "${offline_db}.sig" ]] || {
+    echo "Signed offline repository database not found under: ${offline_repo_dir}" >&2
+    echo "Build the embedded repository first: development/build-offline-install-repo.sh" >&2
+    exit 1
+  }
+  [[ -s "${offline_manifest}" && -s "${offline_build_info}" ]] || {
+    echo "Offline repository manifest or build record is missing." >&2
+    exit 1
+  }
+
+  gpgv --keyring "${veldmuis_keyring_root}/veldmuis.gpg" \
+    "${offline_db}.sig" "${offline_db}" >/dev/null 2>&1 || {
+    echo "Offline repository database signature is invalid." >&2
+    exit 1
+  }
+
+  expected_hash="$(offline_build_value offline_manifest_sha256)"
+  actual_hash="$(sha256sum "${offline_manifest}" | awk '{ print $1 }')"
+  expected_count="$(offline_build_value offline_package_count)"
+  actual_count="$(awk -f "${offline_manifest_counter}" "${offline_manifest}")"
+  expected_bytes="$(offline_build_value offline_repo_bytes)"
+  actual_bytes="$(du --bytes --summarize "${offline_repo_dir}" | awk '{ print $1 }')"
+
+  [[ "${expected_hash}" =~ ^[0-9a-f]{64}$ && "${actual_hash}" == "${expected_hash}" ]] || {
+    echo "Offline repository manifest checksum is invalid." >&2
+    exit 1
+  }
+  [[ "${expected_count}" =~ ^[1-9][0-9]*$ && "${actual_count}" == "${expected_count}" ]] || {
+    echo "Offline repository package count is invalid." >&2
+    exit 1
+  }
+  [[ "${expected_bytes}" =~ ^[1-9][0-9]*$ && "${actual_bytes}" == "${expected_bytes}" ]] || {
+    echo "Offline repository byte count is invalid." >&2
+    exit 1
+  }
+}
+
+validate_offline_repository
+
 mkdir -p "${build_root}" "${out_dir}"
 
 cleanup_mounts_under "${build_root}"
@@ -270,6 +333,23 @@ if [[ -n "${debug_ssh_pubkey}" ]]; then
   install -Dm644 "${debug_ssh_pubkey}" \
     "${profile_work}/airootfs/root/veldmuis-debug-ssh-key"
 fi
+
+# Embed every repository the installer resolves from. Nothing is fetched at
+# install time, so the image is the single source of truth for the target.
+embedded_repo_root="${profile_work}/airootfs/opt/veldmuis/repo"
+rm -rf "${embedded_repo_root}"
+install -d -m0755 "${embedded_repo_root}"
+for embedded_repo in veldmuis-core veldmuis-extra veldmuis-offline; do
+  install -d -m0755 "${embedded_repo_root}/${embedded_repo}"
+  cp -a "${repo_file_root}/${embedded_repo}/os" "${embedded_repo_root}/${embedded_repo}/os"
+done
+install -d -m0755 "${embedded_repo_root}/manifests"
+install -m0644 "${offline_manifest}" "${offline_build_info}" \
+  "${embedded_repo_root}/manifests/"
+install -m0644 "${offline_manifest_counter}" \
+  "${embedded_repo_root}/count-offline-manifest-packages.awk"
+install -d -m0755 "${profile_work}/airootfs/etc/veldmuis"
+install -Dm644 /dev/null "${profile_work}/airootfs/etc/veldmuis/offline-install"
 
 trap restore_build_ownership EXIT
 

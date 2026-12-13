@@ -342,6 +342,6 @@ It then adds:
 - Optional applications: Steam, Lutris, Discord (each individually), qBittorrent,
   Syncthing, Visual Studio Code, dotfiles restore, opencode, and Codex CLI.
 
-Current ISO behavior: the installer resolves both Veldmuis and Arch packages
-from their signed network repositories during installation. The ISO does not
-embed a package repository.
+Current ISO behavior: the image embeds the Veldmuis repositories and a signed
+repository of official Arch packages, and the installer resolves everything
+from those local sources. No package is fetched during installation.
