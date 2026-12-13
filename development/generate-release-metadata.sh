@@ -223,10 +223,12 @@ main() {
   local expected_iso_name=""
   local file_name=""
   local package_name=""
+  local -a built_images=()
 
   require_cmd awk
   require_cmd bsdtar
   require_cmd date
+  require_cmd find
   require_cmd gpg
   require_cmd install
   require_cmd pacman
@@ -271,7 +273,20 @@ main() {
 
   expected_iso_name="veldmuis-${release_tag}-${iso_mode}-x86_64.iso"
   iso_path="${output_root}/${expected_iso_name}"
-  [[ -f "${iso_path}" ]] || die "Expected ISO is missing: ${iso_path}"
+  if [[ ! -f "${iso_path}" ]]; then
+    # A debug image carries a `-debug` suffix. Accept that image when it is the
+    # only one built for this tag, and keep the exact name authoritative for
+    # release builds.
+    mapfile -t built_images < <(
+      find "${output_root}" -maxdepth 1 -type f -name "veldmuis-${release_tag}-*-x86_64.iso" | sort
+    )
+    if ((${#built_images[@]} == 1)) && [[ -f "${built_images[0]}" ]]; then
+      iso_path="${built_images[0]}"
+      expected_iso_name="$(basename "${iso_path}")"
+    else
+      die "Expected ISO is missing: ${iso_path}"
+    fi
+  fi
   iso_name="${expected_iso_name}"
   artifact_stem="${iso_name%.iso}"
   checksum_name="${iso_name}.sha256"
