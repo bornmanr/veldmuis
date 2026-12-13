@@ -63,8 +63,8 @@ Current reproducibility limits:
 - NVIDIA 580xx packages build from recipes vendored under
   `packages/nvidia-580xx-src`. Upstream recipe drift is reported by the
   scheduled `NVIDIA Recipe Watch` workflow; syncing is a manual commit.
-- The network installer resolves Arch packages from mirrors during
-  installation.
+- The image embeds the Arch package closure it installs, resolved from one
+  dated Arch Linux Archive snapshot at build time.
 
 The current roadmap for stronger reproducibility is to select one dated Arch
 Linux Archive snapshot for native build dependencies and the live filesystem,
@@ -249,14 +249,16 @@ The ISO build requires:
 
 - `mkarchiso`
 - root privileges through `sudo`
-- a built local `repos/` tree
+- a built local `repos/` tree, including `repos/veldmuis-offline/`
 - Veldmuis keyring files under `packages/veldmuis-keyring/`
 
 The script uses the local repositories from `repos/` as the package source when
-`mkarchiso` builds the live image. The repositories are not copied into the
-image; the installer fetches signed Veldmuis packages from
-`https://packages.veldmuislinux.org/` at install time, the same source an
-installed system uses.
+`mkarchiso` builds the live image, then embeds `veldmuis-core`,
+`veldmuis-extra`, `veldmuis-offline` and their manifests under
+`/opt/veldmuis/repo` and writes the `/etc/veldmuis/offline-install` marker. The
+installer resolves every package from that copy, so the image is self-contained.
+The build fails if the offline repository is missing, unsigned, or does not
+match its recorded manifest.
 
 Local ISO output is written outside the repository, under the workspace-level
 build directory:

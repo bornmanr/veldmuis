@@ -13,15 +13,16 @@ important data before changing disk partitions.
 - UEFI firmware. BIOS and legacy boot are not supported.
 - At least 8 GiB of RAM and 12 GiB of available storage. These are installer
   minimums; normal desktop use needs additional capacity.
-- A working internet connection throughout installation.
 - A USB drive or other bootable medium large enough for the ISO.
+- Internet access only if you want updates and online services after the
+  installation.
 - A backup of any data that must survive repartitioning.
 
 Secure Boot is not part of the current supported target. Veldmuis does not
 currently ship a Microsoft-signed shim or support Secure Boot; disabling it in
-the system firmware is required, not optional. The installer is a network
-installer, so a working internet connection is required and there is no offline
-image.
+the system firmware is required, not optional. The image embeds a signed
+repository with every package the installer can request, so installation works
+with no network and no network interface.
 
 ## 1. Download And Verify The ISO
 
@@ -101,20 +102,18 @@ nomodeset nouveau.modeset=0
 Safe graphics is a recovery path for the live environment, not a permanent
 installed-system configuration.
 
-## 4. Connect To The Network
+## 4. Network Is Optional
 
-Connect to a wired or wireless network in the live session before starting the
-installer. Confirm that web pages or Arch mirrors are reachable.
+Connecting to a network in the live session is optional and only useful for
+opening a captive portal or checking the installer against published notes.
 
-The installer ranks Arch mirrors and downloads Arch packages while building the
-target system. Installation requires network access.
+The package set is embedded in the image, so the installer needs no network:
+every package comes from the signed repositories in `/opt/veldmuis/repo`.
+There is no mirror ranking and no fallback to an internet mirror. Every package
+signature and every embedded repository database is still verified.
 
-Mirror ranking only selects where Arch packages are downloaded from. HTTPS is
-used for the selected mirrors, and pacman still requires Arch package
-signatures. Veldmuis repository databases additionally require signatures;
-Arch's upstream-compatible configuration keeps database signatures optional.
-If ranking fails, the installer uses the conservative Veldmuis fallback
-mirrorlist; it does not disable package signature checks.
+The installed system receives the live Arch mirrorlist and the Veldmuis
+repository configuration, so normal updates work after the first boot.
 
 ## 5. Run The Installer
 

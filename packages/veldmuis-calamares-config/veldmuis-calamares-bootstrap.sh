@@ -20,6 +20,10 @@ graphics_choice="${3:-all-open-source}"
 extras_choice="${4:-}"
 plan_phase="${5:-}"
 veldmuis_mirrorlist="/etc/pacman.d/veldmuis-mirrorlist"
+live_repo_root="/opt/veldmuis/repo"
+offline_marker="/etc/veldmuis/offline-install"
+offline_manifest="${live_repo_root}/manifests/veldmuis-offline-packages.tsv"
+offline_build_info="${live_repo_root}/manifests/veldmuis-offline-build.txt"
 installer_package_sets="/usr/lib/veldmuis/installer-package-sets.sh"
 state_dir="/tmp/veldmuis-calamares"
 pacman_conf="${state_dir}/pacman.conf"
@@ -54,8 +58,10 @@ write_live_arch_mirrorlist() {
   install -d -m700 "${state_dir}"
   arch_mirrorlist="${state_dir}/mirrorlist"
 
-  [[ -f /etc/pacman.d/mirrorlist ]] || \
-    die "Live Arch mirrorlist is missing at /etc/pacman.d/mirrorlist."
+  if [[ ! -f /etc/pacman.d/mirrorlist ]]; then
+    log "Live Arch mirrorlist is missing; the installed system will have none"
+    return 1
+  fi
 
   awk '
     /^[[:space:]]*Server[[:space:]]*=/ {
@@ -64,39 +70,61 @@ write_live_arch_mirrorlist() {
       found = 1
     }
     END { exit found ? 0 : 1 }
-  ' /etc/pacman.d/mirrorlist >"${arch_mirrorlist}" || \
-    die "Live Arch mirrorlist has no active Server entries. The ISO mirror hook likely did not run."
+  ' /etc/pacman.d/mirrorlist >"${arch_mirrorlist}" || {
+    log "Live Arch mirrorlist has no active Server entries"
+    return 1
+  }
 
   chmod 644 "${arch_mirrorlist}"
   log "Using active Arch mirrors from the live mirrorlist"
 }
 
-write_ranked_arch_mirrorlist() {
-  local ranked_mirrorlist=""
+offline_build_value() {
+  local key="$1"
 
-  if ! command -v veldmuis-refresh-arch-mirrors >/dev/null 2>&1; then
-    log "Veldmuis mirror refresh helper is unavailable; using live Arch mirrorlist"
-    write_live_arch_mirrorlist
-    return
-  fi
-
-  install -d -m700 "${state_dir}"
-  ranked_mirrorlist="$(mktemp -t veldmuis-calamares-ranked-mirrorlist.XXXXXX)"
-  if veldmuis-refresh-arch-mirrors --output "${ranked_mirrorlist}" --no-backup; then
-    arch_mirrorlist="${state_dir}/mirrorlist"
-    mv -f "${ranked_mirrorlist}" "${arch_mirrorlist}"
-    chmod 644 "${arch_mirrorlist}"
-    log "Using ranked Arch mirrors from reflector"
-    return
-  fi
-
-  log "Reflector mirror ranking failed; using live Arch mirrorlist"
-  rm -f "${ranked_mirrorlist}"
-  write_live_arch_mirrorlist
+  awk -F= -v wanted="${key}" '$1 == wanted { print substr($0, index($0, "=") + 1); exit }' \
+    "${offline_build_info}"
 }
 
-write_arch_mirrorlist() {
-  write_ranked_arch_mirrorlist
+# The installation never contacts a mirror: every package comes from the
+# repositories embedded in the image. This only proves that they are present,
+# signed with the release key, and match the manifest recorded at build time.
+validate_offline_repository() {
+  local repo_name=""
+  local repo_db=""
+  local expected_hash=""
+  local actual_hash=""
+  local expected_count=""
+  local actual_count=""
+
+  [[ -f "${offline_marker}" ]] || \
+    die "This image does not carry an offline installer repository (${offline_marker} is missing)."
+
+  for repo_name in veldmuis-core veldmuis-extra veldmuis-offline; do
+    repo_db="${live_repo_root}/${repo_name}/os/x86_64/${repo_name}.db.tar.gz"
+    [[ -s "${repo_db}" && -s "${repo_db}.sig" ]] || \
+      die "Embedded repository database or signature is missing: ${repo_name}"
+    gpgv --keyring /usr/share/pacman/keyrings/veldmuis.gpg \
+      "${repo_db}.sig" "${repo_db}" >/dev/null 2>&1 || \
+      die "Embedded repository signature is invalid: ${repo_name}"
+  done
+
+  [[ -s "${offline_manifest}" && -s "${offline_build_info}" ]] || \
+    die "Embedded repository manifest or build record is missing."
+
+  expected_hash="$(offline_build_value offline_manifest_sha256)"
+  actual_hash="$(sha256sum "${offline_manifest}" | awk '{ print $1 }')"
+  [[ -n "${expected_hash}" && "${expected_hash}" == "${actual_hash}" ]] || \
+    die "Embedded repository manifest checksum is invalid."
+
+  expected_count="$(offline_build_value offline_package_count)"
+  actual_count="$(
+    awk -f "${live_repo_root}/count-offline-manifest-packages.awk" "${offline_manifest}"
+  )"
+  [[ "${expected_count}" =~ ^[1-9][0-9]*$ && "${expected_count}" == "${actual_count}" ]] || \
+    die "Embedded repository package count is invalid."
+
+  log "Embedded repository verified: ${expected_count} Arch packages plus the Veldmuis repositories"
 }
 
 normalize_graphics_choice() {
@@ -175,11 +203,9 @@ write_pacman_conf() {
   install -d -m700 "${state_dir}"
   pacman_conf="${state_dir}/pacman.conf"
 
-  write_arch_mirrorlist
-  # Parallel downloads keep 800+ packages moving when a mirror throttles a
-  # single connection. The download timeout stays at the pacman default so a
-  # stalled mirror is abandoned for the next one instead of hanging the install
-  # for the remainder of the job timeout.
+  # Local sources only. There is deliberately no Arch mirror section and no
+  # Veldmuis mirrorlist include: an installation must not depend on, or
+  # silently fall back to, the network.
   cat >"${pacman_conf}" <<EOF
 [options]
 HoldPkg = pacman glibc
@@ -189,29 +215,22 @@ SigLevel = Required DatabaseOptional
 LocalFileSigLevel = Optional
 ParallelDownloads = 5
 
-[core]
-Include = ${arch_mirrorlist}
-
-[extra]
-Include = ${arch_mirrorlist}
-
-[multilib]
-Include = ${arch_mirrorlist}
-
 [veldmuis-core]
 SigLevel = Required DatabaseRequired
-Include = ${veldmuis_mirrorlist}
+Server = file://${live_repo_root}/veldmuis-core/os/\$arch
 
 [veldmuis-extra]
 SigLevel = Required DatabaseRequired
-Include = ${veldmuis_mirrorlist}
+Server = file://${live_repo_root}/veldmuis-extra/os/\$arch
+
+[veldmuis-offline]
+SigLevel = Required DatabaseRequired
+Server = file://${live_repo_root}/veldmuis-offline/os/\$arch
 EOF
 }
 
-# Later phases reuse the pacman configuration and ranked mirrorlist that the
-# prepare phase produced, so reflector and the keyring work happen only once.
 ensure_pacman_conf() {
-  if [[ -s "${pacman_conf}" && -s "${arch_mirrorlist}" ]]; then
+  if [[ -s "${pacman_conf}" ]]; then
     log "Reusing the prepared pacman configuration"
     return 0
   fi
@@ -519,12 +538,22 @@ prepare_target_root() {
     log "Copying resolver config from ${resolver_source} into ${target_root}"
     install -Dm644 "${resolver_source}" "${target_root}/etc/resolv.conf"
   else
-    die "Could not find a non-loopback resolver config in the live environment."
+    # Nothing in the installation needs DNS, so a missing resolver must not
+    # stop it. Leave a usable stub for the installed system to replace.
+    log "No live resolver config found; writing a placeholder resolv.conf"
+    printf 'nameserver 1.1.1.1\n' >"${target_root}/etc/resolv.conf"
   fi
 }
 
+# The installed system still updates from the network, so it gets the live
+# mirrorlist as a starting point. The installation itself never reads it.
 install_target_arch_mirrorlist() {
-  [[ -n "${arch_mirrorlist}" ]] || write_live_arch_mirrorlist
+  if [[ -z "${arch_mirrorlist}" ]]; then
+    write_live_arch_mirrorlist || {
+      log "Live Arch mirrorlist is unavailable; the installed system has none"
+      return 0
+    }
+  fi
   log "Installing Arch mirrorlist into target system"
   install -Dm644 "${arch_mirrorlist}" "${target_root}/etc/pacman.d/mirrorlist"
 }
@@ -667,6 +696,8 @@ validate_environment() {
   [[ -d "${target_root}" ]] || die "Target root does not exist: ${target_root}"
   [[ -s "${veldmuis_mirrorlist}" ]] || \
     die "Veldmuis mirrorlist is missing from the live environment: ${veldmuis_mirrorlist}"
+  [[ -f "${offline_marker}" ]] || \
+    die "This image does not carry an offline installer repository."
   [[ -f /usr/share/pacman/keyrings/veldmuis.gpg ]] || \
     die "Veldmuis keyring is missing from the live environment."
   [[ -r "${installer_package_sets}" ]] || \
@@ -688,6 +719,7 @@ log_selection() {
 phase_prepare() {
   normalize_graphics_choice
   normalize_extras_choice
+  validate_offline_repository
   write_pacman_conf
   prepare_target_root
   ensure_keyring_populated /etc/pacman.d/gnupg /usr/share/pacman/keyrings live

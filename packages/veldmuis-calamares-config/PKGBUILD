@@ -1,6 +1,6 @@
 pkgname=veldmuis-calamares-config
 pkgver=20260308
-pkgrel=71
+pkgrel=72
 pkgdesc="Veldmuis Calamares configuration and bootstrap scripts"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -20,8 +20,8 @@ source=(
   "installer-package-sets.sh"
 )
 sha256sums=(
-  "a5bedf1d046cfb6307ea282f1cece9af6a0c1e5e8cdcc749ce1f6c99cd22d923"
-  "885e2e09213120c49bf31a82b555718dfe355be6970749c111b8c3efcc0f1534"
+  "8b143549cc68e2f90cdad04979011a57d8ddd0d0450def1302c1c4f12f625f4f"
+  "41039b54d4e03e6dba9a6830c231094b78069af29ceefba16a91c424cc1ee80e"
   "6960b44845fd1acf48e234ac77c6f7b70b691ef4e308b4051267ed16cd19eaea"
 )
 _payload_sha256sums=(
@@ -40,7 +40,7 @@ _payload_sha256sums=(
   "23d807720286cdc1addc93707c7ae710a0adadc0466f5b0eee11465f1238a89f  modules/veldmuis-bootstrap-graphics.conf"
   "a36291dbd41bc5fca86ced83364fb20d1ab6501ff30ee7fa5bb8023d1df91341  modules/veldmuis-bootstrap-extras.conf"
   "b3b0cb94ab6e205ec4a15908550b745e60b0008a963f3cc159aafea071836ac7  modules/veldmuis-bootstrap-finalize.conf"
-  "adecf388656317ed857be4019a7484021530e72c4ca11d0074774ec964aca542  modules/veldmuis-bootstrap/main.py"
+  "365f697a35d2914241a21aaab0a58dfcb45cb3f9d9d94db73b26cca3ea56077f  modules/veldmuis-bootstrap/main.py"
   "d43c9bd17bbd3819f3d3ab90e5dd5b1e29a2d89a4bea3b9f9cbbefe53a78b979  modules/veldmuis-bootstrap/module.desc"
   "0d9a56a7e31181824b19150cdbee3f5fdbdaa02722a5a7b4626a0980117cf6aa  modules/welcome.conf"
   "0e075750ffaea5f65c7dc029d577f2c0bcc52866e97b7d9f2f4fdffe0dcff8ad  branding/veldmuis/branding.desc"

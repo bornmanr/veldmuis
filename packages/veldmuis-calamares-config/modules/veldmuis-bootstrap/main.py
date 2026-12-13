@@ -5,16 +5,15 @@
 
 Calamares only moves the progress bar when a job reports progress, and the
 shellprocess module never does: the bar would sit on one percentage for the
-whole 1.6 GiB base-system download and then jump. This job runs the same
-bootstrap script, and while it runs it samples two cheap counters in the
-target root:
+whole base-system package copy and then jump. This job runs the same bootstrap
+script, and while it runs it samples two cheap counters in the target root:
 
   - bytes present in the target package cache, for the packages in this
     phase's plan (written by the script's prepare phase)
   - installed bytes, from the "installed" lines in the target pacman log
 
-The bar therefore tracks downloaded and installed bytes directly, on any
-connection speed, instead of moving at job boundaries only.
+The bar therefore tracks copied and installed bytes directly, whatever the
+source medium is, instead of moving at job boundaries only.
 """
 
 import os
@@ -29,8 +28,8 @@ STATE_DIR = "/tmp/veldmuis-calamares"
 LOG_FILE = "/tmp/veldmuis-calamares-bootstrap.log"
 DEFAULT_TIMEOUT = 7200
 
-# Extraction runs roughly 20 times faster per byte than a network download, so
-# one installed byte counts less than one downloaded byte towards the total.
+# Extraction runs roughly 20 times faster per byte than copying a package into
+# the cache, so one installed byte counts less than one cached byte.
 INSTALL_WEIGHT = 0.05
 
 CACHE_SUFFIXES = (

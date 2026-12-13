@@ -66,10 +66,11 @@ include Discover, Flatpak, Steam, Lutris, Discord, qBittorrent, or Syncthing;
 those are either absent from the default install or exposed through optional
 metapackages.
 
-The live image only ships the installer session. During installation, the
-installer resolves both Veldmuis and Arch packages from their signed
-repositories over the network, so the public image is a network installer and
-does not embed a package repository.
+The image carries the desktop it installs, plus a signed package repository
+holding every package the installer can request. Installation resolves
+everything from that embedded repository, so it works with no network and no
+network interface. Package updates after installation still use the Arch and
+Veldmuis mirrors.
 
 ## Official Links
 
@@ -97,17 +98,18 @@ The current supported install target requires:
 
 - An x86_64 computer with UEFI firmware.
 - At least 8 GiB of RAM and 12 GiB of available storage.
-- A working internet connection throughout installation.
 - Secure Boot disabled.
+- Internet access only if you want updates and online services after the
+  installation.
 - A backup of data that could be affected by partitioning.
 
 BIOS and legacy boot are not supported. The listed RAM and storage values are
 installer minimums, not recommended capacity for normal desktop use.
 
 Veldmuis does not currently ship a Microsoft-signed shim or support Secure
-Boot; disabling Secure Boot is required, not optional. The installer is a
-network installer, so a working internet connection is required and there is no
-offline image.
+Boot; disabling Secure Boot is required, not optional. The image is a single
+full installer: it embeds the packages it installs, so the installation itself
+needs no internet connection.
 
 Read [Installing Veldmuis](docs/installing.md) before writing the ISO or
 changing disk partitions.
@@ -216,9 +218,10 @@ evening light. The Veldmuis branding package carries a dusk-and-ember color
 scheme, and optional groups add sync and development tools without cluttering
 the default install.
 
-**Why is it a network installer?**
-The public image resolves Arch packages from Arch mirrors during installation,
-so the download stays small and current.
+**Does installation need the internet?**
+No. The image embeds a signed repository with every package the installer can
+request, so an installation works with no network. Updates and online
+applications still need the internet after the installation.
 
 **Why is Secure Boot not supported?**
 The install path targets UEFI with systemd-boot and Secure Boot disabled. This
