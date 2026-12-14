@@ -172,8 +172,6 @@ lists, so an application you do not want is not pulled in:
 
 | Selection | Installs |
 | --- | --- |
-| Steam | `steam` |
-| Lutris | `lutris` |
 | Discord | `discord` |
 | qBittorrent | `qbittorrent` |
 | Syncthing | `veldmuis-sync` (Syncthing, setup helper, Firefox bookmark) |

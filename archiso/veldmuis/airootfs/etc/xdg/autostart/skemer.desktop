@@ -1,6 +1,0 @@
-# The live session is an installer, not a desktop: do not start the update
-# manager in it. The installed system keeps the package's own autostart entry.
-[Desktop Entry]
-Type=Application
-Name=Skemer
-Hidden=true

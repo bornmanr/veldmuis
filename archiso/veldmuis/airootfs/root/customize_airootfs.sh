@@ -74,6 +74,11 @@ EOF
   rm -f /root/veldmuis-debug-ssh-key
 fi
 
+# The live session is an installer, not a desktop. The package owns this
+# autostart entry, so it cannot be replaced from the profile (mkarchiso copies
+# airootfs before installing packages and refuses to overwrite package files).
+rm -f /etc/xdg/autostart/skemer.desktop
+
 enable_service_if_present plasmalogin.service
 enable_service_if_present NetworkManager.service
 enable_service_if_present power-profiles-daemon.service

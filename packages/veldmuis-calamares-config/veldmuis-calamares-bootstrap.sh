@@ -153,7 +153,7 @@ normalize_extras_choice() {
   IFS=',' read -r -a extras <<<"${extras_choice}"
   for extra in "${extras[@]}"; do
     case "${extra}" in
-      steam|lutris|discord|qbittorrent|syncthing|code|dotfiles|muis|opencode|codex|video-wallpaper|wallpaper-engine)
+      discord|qbittorrent|syncthing|code|dotfiles|muis|opencode|codex|video-wallpaper|wallpaper-engine)
         validated+=("${extra}")
         ;;
       ""|None)
@@ -623,12 +623,6 @@ selected_graphics_packages() {
 }
 
 selected_extras_packages() {
-  if extras_has steam; then
-    printf '%s\n' "${veldmuis_installer_steam_packages[@]}"
-  fi
-  if extras_has lutris; then
-    printf '%s\n' "${veldmuis_installer_lutris_packages[@]}"
-  fi
   if extras_has discord; then
     printf '%s\n' "${veldmuis_installer_discord_packages[@]}"
   fi
