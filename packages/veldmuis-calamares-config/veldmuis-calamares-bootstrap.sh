@@ -548,7 +548,7 @@ prepare_target_root() {
 # The installed system still updates from the network, so it gets the live
 # mirrorlist as a starting point. The installation itself never reads it.
 install_target_arch_mirrorlist() {
-  if [[ -z "${arch_mirrorlist}" ]]; then
+  if [[ ! -s "${arch_mirrorlist}" ]]; then
     write_live_arch_mirrorlist || {
       log "Live Arch mirrorlist is unavailable; the installed system has none"
       return 0
