@@ -1,6 +1,6 @@
 pkgname=veldmuis-skemer
 pkgver=0.2.4
-pkgrel=2
+pkgrel=3
 pkgdesc="Skemer update manager for Veldmuis (prebuilt signed upstream release)"
 arch=("x86_64")
 url="https://github.com/bornmanr/skemer"
