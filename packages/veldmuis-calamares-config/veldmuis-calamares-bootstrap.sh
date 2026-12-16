@@ -33,10 +33,6 @@ log_file="/tmp/veldmuis-calamares-bootstrap.log"
 target_db_path="${target_root}/var/lib/pacman"
 target_cache_path="${target_root}/var/cache/pacman/pkg"
 
-# Extra pacman arguments for firmware packages that are not downloaded because
-# no device of that vendor is present.
-declare -ag firmware_assume_args=()
-
 log() {
   printf '[veldmuis-calamares-bootstrap] %s %s\n' "$(date +%H:%M:%S)" "$*"
 }
@@ -241,7 +237,7 @@ ensure_pacman_conf() {
 # pacman against the target root, with the prepared configuration, the live
 # keyring (populated in the prepare phase) and the target's own package cache.
 # This replaces pacstrap so later phases can reuse the databases that prepare
-# already synchronized and pass "--needed" and "--assume-installed".
+# already synchronized and pass "--needed".
 target_pacman() {
   pacman \
     --root "${target_root}" \
@@ -328,13 +324,13 @@ phase_package_names() {
   mapfile -t packages < <("${package_function}")
   ((${#packages[@]} > 0)) || return 0
 
-  target_pacman -Sp --print-format '%n' "${firmware_assume_args[@]}" -- "${packages[@]}" | sort -u
+  target_pacman -Sp --print-format '%n' -- "${packages[@]}" | sort -u
 }
 
 resolve_package_names() {
   (($# > 0)) || return 0
 
-  target_pacman -Sp --print-format '%n' "${firmware_assume_args[@]}" -- "$@" | sort -u
+  target_pacman -Sp --print-format '%n' -- "$@" | sort -u
 }
 
 # Write <phase>.tsv with one "name<TAB>download bytes<TAB>installed bytes" line
@@ -397,66 +393,6 @@ write_phase_plan() {
   fi
 
   log "Planned ${#names[@]} packages for the ${phase} phase"
-}
-
-# Firmware packages are split per device vendor upstream. Every one of them is
-# a dependency of the linux-firmware metapackage, so the ones for hardware that
-# is not present are passed to pacman as already installed instead of being
-# downloaded.
-firmware_vendors() {
-  printf '%s\n' amd amdgpu atheros broadcom cirrus intel mediatek nvidia other radeon realtek ti
-}
-
-detected_device_vendor_ids() {
-  local path
-  {
-    cat /sys/bus/pci/devices/*/vendor 2>/dev/null || true
-    for path in /sys/bus/usb/devices/*/idVendor; do
-      cat "${path}" 2>/dev/null || true
-    done
-  } | tr '[:upper:]' '[:lower:]' | sed 's/^0x//' | grep -E '^[0-9a-f]{4}$' | sort -u || true
-}
-
-select_firmware_packages() {
-  local ids vendor
-  local -a kept=(amd cirrus other)
-  local -a skipped=()
-
-  firmware_assume_args=()
-
-  ids="$(detected_device_vendor_ids)"
-  if [[ -z "${ids}" ]]; then
-    log "Device vendor detection returned nothing; installing every firmware package"
-    return 0
-  fi
-
-  keep_vendors_for() {
-    local id="$1"
-    shift
-    grep -qxF "${id}" <<<"${ids}" || return 0
-    kept+=("$@")
-  }
-
-  keep_vendors_for 1002 amdgpu radeon
-  keep_vendors_for 10de nvidia
-  keep_vendors_for 8086 intel
-  keep_vendors_for 168c atheros
-  keep_vendors_for 0013 atheros
-  keep_vendors_for 14e4 broadcom
-  keep_vendors_for 0e8d mediatek
-  keep_vendors_for 10ec realtek
-  keep_vendors_for 104c ti
-
-  while IFS= read -r vendor; do
-    [[ " ${kept[*]} " == *" ${vendor} "* ]] || skipped+=("linux-firmware-${vendor}")
-  done < <(firmware_vendors)
-
-  ((${#skipped[@]} == 0)) && return 0
-
-  for vendor in "${skipped[@]}"; do
-    firmware_assume_args+=(--assume-installed "${vendor}")
-  done
-  log "Skipping firmware for absent device vendors: ${skipped[*]}"
 }
 
 has_secret_key() {
@@ -718,7 +654,6 @@ phase_prepare() {
   prepare_target_root
   ensure_keyring_populated /etc/pacman.d/gnupg /usr/share/pacman/keyrings live
   sync_target_databases
-  select_firmware_packages
   rm -f "${skipped_log}"
   validate_phase_packages
   log_selection
@@ -781,7 +716,6 @@ phase_plan() {
   normalize_graphics_choice
   normalize_extras_choice
   ensure_pacman_conf
-  select_firmware_packages
 
   case "${target_phase}" in
     prepare|finalize)
@@ -831,7 +765,7 @@ install_phase_packages() {
   log "Installing ${label} packages into ${target_root}: ${packages[*]}"
   target_chroot_setup
   trap target_chroot_cleanup EXIT
-  if target_pacman -S --noconfirm --needed "${firmware_assume_args[@]}" -- "${packages[@]}"; then
+  if target_pacman -S --noconfirm --needed -- "${packages[@]}"; then
     target_chroot_cleanup
     trap - EXIT
     return 0
@@ -849,7 +783,7 @@ install_phase_packages() {
   target_chroot_setup
   trap target_chroot_cleanup EXIT
   for package in "${packages[@]}"; do
-    target_pacman -S --noconfirm --needed "${firmware_assume_args[@]}" -- "${package}" \
+    target_pacman -S --noconfirm --needed -- "${package}" \
       || failed+=("${package}")
   done
   target_chroot_cleanup
@@ -866,7 +800,6 @@ phase_base() {
   normalize_graphics_choice
   normalize_extras_choice
   ensure_pacman_conf
-  select_firmware_packages
   install_phase_packages "base system" base_phase_packages
 }
 

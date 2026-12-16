@@ -78,8 +78,10 @@ instead of moving only at job boundaries.
 
 The `prepare` phase synchronizes the target package databases once, and every
 phase reuses them. It also validates the full package list of each install
-phase before the first download, and skips firmware packages for device vendors
-that are not present by passing them to pacman as already installed.
+phase before anything is copied or installed. All firmware split packages are
+installed; vendor detection is not used, because the image carries every one
+of them and skipping absent vendors left `linux-firmware` with missing
+dependencies in the installed package database.
 
 The default target package is:
 
