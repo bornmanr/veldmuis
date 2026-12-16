@@ -248,7 +248,6 @@ jobs:
           CI_REPO_ROOT: ${{ github.workspace }}
           VELDMUIS_RELEASE_TAG: ${{ needs.validate-release.outputs.release_tag }}
           VELDMUIS_RELEASE_SHA: ${{ needs.validate-release.outputs.release_sha }}
-          VELDMUIS_ISO_MODE: network
           VELDMUIS_GPG_PRIVATE_KEY: ${{ secrets.VELDMUIS_GPG_PRIVATE_KEY }}
           VELDMUIS_GPG_FPR: ${{ secrets.VELDMUIS_GPG_FPR }}
         run: |
@@ -311,7 +310,7 @@ jobs:
           set -euo pipefail
 
           output_root="${RUNNER_TEMP}/veldmuis-build/archiso/out"
-          artifact_stem="veldmuis-${RELEASE_TAG}-network-x86_64"
+          artifact_stem="veldmuis-${RELEASE_TAG}-x86_64"
           iso_name="${artifact_stem}.iso"
           manifest_name="${artifact_stem}.manifest.txt"
           iso_path="${output_root}/${iso_name}"
@@ -442,7 +441,18 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Publish immutable network installer
+      - name: Remove previous installer releases
+        shell: bash
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.CF_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CF_R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          VELDMUIS_RELEASE_TAG: ${{ needs.validate-release.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          ./development/prune-release-storage.sh
+
+      - name: Publish immutable installer image
         shell: bash
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.CF_R2_ACCESS_KEY_ID }}
@@ -450,7 +460,6 @@ jobs:
           AWS_DEFAULT_REGION: auto
           VELDMUIS_RELEASE_OUTPUT_DIR: ${{ steps.metadata.outputs.output_root }}
           VELDMUIS_RELEASE_TAG: ${{ needs.validate-release.outputs.release_tag }}
-          VELDMUIS_ISO_MODE: network
           R2_RELEASE_REMOVE_LEGACY_ALIASES: "1"
         run: |
           set -euo pipefail
@@ -629,17 +638,6 @@ jobs:
           VELDMUIS_RELEASE_KEYRING="./packages/veldmuis-keyring/veldmuis.gpg" \
           VELDMUIS_REQUIRED_SIGNED_RELEASE_TAG="${RELEASE_TAG}" \
           ./development/check-release-policy.sh --remote
-
-      - name: Remove previous installer releases
-        shell: bash
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.CF_R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.CF_R2_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: auto
-          VELDMUIS_RELEASE_TAG: ${{ needs.validate-release.outputs.release_tag }}
-        run: |
-          set -euo pipefail
-          ./development/prune-release-storage.sh
 
       - name: Write release summary
         shell: bash

@@ -5,7 +5,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 output_root="${VELDMUIS_RELEASE_OUTPUT_DIR:-}"
 release_tag="${VELDMUIS_RELEASE_TAG:-}"
-installer="${VELDMUIS_ISO_MODE:-network}"
+channel="${VELDMUIS_CHANNEL:-network}"
 bucket="${CF_R2_BUCKET:-}"
 account_id="${CF_R2_ACCOUNT_ID:-}"
 prefix="${CF_R2_PREFIX:-iso}"
@@ -96,7 +96,7 @@ immutable_key_for() {
 }
 
 channel_key_for() {
-  printf '%s/channels/%s.%s\n' "${prefix}" "${installer}" "$1"
+  printf '%s/channels/%s.%s\n' "${prefix}" "${channel}" "$1"
 }
 
 manifest_value() {
@@ -269,8 +269,8 @@ verify_local_artifacts() {
     die "ISO checksum file does not match ${iso_name}."
   [[ "$(manifest_value release_tag)" == "${release_tag}" ]] || \
     die "Signed manifest release tag does not match ${release_tag}."
-  [[ "$(manifest_value installer)" == "${installer}" ]] || \
-    die "Signed manifest installer does not match ${installer}."
+  [[ "$(manifest_value installer)" == "${channel}" ]] || \
+    die "Signed manifest installer does not match ${channel}."
   [[ "$(manifest_value iso_name)" == "${iso_name}" ]] || \
     die "Signed manifest ISO name does not match ${iso_name}."
   [[ "$(manifest_value sha256)" == "${expected_sha256}" ]] || \
@@ -295,7 +295,7 @@ render_channel_document() {
 {
   "schema_version": 1,
   "channel": "stable",
-  "installer": "${installer}",
+  "installer": "${channel}",
   "release_tag": "${release_tag}",
   "published_at": "${built_at}",
   "iso": {
@@ -335,12 +335,12 @@ verify_channel() {
   verify_object_size "$(channel_key_for manifest.txt)" \
     "$(stat -c '%s' "${output_root}/${manifest_name}")"
   verify_object_size "$(channel_key_for json)" "$(stat -c '%s' "${channel_path}")"
-  verify_public_url "channels/${installer}.manifest.txt.sig"
-  verify_public_url "channels/${installer}.manifest.txt"
+  verify_public_url "channels/${channel}.manifest.txt.sig"
+  verify_public_url "channels/${channel}.manifest.txt"
   channel_body="$(curl --fail --silent --show-error \
-    "${public_base}/channels/${installer}.json?release=${release_tag}")"
+    "${public_base}/channels/${channel}.json?release=${release_tag}")"
   grep -qF "\"release_tag\": \"${release_tag}\"" <<<"${channel_body}" || \
-    die "Public ${installer} channel does not name release ${release_tag}."
+    die "Public ${channel} channel does not name release ${release_tag}."
 }
 
 main() {
@@ -359,9 +359,9 @@ main() {
     die "VELDMUIS_RELEASE_OUTPUT_DIR must name the release output directory."
   [[ "${release_tag}" =~ ^[0-9]{4}\.[0-9]{2}(\.[0-9]{2}(\.[0-9]+)?)?$ ]] || \
     die "Invalid release tag: ${release_tag}"
-  case "${installer}" in
+  case "${channel}" in
     network) ;;
-    *) die "VELDMUIS_ISO_MODE must be network, got: ${installer}" ;;
+    *) die "VELDMUIS_CHANNEL must be network, got: ${channel}" ;;
   esac
   [[ -n "${bucket}" ]] || die "Missing CF_R2_BUCKET."
   [[ "${public_base}" =~ ^https:// ]] || die "CF_R2_PUBLIC_BASE_URL must use HTTPS."
@@ -377,7 +377,7 @@ main() {
   configure_credentials
   aws_r2_configure_client
 
-  artifact_stem="veldmuis-${release_tag}-${installer}-x86_64"
+  artifact_stem="veldmuis-${release_tag}-x86_64"
   iso_name="${artifact_stem}.iso"
   checksum_name="${iso_name}.sha256"
   manifest_name="${artifact_stem}.manifest.txt"
@@ -417,7 +417,7 @@ main() {
     verify_published_artifacts
   fi
 
-  channel_document_path="$(mktemp -t "veldmuis-${installer}-channel.XXXXXX.json")"
+  channel_document_path="$(mktemp -t "veldmuis-${channel}-channel.XXXXXX.json")"
   trap cleanup_channel_document EXIT
   render_channel_document "${channel_document_path}"
 
@@ -439,8 +439,8 @@ main() {
     done
   fi
 
-  log "Published immutable ${installer} release: ${public_base}/releases/${release_tag}/${iso_name}"
-  log "Promoted ${installer} channel: ${public_base}/channels/${installer}.json"
+  log "Published immutable ${channel} release: ${public_base}/releases/${release_tag}/${iso_name}"
+  log "Promoted ${channel} channel: ${public_base}/channels/${channel}.json"
 }
 
 main "$@"

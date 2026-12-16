@@ -165,14 +165,14 @@ https://downloads.veldmuislinux.org/iso/releases/TAG/
 It contains:
 
 ```text
-veldmuis-TAG-network-x86_64.iso
-veldmuis-TAG-network-x86_64.iso.sha256
-veldmuis-TAG-network-x86_64.manifest.txt
-veldmuis-TAG-network-x86_64.manifest.txt.sig
-veldmuis-TAG-network-x86_64.packages.tsv
-veldmuis-TAG-network-x86_64.spdx
-veldmuis-TAG-network-x86_64.build-inputs.txt
-veldmuis-TAG-network-x86_64.nvidia-packages.manifest.txt
+veldmuis-TAG-x86_64.iso
+veldmuis-TAG-x86_64.iso.sha256
+veldmuis-TAG-x86_64.manifest.txt
+veldmuis-TAG-x86_64.manifest.txt.sig
+veldmuis-TAG-x86_64.packages.tsv
+veldmuis-TAG-x86_64.spdx
+veldmuis-TAG-x86_64.build-inputs.txt
+veldmuis-TAG-x86_64.nvidia-packages.manifest.txt
 ```
 
 Small channel documents identify the promoted installer release:

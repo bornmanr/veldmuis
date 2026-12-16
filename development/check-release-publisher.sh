@@ -15,7 +15,7 @@ trap cleanup EXIT
 write_fixture() {
   local installer="$1"
   local output_root="${temp_root}/${installer}"
-  local artifact_stem="veldmuis-${release_tag}-${installer}-x86_64"
+  local artifact_stem="veldmuis-${release_tag}-x86_64"
   local iso_name="${artifact_stem}.iso"
   local manifest_name="${artifact_stem}.manifest.txt"
   local iso_sha256=""
@@ -49,13 +49,13 @@ check_installer() {
   local installer="$1"
   local output_root="${temp_root}/${installer}"
   local output=""
-  local iso_name="veldmuis-${release_tag}-${installer}-x86_64.iso"
+  local iso_name="veldmuis-${release_tag}-x86_64.iso"
 
   write_fixture "${installer}"
   output="$(
     VELDMUIS_RELEASE_OUTPUT_DIR="${output_root}" \
     VELDMUIS_RELEASE_TAG="${release_tag}" \
-    VELDMUIS_ISO_MODE="${installer}" \
+    VELDMUIS_CHANNEL="${installer}" \
     CF_R2_BUCKET=fixture-releases \
     CF_R2_ACCOUNT_ID=fixture-account \
     CF_R2_PUBLIC_BASE_URL=https://downloads.example.test/iso \

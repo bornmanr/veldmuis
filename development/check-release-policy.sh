@@ -77,14 +77,14 @@ select_release_manifest_url() {
 
 check_release_asset_selection() {
   local release_base="https://downloads.example.test/releases/2099.12"
-  local manifest_url="${release_base}/veldmuis-2099.12-network-x86_64.manifest.txt"
+  local manifest_url="${release_base}/veldmuis-2099.12-x86_64.manifest.txt"
   local signature_url="${manifest_url}.sig"
   local asset_urls=""
   local selected_manifest=""
   local selected_signature=""
 
   asset_urls="$(printf '%s\n' \
-    "${release_base}/veldmuis-2099.12-network-x86_64.nvidia-packages.manifest.txt" \
+    "${release_base}/veldmuis-2099.12-x86_64.nvidia-packages.manifest.txt" \
     "${manifest_url}" \
     "${signature_url}")"
   selected_signature="$(select_release_signature_url "${asset_urls}")"
@@ -214,8 +214,8 @@ check_workflow_source() {
   verify_line="$(grep -nF -- '- name: Verify published release policy' "${workflow}" | cut -d: -f1)"
   [[ "${tag_line}" =~ ^[0-9]+$ && "${cleanup_line}" =~ ^[0-9]+$ && "${publish_line}" =~ ^[0-9]+$ && "${verify_line}" =~ ^[0-9]+$ ]] || \
     die "Release workflow publication ordering could not be resolved."
-  ((tag_line < publish_line && publish_line < verify_line && verify_line < cleanup_line)) || \
-    die "Release workflow must tag, publish and verify the new release, and only then prune older releases."
+  ((tag_line < cleanup_line && cleanup_line < publish_line && publish_line < verify_line)) || \
+    die "Release workflow must tag, prune older releases, then publish and verify the new release."
   grep -q 'channels/network.manifest.txt.sig' "${workflow}" || \
     die "Network release workflow does not publish a channel-manifest signature."
   grep -q 'gpgv --keyring ./packages/veldmuis-keyring/veldmuis.gpg' "${workflow}" || \
