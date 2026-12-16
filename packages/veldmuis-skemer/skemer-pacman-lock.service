@@ -1,0 +1,13 @@
+[Unit]
+Description=Remove a stale pacman database lock left by an interrupted update
+Documentation=https://github.com/bornmanr/skemer
+ConditionPathExists=/var/lib/pacman/db.lck
+After=local-fs.target
+Before=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/skemer/skemer-clear-stale-pacman-lock
+
+[Install]
+WantedBy=multi-user.target

@@ -1,6 +1,32 @@
+_veldmuis_skemer_in_helper() {
+  # Skemer runs pacman as a child of skemer-helper.service. Restarting or
+  # stopping the helper from inside that transaction would also kill pacman
+  # and leave /var/lib/pacman/db.lck behind, aborting the upgrade.
+  grep -q '/skemer-helper\.service$' /proc/self/cgroup 2>/dev/null
+}
+
+_veldmuis_skemer_restart_helper() {
+  if _veldmuis_skemer_in_helper; then
+    # Wait for pacman to finish and release its lock before replacing the
+    # helper that is driving this transaction.
+    systemd-run --quiet --collect --unit=veldmuis-skemer-helper-restart \
+      /bin/sh -c '
+        tries=0
+        while [ -e /var/lib/pacman/db.lck ] && [ "$tries" -lt 600 ]; do
+          sleep 1
+          tries=$((tries + 1))
+        done
+        sleep 5
+        systemctl try-restart skemer-helper.service
+      ' >/dev/null 2>&1 || true
+    return 0
+  fi
+  systemctl try-restart skemer-helper.service 2>/dev/null || true
+}
+
 post_install() {
   systemctl daemon-reload
-  systemctl try-restart skemer-helper.service 2>/dev/null || true
+  _veldmuis_skemer_restart_helper
   dbus-send --system --type=method_call --dest=org.freedesktop.DBus \
     / org.freedesktop.DBus.ReloadConfig >/dev/null 2>&1 || true
 }
@@ -10,7 +36,9 @@ post_upgrade() {
 }
 
 pre_remove() {
-  systemctl stop skemer-helper.service 2>/dev/null || true
+  if ! _veldmuis_skemer_in_helper; then
+    systemctl stop skemer-helper.service 2>/dev/null || true
+  fi
 }
 
 post_remove() {

@@ -81,7 +81,7 @@ write_archive() {
   local destination="$1"
   local archive_path="${destination}/${archive_name}"
 
-  install -d -m755 "${destination}" || return 1
+  [[ -d "${destination}" ]] || install -d -m755 "${destination}" || return 1
 
   if tar --zstd -cf "${archive_path}" -C "${work_dir}" . 2>/dev/null; then
     :

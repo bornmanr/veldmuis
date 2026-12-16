@@ -324,6 +324,7 @@ run_offline_sign_stage() {
   require_env GNUPGHOME
   require_env HOST_UID
   require_env HOST_GID
+  require_env VELDMUIS_ARCH_SNAPSHOT
   require_env VELDMUIS_KEY_FPR_FILE
   require_env VELDMUIS_GPG_PRIVATE_KEY
   require_env VELDMUIS_GPG_FPR
@@ -480,6 +481,7 @@ run_container_stage() {
     mount_mode="ro"
     docker_args+=(
       --network none
+      -e VELDMUIS_ARCH_SNAPSHOT="${VELDMUIS_ARCH_SNAPSHOT:-}"
       -e VELDMUIS_KEY_FPR_FILE
       -e VELDMUIS_GPG_PRIVATE_KEY
       -e VELDMUIS_GPG_FPR

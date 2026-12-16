@@ -28,12 +28,6 @@ Rectangle {
         }
 
         var selected = []
-        if (steam.checked) {
-            selected.push("steam")
-        }
-        if (lutris.checked) {
-            selected.push("lutris")
-        }
         if (discord.checked) {
             selected.push("discord")
         }
@@ -73,13 +67,6 @@ Rectangle {
             selected = chooserConfig.packageChoice.split(",")
         }
 
-        // "gaming" is the legacy grouped token; tick the individual applications.
-        if (selected.indexOf("gaming") >= 0) {
-            selected.push("steam", "lutris", "discord")
-        }
-
-        steam.checked = selected.indexOf("steam") >= 0
-        lutris.checked = selected.indexOf("lutris") >= 0
         discord.checked = selected.indexOf("discord") >= 0
         qbittorrent.checked = selected.indexOf("qbittorrent") >= 0
         syncthing.checked = selected.indexOf("syncthing") >= 0
@@ -217,23 +204,11 @@ Rectangle {
 
                 Label {
                     width: parent.width
-                    text: qsTr("Gaming")
+                    text: qsTr("Communication")
                     color: "#e59c3f"
                     font.pixelSize: 13
                     font.bold: true
                     font.capitalization: Font.AllUppercase
-                }
-
-                OptionRow {
-                    id: steam
-                    title: qsTr("Steam")
-                    description: qsTr("Game store and library")
-                }
-
-                OptionRow {
-                    id: lutris
-                    title: qsTr("Lutris")
-                    description: qsTr("Game launcher for Wine, emulators, and native titles")
                 }
 
                 OptionRow {

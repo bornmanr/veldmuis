@@ -6,8 +6,8 @@ componentName: veldmuis
 welcomeStyleCalamares: false
 welcomeExpandingLogo: true
 
-windowExpanding: fullscreen
-windowSize: 920px,580px
+windowExpanding: noexpand
+windowSize: 1024px,660px
 windowPlacement: center
 
 sidebar: widget

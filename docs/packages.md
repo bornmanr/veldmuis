@@ -246,8 +246,6 @@ can be removed independently.
 Installed individually by the installer:
 
 ```text
-steam
-lutris
 discord
 qbittorrent
 code

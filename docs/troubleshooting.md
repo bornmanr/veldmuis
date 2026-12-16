@@ -247,8 +247,6 @@ Optional applications are not part of the default desktop install.
 Install them manually with:
 
 ```sh
-sudo pacman -S steam
-sudo pacman -S lutris
 sudo pacman -S discord
 sudo pacman -S qbittorrent
 sudo pacman -S veldmuis-sync

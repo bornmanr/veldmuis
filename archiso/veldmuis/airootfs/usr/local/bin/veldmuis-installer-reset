@@ -126,7 +126,8 @@ reread_partition_tables() {
 }
 
 main() {
-  install -d -m755 "$(dirname "${log_file}")"
+  # Never chmod /tmp: changing its mode breaks temp files for the live user.
+  [[ -d /tmp ]] || install -d -m 1777 /tmp
   touch "${log_file}"
 
   require_root "$@"
