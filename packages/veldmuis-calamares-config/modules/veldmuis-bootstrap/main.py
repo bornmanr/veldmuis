@@ -49,7 +49,7 @@ def pretty_name():
 
 
 def read_plan(phase):
-    """Return {package name: (download bytes, installed bytes)} for a phase."""
+    """Return {package name: (copied bytes, installed bytes)} for a phase."""
     plan = {}
     path = os.path.join(STATE_DIR, "plan-{!s}.tsv".format(phase))
     try:
@@ -97,7 +97,7 @@ def cache_stem(file_name):
     return None
 
 
-def downloaded_bytes(root, match):
+def cached_bytes(root, match):
     cache_dir = os.path.join(root, "var/cache/pacman/pkg")
     total = 0
     try:
@@ -151,7 +151,7 @@ def run():
         )
 
     # Resolve this phase against the target's current state first, so the byte
-    # totals cover exactly what the phase will download.
+    # totals cover exactly what the phase will copy from the image.
     planning = subprocess.run(
         [BOOTSTRAP, "plan", root, graphics, extras, phase], close_fds=True
     )
@@ -165,12 +165,12 @@ def run():
     plan = read_plan(phase)
     match = make_package_matcher(plan)
     seen = set()
-    download_total = sum(sizes[0] for sizes in plan.values())
+    cache_total = sum(sizes[0] for sizes in plan.values())
     install_total = sum(sizes[1] for sizes in plan.values())
-    denominator = download_total + INSTALL_WEIGHT * install_total
+    denominator = cache_total + INSTALL_WEIGHT * install_total
     libcalamares.utils.debug(
-        "Bootstrap phase {!s}: {!s} packages, {:.1f} MiB to download".format(
-            phase, len(plan), download_total / 1048576.0
+        "Bootstrap phase {!s}: {!s} packages, {:.1f} MiB to copy".format(
+            phase, len(plan), cache_total / 1048576.0
         )
     )
 
@@ -192,7 +192,7 @@ def run():
                 ),
             )
         if denominator > 0:
-            done = downloaded_bytes(root, match) + INSTALL_WEIGHT * installed_bytes(
+            done = cached_bytes(root, match) + INSTALL_WEIGHT * installed_bytes(
                 root, plan, seen
             )
             reported = max(reported, min(done / denominator, 0.999))
