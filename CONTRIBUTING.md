@@ -52,33 +52,27 @@ When turning an issue into actionable work, add or record:
 - Acceptance criteria: how the issue will be considered complete.
 - Verification: commands, manual checks, or release checks that prove the fix.
 
-## Package Name Compatibility
+## Installer Package Closure
 
-The installer configuration is baked into each released image, but the package
-names in it resolve against the live repositories when someone installs. The
-policy follows Arch's rolling model: the **current** image is expected to
-install, older images are expected to be replaced by rebuilding.
+Each image embeds the repositories the installer resolves from: the Veldmuis
+repositories and a signed repository with the Arch package closure. Nothing is
+resolved against the live repositories during installation, so a released image
+cannot break because a package was renamed or removed later.
 
 Rules:
 
-- Every package name the installer can ask for must be built by this
-  repository, or exist in the Arch repositories.
-- The most recent release tag must keep resolving. Do not remove a name it
-  references by accident.
-- A deliberate removal is recorded in
-  `development/installer-package-retirements.txt`. The current image then loses
-  that row - rebuild the image instead of keeping the name alive.
-- Rebuild the image after changing the installer configuration. The change has
-  no effect on images that are already published.
+- Every package name the installer can ask for must be part of the closure.
+  `development/check-offline-install-repo.sh` resolves every installer
+  selection against the embedded repositories during the build and fails the
+  image when a selection does not resolve.
+- Rebuild the image after changing the installer configuration or the package
+  sets. The change does not reach images that are already published.
 - Keep the Calamares login shell at `/bin/bash`, `/bin/sh` or `/usr/bin/bash`.
   A shell from a package that can be dropped leaves the new user unable to log
   in.
 
-`development/check-installer-packages.sh` enforces this. Pull requests run it
-against the package manifest and the Arch mirrors; the package refresh runs it
-against the staged repository databases and refuses to publish when the current
-image would stop working. Older images that no longer resolve are reported on
-every run instead of being treated as a failure.
+The policy follows Arch's rolling model: the **current** image is expected to
+install, older images are replaced by rebuilding.
 
 ## Pull Requests
 

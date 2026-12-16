@@ -85,11 +85,7 @@ Collect these logs from the live session:
 ```text
 /tmp/veldmuis-calamares-debug.log
 /tmp/veldmuis-calamares-bootstrap.log
-/tmp/veldmuis-calamares-skipped.log
 ```
-
-An installer that stops at a package with `target not found` is described in
-[Installer Package Compatibility](#installer-package-compatibility).
 
 The installer resolves every package from the repositories embedded in the
 image, so it does not need networking. Check:
@@ -111,20 +107,14 @@ network or partitioning state.
 
 ## Installer Package Compatibility
 
-The installer is baked into an image, but it resolves package names against the
-live repositories at install time. If an install fails with `target not found`,
-the image is older than the package change:
-
-- An optional graphics or Extras package no longer exists. Current images skip
-  it, keep installing, and record it in
-  `/tmp/veldmuis-calamares-skipped.log`. Install that application after first
-  login if it is still wanted.
-- A base package no longer exists. The install now stops during preparation,
-  before downloading anything. Use a newer image.
+The installer resolves every package from the repositories embedded in the
+image, so package names cannot drift between the image build and the install.
+A name missing from the image is a build failure caught by the repository
+validator before the ISO is produced, and a failing install reports it during
+preparation instead of skipping it.
 
 Only the current image is expected to install. Older images are replaced by
-rebuilding, so download the current image if an install fails this way. See
-[Package Name Compatibility](../CONTRIBUTING.md#package-name-compatibility).
+rebuilding, so download the current image if an install fails.
 
 ## Package Signature Or Keyring Errors
 
