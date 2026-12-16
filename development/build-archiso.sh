@@ -398,6 +398,8 @@ iso_path="${out_dir}/veldmuis-${release_tag}${iso_suffix}-x86_64.iso"
   echo "Expected ISO output is missing: ${generated_iso_path}" >&2
   exit 1
 }
-mv -f "${generated_iso_path}" "${iso_path}"
+if [[ "${generated_iso_path}" != "${iso_path}" ]]; then
+  mv -f "${generated_iso_path}" "${iso_path}"
+fi
 
 finalize_archiso_history
