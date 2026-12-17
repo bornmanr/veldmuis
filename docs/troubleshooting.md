@@ -80,12 +80,16 @@ If safe graphics works, include that fact in any issue report.
 
 ## Installer Fails
 
-Collect these logs from the live session:
+Installer logs are written to:
 
 ```text
 /tmp/veldmuis-calamares-debug.log
 /tmp/veldmuis-calamares-bootstrap.log
 ```
+
+The live desktop's **Collect Installer Logs** action copies the installer logs,
+journal, kernel messages, and block-device state to a mounted USB stick before
+the session is rebooted.
 
 The installer resolves every package from the repositories embedded in the
 image, so it does not need networking. Check:
@@ -96,14 +100,16 @@ image, so it does not need networking. Check:
 - The embedded repository verifies: `/opt/veldmuis/repo` and the
   `/etc/veldmuis/offline-install` marker must both be present.
 
+If a failed or interrupted attempt hides the **Erase disk** choice, use the
+**Reset Veldmuis Installer** desktop action. It unmounts leftover mounts, disables
+foreign swap and volume groups, re-reads partition tables, and starts the
+installer again.
+
 To retry Arch mirror ranking in an installed system:
 
 ```sh
 sudo systemctl start veldmuis-refresh-arch-mirrors.service
 ```
-
-In the live session, restarting the installer is often simpler after fixing
-network or partitioning state.
 
 ## Installer Package Compatibility
 
@@ -242,14 +248,15 @@ sudo pacman -S qbittorrent
 sudo pacman -S veldmuis-sync
 sudo pacman -S code github-cli
 sudo pacman -S veldmuis-dotfiles
+sudo pacman -S veldmuis-muis
 sudo pacman -S opencode
 sudo pacman -S openai-codex
 sudo pacman -S veldmuis-video-wallpaper
 sudo pacman -S veldmuis-wallpaper-engine
 ```
 
-Steam, Lutris, Discord, and qBittorrent are installed individually. There is no
-grouped gaming or downloads metapackage.
+Discord and qBittorrent are installed individually. There is no grouped gaming,
+downloads, or development metapackage. Steam and Lutris are not offered.
 
 The video wallpaper plugin is also optional. After installing it, restart
 plasmashell so the new wallpaper type shows up in System Settings:

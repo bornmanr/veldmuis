@@ -55,6 +55,10 @@ The release and package workflows sign:
 
 - Veldmuis package files in `veldmuis-core` and `veldmuis-extra`.
 - Pacman repository databases for both Veldmuis repositories.
+- The embedded `veldmuis-offline` repository database used by the installer
+  image. Official Arch packages in that repository keep their upstream
+  signatures and are verified against one frozen Arch Linux Archive snapshot at
+  image build time.
 - The release manifest that authenticates the ISO checksum, release commit,
   immutable artifact path, package inventory, SPDX SBOM, build inputs, and
   the NVIDIA recipe manifest.
@@ -106,6 +110,8 @@ test "${actual_sha256}" = "${expected_sha256}"
 
 This flow treats the signed channel manifest as the publication marker. The
 verified manifest directs the download to release-specific immutable objects.
+The `network` channel name is retained for compatibility; the current single
+installer image is offline-capable and embeds every package it installs.
 
 ## Verify A Historical Release
 
@@ -148,9 +154,13 @@ Include = /etc/pacman.d/veldmuis-mirrorlist
 ```
 
 The live ISO and Calamares bootstrap use the same Veldmuis-specific policy.
-Arch repositories retain their upstream-compatible database-signature policy.
-Pacman checks package and repository signatures automatically under this policy;
-do not bypass it with `SigLevel = Never` or an untrusted replacement keyring.
+The bootstrap resolves every package from local `file://` repositories embedded
+in the image (`veldmuis-core`, `veldmuis-extra`, and `veldmuis-offline`), and
+verifies all three signed databases before syncing them. Installed systems use
+the network Veldmuis repositories and Arch mirrors. Arch repositories retain
+their upstream-compatible database-signature policy. Pacman checks package and
+repository signatures automatically under this policy; do not bypass it with
+`SigLevel = Never` or an untrusted replacement keyring.
 
 Arch repositories keep `DatabaseOptional` because Arch does not publish signed
 repository databases. Arch package signatures are still required, so a
@@ -221,13 +231,13 @@ and provide explicit recovery instructions before normal publication resumes.
 
 ## Current Limitations
 
-- Arch repository inputs are not pinned to an Arch Linux Archive snapshot, so
-  byte-for-byte rebuilds are not currently guaranteed.
+- The image's installed package closure comes from one dated Arch Linux Archive
+  snapshot, recorded in the embedded offline build record. Native package build
+  dependencies and the live-filesystem build environment still use current Arch
+  repositories, so byte-for-byte ISO rebuilds are not currently guaranteed.
 - The builder image is resolved from a floating `archlinux:base-devel` tag at
   build time. The resolved digest is recorded, but the full builder package set
   is not pinned.
-- There is no offline installer image. The current installer resolves Arch
-  packages from mirrors during installation.
 - The SPDX document is a package inventory. It records package names, versions,
   and source repositories, with `NOASSERTION` for licenses and download
   locations; it is not a full source or license audit.

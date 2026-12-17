@@ -11,12 +11,13 @@ important data before changing disk partitions.
 
 - An x86_64 computer.
 - UEFI firmware. BIOS and legacy boot are not supported.
-- At least 8 GiB of RAM and 12 GiB of available storage. These are installer
-  minimums; normal desktop use needs additional capacity.
+- At least 4 GiB of RAM (8 GiB recommended) and 16 GiB of available storage.
+  These are installer minimums; normal desktop use needs additional capacity.
 - A USB drive or other bootable medium large enough for the ISO.
-- Internet access only if you want updates and online services after the
-  installation.
 - A backup of any data that must survive repartitioning.
+
+Internet access is only needed for updates and online services after the
+installation. The installer itself does not require a network connection.
 
 Secure Boot is not part of the current supported target. Veldmuis does not
 currently ship a Microsoft-signed shim or support Secure Boot; disabling it in
@@ -92,6 +93,11 @@ mode can start the live kernel but cannot supply the ISO to the initramfs.
 For a virtual machine, attach the ISO to a VM with UEFI (OVMF) firmware before
 the first start. A VM created with legacy BIOS firmware cannot boot this media.
 
+The live session carries the same KDE Plasma desktop the image installs, plus
+Calamares and the smaller optional applications (muis, the dotfiles helper, and
+both wallpaper plugins), so the desktop can be tried before anything is written
+to disk.
+
 If the live session does not reach a graphical desktop, reboot and use the
 safe-graphics entry. It starts the live system with:
 
@@ -102,10 +108,10 @@ nomodeset nouveau.modeset=0
 Safe graphics is a recovery path for the live environment, not a permanent
 installed-system configuration.
 
-## 4. Network Is Optional
+## 4. No Network Is Required
 
 Connecting to a network in the live session is optional and only useful for
-opening a captive portal or checking the installer against published notes.
+opening a captive portal, browsing, or checking notes online.
 
 The package set is embedded in the image, so the installer needs no network:
 every package comes from the signed repositories in `/opt/veldmuis/repo`.
@@ -117,13 +123,19 @@ repository configuration, so normal updates work after the first boot.
 
 ## 5. Run The Installer
 
+The desktop **Veldmuis Installer** launcher runs a short pre-flight that
+unmounts leftover mounts, swap and volume groups before starting Calamares. If
+a previous attempt hides the **Erase disk** choice, use the **Reset Veldmuis
+Installer** desktop action and start the installer again.
+
 Launch the Calamares installer from the live desktop. It guides you through:
 
 1. Locale and keyboard settings.
 2. Disk partitioning.
 3. Graphics selection.
 4. Optional application groups.
-5. User, password, and computer-name creation.
+5. User, password, and computer-name creation. The computer name is suggested
+   as `veldmuis-<login>` and stays editable.
 6. A final summary before installation begins.
 
 Review the summary carefully. The installer disables cancellation while it is
@@ -186,8 +198,9 @@ lists, so an application you do not want is not pulled in:
 Konsole is the default terminal and is always installed with the base desktop.
 muis is optional and is added only when its row is selected.
 
-Steam, Lutris, Discord, and qBittorrent are installed individually so each can
-be removed on its own. There is no grouped gaming or downloads metapackage.
+Discord and qBittorrent are installed individually so each can be removed on
+its own. There is no grouped gaming, downloads, or development metapackage.
+Steam and Lutris are not offered.
 
 Claude Code is not offered yet: it is AUR-only and its license does not allow
 Veldmuis to redistribute a built package.
@@ -220,10 +233,12 @@ Installer logs are written to:
 /tmp/veldmuis-calamares-bootstrap.log
 ```
 
-Keep the live session open while copying the logs to another drive or preparing
-an issue. Do not publish secrets, account tokens, private keys, or private
-service URLs.
+The live desktop's **Collect Installer Logs** action copies the installer logs,
+journal, kernel messages, and block-device state to a mounted USB stick before
+the live session is rebooted. You can also keep the live session open while
+copying the logs to another drive. Do not publish secrets, account tokens,
+private keys, or private service URLs.
 
-See [Troubleshooting](troubleshooting.md) for network, boot, package-signature,
-and graphics recovery steps. If the problem remains within the supported
-scope, follow [Support](../SUPPORT.md) when opening an issue.
+See [Troubleshooting](troubleshooting.md) for boot, package-signature, and
+graphics recovery steps. If the problem remains within the supported scope,
+follow [Support](../SUPPORT.md) when opening an issue.

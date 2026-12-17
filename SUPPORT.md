@@ -9,7 +9,7 @@ Use the issue tracker for problems with:
 
 - The current Veldmuis repository source.
 - Current GitHub release metadata.
-- The current public ISO.
+- The current public installer image and its embedded offline repository.
 - Veldmuis package definitions under `packages/`.
 - The Veldmuis archiso profile.
 - The Calamares installer configuration shipped by this repository.
@@ -56,7 +56,9 @@ Include:
 
 ## Installer Logs
 
-For installer issues from the live session, collect:
+For installer issues from the live session, use the **Collect Installer Logs**
+desktop action to copy the logs, journal, kernel messages, and block-device
+state to a mounted USB stick, or collect them directly:
 
 ```text
 /tmp/veldmuis-calamares-debug.log

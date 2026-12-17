@@ -18,7 +18,8 @@ Veldmuis currently builds two package repositories:
   Native Veldmuis packages and the Calamares package used by the installer.
 - `veldmuis-extra`
   Optional NVIDIA 580xx support packages, the vendored NVIDIA artifacts, and
-  optional desktop add-ons that are not part of the default install.
+  optional desktop add-ons (the video wallpaper and Wallpaper Engine plugins)
+  that are not part of the default install.
 
 Installed systems receive repository configuration from `veldmuis-release`.
 
@@ -125,11 +126,10 @@ Current highlights include:
 
 Current non-defaults:
 
-- Discover is not in the default KDE package set.
-- Flatpak is not in the default KDE package set.
-- Steam, Lutris, and Discord are installed individually when selected.
-- qBittorrent is installed directly when selected.
+- Discover and Flatpak are not in the default KDE package set.
+- Discord and qBittorrent are installed individually when selected.
 - Syncthing is optional through `veldmuis-sync`.
+- Steam and Lutris are not offered.
 - Yakuake and Spice guest tools are not in the default KDE package set.
 
 Veldmuis does not force a CPU governor or a PowerDevil dim/suspend policy. On
@@ -191,7 +191,7 @@ be removed with pacman.
 `veldmuis-common` ships `konsole`, the familiar KDE terminal, as the default
 terminal. `kdeglobals` sets `TerminalApplication=konsole`, so "Open Terminal",
 the taskbar launcher, and the Calamares installer use it. Konsole is part of the
-minimal live session and every default install.
+live session and every default install.
 
 `muis`, the Veldmuis terminal, is optional. The Calamares Extras page installs
 `veldmuis-muis` only when it is selected, and the package can also be installed
@@ -216,8 +216,8 @@ Skemer release and installs `skemer`, the privileged `skemer-helper`, the
 D-Bus/polkit files, the desktop entry, and the `veldmuis-update` symlink.
 
 The package is part of `veldmuis-common` and the installer base package set, so
-every default install includes it. It is not part of the minimal live session.
-The `Skemer Release Watch` workflow verifies a release against the vendored key in
+every default install includes it. The live session removes the Skemer autostart
+entry so the updater does not run during installation. The `Skemer Release Watch` workflow verifies a release against the vendored key in
 `development/skemer-keyring/`, then opens a pull request that pins the version
 and checksum in `packages/veldmuis-skemer/PKGBUILD`; merging it triggers the
 package refresh.
@@ -243,21 +243,25 @@ Optional applications are installed only when selected in the installer or
 installed manually later. The installer offers them per application so each
 can be removed independently.
 
-Installed individually by the installer:
+Installer Extras rows:
 
-```text
-discord
-qbittorrent
-code
-github-cli
-opencode
-openai-codex
-```
+| Selection | Installs |
+| --- | --- |
+| Discord | `discord` |
+| qBittorrent | `qbittorrent` |
+| Syncthing | `veldmuis-sync` |
+| Visual Studio Code | `code`, `github-cli` |
+| Dotfiles restore | `veldmuis-dotfiles` |
+| muis | `veldmuis-muis` |
+| opencode | `opencode` |
+| Codex CLI | `openai-codex` |
+| Video wallpapers | `veldmuis-video-wallpaper` |
+| Wallpaper Engine | `veldmuis-wallpaper-engine` |
 
 `code` is the proprietary Visual Studio Code package from the Arch
 repositories; it is not the open-source Code - OSS build. There is no
-development metapackage, so the Extras row and the package it installs cannot
-drift apart.
+development, gaming, or downloads metapackage, so each Extras row installs its
+packages directly. Steam and Lutris are not offered.
 
 `veldmuis-sync`:
 
@@ -329,16 +333,18 @@ The Calamares bootstrap starts with:
 
 ```text
 veldmuis-desktop
+veldmuis-skemer
 ```
 
 It then adds:
 
 - CPU microcode for detected AMD or Intel CPUs.
-- Firmware for the device vendors present in the machine. Firmware packages for
-  absent vendors are not downloaded.
+- All firmware split packages included in the embedded closure; vendor
+  detection is not used.
 - The selected graphics package set.
-- Optional applications: Steam, Lutris, Discord (each individually), qBittorrent,
-  Syncthing, Visual Studio Code, dotfiles restore, opencode, and Codex CLI.
+- Optional applications selected from the Extras page: Discord, qBittorrent,
+  Syncthing, Visual Studio Code with GitHub CLI, dotfiles restore, muis,
+  opencode, Codex CLI, video wallpapers, and Wallpaper Engine.
 
 Current ISO behavior: the image embeds the Veldmuis repositories and a signed
 repository of official Arch packages, and the installer resolves everything
