@@ -74,6 +74,25 @@ Rules:
 The policy follows Arch's rolling model: the **current** image is expected to
 install, older images are replaced by rebuilding.
 
+## Code And Configuration Style
+
+Do not add comments to non-documentation files unless they are required for
+tooling, licensing, or generated-file syntax. Shebangs, SPDX headers, and
+shellcheck directives are kept; explanations and rationale belong in the
+markdown documentation instead. Vendored third-party recipes under
+`packages/nvidia-580xx-src/` stay unchanged from upstream so the recipe drift
+check remains meaningful.
+
+The website package map is generated from repository data into
+`docs/package-map.json`. After changing package definitions, PKGBUILD
+dependencies, installer package sets, or archiso package lists, run:
+
+```sh
+./development/generate-package-map.py
+```
+
+Repository checks fail when `docs/package-map.json` is stale.
+
 ## Pull Requests
 
 Do not open a pull request unless there is a concrete change ready to review.

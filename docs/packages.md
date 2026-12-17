@@ -349,3 +349,12 @@ It then adds:
 Current ISO behavior: the image embeds the Veldmuis repositories and a signed
 repository of official Arch packages, and the installer resolves everything
 from those local sources. No package is fetched during installation.
+
+## Package Map Data
+
+`development/generate-package-map.py` reads the package manifest, PKGBUILDs,
+installer package sets, Extras and graphics QML/configuration, and the archiso
+package lists to write `docs/package-map.json`. The website loads that file from
+`main` at runtime, so package changes update the map without editing the page
+by hand. Run the generator and commit the result after changing those inputs;
+repository checks reject stale data.

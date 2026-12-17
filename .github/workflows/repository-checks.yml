@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Check out pull request
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 1
           fetch-tags: true
@@ -37,6 +37,12 @@ jobs:
         run: |
           set -euo pipefail
           ./development/check-repo-hygiene.sh
+
+      - name: Check package map data
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./development/generate-package-map.py --check
 
       - name: Check known-good NVIDIA cache helpers
         shell: bash
