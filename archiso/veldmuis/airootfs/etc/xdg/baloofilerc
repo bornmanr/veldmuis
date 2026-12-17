@@ -1,4 +1,2 @@
 [Basic Settings]
-# The live session installs, it does not get indexed: Baloo would write to the
-# overlay and compete with the installer for I/O on the USB stick.
 Indexing-Enabled=false

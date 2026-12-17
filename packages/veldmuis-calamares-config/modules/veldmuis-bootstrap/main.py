@@ -28,8 +28,6 @@ STATE_DIR = "/tmp/veldmuis-calamares"
 LOG_FILE = "/tmp/veldmuis-calamares-bootstrap.log"
 DEFAULT_TIMEOUT = 7200
 
-# Extraction runs roughly 20 times faster per byte than copying a package into
-# the cache, so one installed byte counts less than one cached byte.
 INSTALL_WEIGHT = 0.05
 
 CACHE_SUFFIXES = (
@@ -42,11 +40,9 @@ CACHE_SUFFIXES = (
 
 INSTALLED_RE = re.compile(r"\[ALPM\] installed (\S+) \(")
 
-
 def pretty_name():
     """Job label shown in the installer."""
     return libcalamares.job.configuration.get("title", "Installing Veldmuis")
-
 
 def read_plan(phase):
     """Return {package name: (copied bytes, installed bytes)} for a phase."""
@@ -65,7 +61,6 @@ def read_plan(phase):
     except OSError:
         libcalamares.utils.warning("Progress plan is missing: {!s}".format(path))
     return plan
-
 
 def make_package_matcher(plan):
     """Return a function mapping a cache file stem to a planned package name.
@@ -86,7 +81,6 @@ def make_package_matcher(plan):
 
     return match
 
-
 def cache_stem(file_name):
     """Strip the .part marker and package archive suffix from a cache file."""
     if file_name.endswith(".part"):
@@ -95,7 +89,6 @@ def cache_stem(file_name):
         if file_name.endswith(suffix):
             return file_name[: -len(suffix)]
     return None
-
 
 def cached_bytes(root, match):
     cache_dir = os.path.join(root, "var/cache/pacman/pkg")
@@ -114,7 +107,6 @@ def cached_bytes(root, match):
             except OSError:
                 continue
     return total
-
 
 def installed_bytes(root, plan, seen):
     total = sum(plan[name][1] for name in seen)
@@ -135,7 +127,6 @@ def installed_bytes(root, plan, seen):
             total += plan[name][1]
     return total
 
-
 def run():
     configuration = libcalamares.job.configuration
     phase = str(configuration.get("phase") or "all")
@@ -150,8 +141,6 @@ def run():
             "Calamares did not provide a root mount point for the Veldmuis bootstrap.",
         )
 
-    # Resolve this phase against the target's current state first, so the byte
-    # totals cover exactly what the phase will copy from the image.
     planning = subprocess.run(
         [BOOTSTRAP, "plan", root, graphics, extras, phase], close_fds=True
     )

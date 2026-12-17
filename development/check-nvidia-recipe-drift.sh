@@ -4,11 +4,6 @@ set -euo pipefail
 
 export LC_ALL=C
 
-# Compares the vendored NVIDIA 580xx recipes under packages/nvidia-580xx-src
-# against the upstream AUR package repositories. It only reports drift; it never
-# changes the vendored files. The scheduled watcher workflow turns a drift
-# report into an issue.
-
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="${CI_REPO_ROOT:-$(cd "${script_dir}/.." && pwd)}"
 source_dir="${VELDMUIS_NVIDIA_SOURCE_DIR:-${repo_root}/packages/nvidia-580xx-src}"

@@ -1,17 +1,5 @@
 #!/usr/bin/env bash
 
-# Installing the target system in phases lets the installer report progress
-# during the long package download instead of sitting on a single opaque job.
-# Each phase is a separate Calamares job (see settings.conf) that calls this
-# script with its phase name; "all" runs every phase in one go and is kept for
-# manual runs.
-#
-# The plan step "<phase> plan" resolves the packages of an install phase,
-# including dependencies, and writes a <phase>.tsv plan (package, download
-# bytes, installed bytes) into the state directory. The Calamares job in
-# modules/veldmuis-bootstrap/main.py calls that step before each phase and
-# turns the moving byte counters into progress-bar movement.
-
 set -euo pipefail
 
 phase="${1:-all}"
@@ -81,9 +69,6 @@ offline_build_value() {
     "${offline_build_info}"
 }
 
-# The installation never contacts a mirror: every package comes from the
-# repositories embedded in the image. This only proves that they are present,
-# signed with the release key, and match the manifest recorded at build time.
 validate_offline_repository() {
   local repo_name=""
   local repo_db=""
@@ -136,8 +121,6 @@ normalize_graphics_choice() {
   esac
 }
 
-# Extras tokens accepted by the installer UI. Every token maps to exactly one
-# selectable row.
 normalize_extras_choice() {
   local extra
   local -a extras=()
@@ -198,9 +181,6 @@ write_pacman_conf() {
   install -d -m700 "${state_dir}"
   pacman_conf="${state_dir}/pacman.conf"
 
-  # Local sources only. There is deliberately no Arch mirror section and no
-  # Veldmuis mirrorlist include: an installation must not depend on, or
-  # silently fall back to, the network.
   cat >"${pacman_conf}" <<EOF
 [options]
 HoldPkg = pacman glibc
@@ -232,10 +212,6 @@ ensure_pacman_conf() {
   write_pacman_conf
 }
 
-# pacman against the target root, with the prepared configuration, the live
-# keyring (populated in the prepare phase) and the target's own package cache.
-# This replaces pacstrap so later phases can reuse the databases that prepare
-# already synchronized and pass "--needed".
 target_pacman() {
   pacman \
     --root "${target_root}" \
@@ -246,9 +222,6 @@ target_pacman() {
     "$@"
 }
 
-# Package scriptlets run chrooted into the target, so the same pseudo file
-# systems that pacstrap used to mount have to be available while packages are
-# installed. Each install phase sets them up and removes them again.
 target_chroot_setup() {
   local efivars="${target_root}/sys/firmware/efi/efivars"
 
@@ -284,8 +257,6 @@ target_chroot_cleanup() {
   done
 }
 
-# One database synchronization for the whole install. pacstrap used to run
-# "-Sy" again for every phase, re-downloading every repository database.
 sync_target_databases() {
   install -d -m755 "${target_db_path}" "${target_cache_path}"
   log "Synchronizing target package databases"
@@ -308,8 +279,6 @@ resolve_package_names() {
   target_pacman -Sp --print-format '%n' -- "$@" | sort -u
 }
 
-# Write <phase>.tsv with one "name<TAB>download bytes<TAB>installed bytes" line
-# per package for the Calamares progress job.
 write_phase_plan() {
   local phase="$1"
   local package_function="$2"
@@ -449,15 +418,11 @@ prepare_target_root() {
     log "Copying resolver config from ${resolver_source} into ${target_root}"
     install -Dm644 "${resolver_source}" "${target_root}/etc/resolv.conf"
   else
-    # Nothing in the installation needs DNS, so a missing resolver must not
-    # stop it. Leave a usable stub for the installed system to replace.
     log "No live resolver config found; writing a placeholder resolv.conf"
     printf 'nameserver 1.1.1.1\n' >"${target_root}/etc/resolv.conf"
   fi
 }
 
-# The installed system still updates from the network, so it gets the live
-# mirrorlist as a starting point. The installation itself never reads it.
 install_target_arch_mirrorlist() {
   if [[ ! -s "${arch_mirrorlist}" ]]; then
     write_live_arch_mirrorlist || {
@@ -575,7 +540,6 @@ append_packages_from() {
   done < <("$@")
 }
 
-# Packages that turn a bare chroot into a bootable Veldmuis base system.
 base_phase_packages() {
   PACKAGE_BATCH=("${veldmuis_installer_base_packages[@]}")
   append_packages_from cpu_microcode_packages
@@ -617,10 +581,6 @@ log_selection() {
   log "Selected extras choices: ${extras_choice:-none}"
 }
 
-# Mirrors, pacman configuration, target root skeleton and the live keyring. This
-# is the only phase that ranks mirrors, so later phases start quickly. It also
-# synchronizes the target databases once and resolves the install phases, so the
-# progress job has exact byte totals and bad package names fail here.
 phase_prepare() {
   normalize_graphics_choice
   normalize_extras_choice
@@ -633,10 +593,6 @@ phase_prepare() {
   log_selection
 }
 
-# Resolve every install phase once, before anything is copied or installed, so
-# a package that does not exist in the embedded repository fails the install in
-# seconds. The repository validator proves the closure at build time, so a
-# missing name here is a bug and must stop the install, not be skipped.
 validate_phase_packages() {
   local entry phase_name package_function
 
@@ -652,9 +608,6 @@ validate_phase_packages() {
   done
 }
 
-# Plan the phase that is about to run, using the target state as it is now, so
-# the byte totals match what this phase will actually download. Calamares calls
-# this before the phase itself (see modules/veldmuis-bootstrap/main.py).
 phase_plan() {
   local target_phase="$1"
 
@@ -699,7 +652,6 @@ install_phase_packages() {
   die "Installing the ${label} packages failed."
 }
 
-# The base phase installs the desktop closure, which dominates the download.
 phase_base() {
   normalize_graphics_choice
   normalize_extras_choice
@@ -721,7 +673,6 @@ phase_extras() {
   install_phase_packages "extras" extras_phase_packages
 }
 
-# Target mirrorlist, target keyring and the Veldmuis repository include.
 phase_finalize() {
   local release_key_id=""
 
@@ -744,7 +695,6 @@ phase_finalize() {
   cleanup
 }
 
-# Single-shot mode for manual runs: every phase in one job.
 phase_all() {
   phase_prepare
   phase_base
@@ -759,7 +709,6 @@ main() {
   require_cmd gpg
   require_cmd arch-chroot
 
-  # Append so the plan step and the install step of every phase share one log.
   exec > >(tee -a "${log_file}") 2>&1
 
   validate_environment

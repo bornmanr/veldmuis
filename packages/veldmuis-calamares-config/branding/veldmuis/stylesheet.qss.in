@@ -1,8 +1,4 @@
 /*
- * Colours are injected from packages/veldmuis-branding/palette/veldmuis.palette
- * by development/generate-brand-palette.py, which writes stylesheet.qss from
- * this template. Edit the template, not the generated stylesheet.
- *
  * SPDX-FileCopyrightText: no
  * SPDX-License-Identifier: CC0-1.0
  */

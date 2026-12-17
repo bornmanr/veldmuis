@@ -15,7 +15,6 @@ if [ -z "${os_release}" ]; then
   exit 10
 fi
 
-# os-release is a shell-compatible file managed by the operating system.
 # shellcheck disable=SC1090
 . "${os_release}"
 

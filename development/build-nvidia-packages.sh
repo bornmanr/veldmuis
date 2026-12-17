@@ -2,10 +2,6 @@
 
 set -euo pipefail
 
-# Active NVIDIA 580xx supply path. The package recipes are vendored under
-# packages/nvidia-580xx-src and built from the local checkout by default; see
-# development/nvidia-580xx-package-flow.md. Set VELDMUIS_NVIDIA_SOURCE=upstream only for
-# the legacy upstream-clone path.
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="${CI_REPO_ROOT:-$(cd "${script_dir}/.." && pwd)}"
 source_mode="${VELDMUIS_NVIDIA_SOURCE:-local}"

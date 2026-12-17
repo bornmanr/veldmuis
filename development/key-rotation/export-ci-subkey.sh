@@ -142,7 +142,6 @@ export_secret_material() {
   printf '%s\n' "${current_fingerprint}" > "${stage_dir}/VELDMUIS_GPG_FPR.txt"
 
   cat > "${stage_dir}/README.md" <<EOF
-# Release Signing-Subkey Export
 
 Use these values in the protected release environment:
 

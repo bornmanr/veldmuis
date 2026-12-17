@@ -1,11 +1,5 @@
 name: Installer Image Build
 
-# Builds a full installer image without publishing it: no tag, no release, no
-# channel update. Used to measure an image, to boot one on real hardware, and to
-# produce a debug image with SSH enabled.
-#
-# The image is uploaded as a workflow artifact and expires after seven days.
-
 on:
   workflow_dispatch:
     inputs:
@@ -49,7 +43,7 @@ jobs:
       VELDMUIS_NVIDIA_ENABLE_FALLBACK: true
     steps:
       - name: Check out build ref
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 1
           persist-credentials: false
@@ -101,8 +95,6 @@ jobs:
               echo "debug_ssh_pubkey is not an SSH public key" >&2
               exit 1
             }
-            # The build container sees the repository at this path, and a debug
-            # build is by definition not a release build.
             printf '%s\n' "${INPUT_DEBUG_SSH_PUBKEY}" >"${GITHUB_WORKSPACE}/.veldmuis-debug-key.pub"
             chmod 0644 "${GITHUB_WORKSPACE}/.veldmuis-debug-key.pub"
             {
@@ -177,7 +169,7 @@ jobs:
           } >>"${GITHUB_STEP_SUMMARY}"
 
       - name: Upload image
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: ${{ steps.image.outputs.debug == '1' && 'veldmuis-debug-image' || 'veldmuis-image' }}
           path: |

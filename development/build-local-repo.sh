@@ -2,9 +2,6 @@
 
 set -euo pipefail
 
-# The extra repo intentionally includes CI-built NVIDIA 580xx artifacts from the
-# active NVIDIA flow. See development/nvidia-580xx-package-flow.md before changing
-# the NVIDIA artifact handling below.
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="${CI_REPO_ROOT:-$(cd "${script_dir}/.." && pwd)}"
 packages_root="${repo_root}/packages"

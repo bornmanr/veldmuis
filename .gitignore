@@ -7,7 +7,6 @@ temp/
 __pycache__/
 *.pyc
 
-# Local signing-key exports, recovery files, and encrypted backup bundles.
 **/VELDMUIS_GPG_PRIVATE_KEY.asc
 **/veldmuis-private-key.asc
 **/veldmuis-revocation-cert.rev
@@ -17,7 +16,6 @@ __pycache__/
 **/keyring-backup*.zip
 **/ci-release-secrets/
 
-# makepkg downloads sources into the package directory when SRCDEST is unset.
 packages/*/*.tar.gz
 packages/*/*.tar.xz
 packages/*/*.tar.zst

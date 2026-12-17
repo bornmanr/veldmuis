@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-#
-# Exercises the R2 retry helper used by the object-storage publishers. Every
-# case drives a fake AWS CLI so the retry policy is verified without touching
-# Cloudflare R2.
 
 set -euo pipefail
 

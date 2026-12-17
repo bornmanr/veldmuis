@@ -149,9 +149,6 @@ resolve_closure() {
 }
 
 download_and_verify_closure() {
-  # Pacman verifies both Arch and Veldmuis package signatures while acquiring
-  # the complete transaction. Only unchanged official Arch packages are kept
-  # in the third repository below.
   pacman --config "${pacman_conf}" -Sw --noconfirm --needed \
     "${offline_seed_packages[@]}"
 }

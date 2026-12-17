@@ -421,8 +421,6 @@ main() {
   trap cleanup_channel_document EXIT
   render_channel_document "${channel_document_path}"
 
-  # Promote the signature before the manifest so an interrupted update fails
-  # closed. The small JSON document is the final channel commit point.
   copy_channel_metadata "${signature_name}" manifest.txt.sig
   copy_channel_metadata "${manifest_name}" manifest.txt
   upload_channel_document "${channel_document_path}"

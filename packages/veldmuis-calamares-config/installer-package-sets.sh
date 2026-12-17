@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
 
-# Shared package selections for the Calamares bootstrap. Keep the installer UI
-# identifiers mapped to these arrays so the ISO closure and the packages
-# selected at install time cannot diverge.
-# ShellCheck analyzes this source file in isolation and cannot see its consumers.
 # shellcheck disable=SC2034
 
 declare -ag veldmuis_installer_base_packages=(
@@ -55,8 +51,6 @@ declare -ag veldmuis_installer_graphics_nvidia_580xx_packages=(
   veldmuis-nvidia-legacy
 )
 
-# One array per selectable application. The Extras page installs these directly
-# so each application can be removed independently.
 declare -ag veldmuis_installer_discord_packages=(discord)
 
 declare -ag veldmuis_installer_downloads_packages=(qbittorrent)
@@ -82,11 +76,7 @@ declare -ag veldmuis_installer_dotfiles_packages=(
   veldmuis-dotfiles
 )
 
-# AI coding agents. Both are Arch packages (extra); Claude Code is AUR-only and
-# intentionally not offered until its redistribution terms are settled.
 declare -ag veldmuis_installer_opencode_packages=(opencode)
 declare -ag veldmuis_installer_codex_packages=(openai-codex)
 
-# Optional terminal. Konsole is part of veldmuis-common and stays the default;
-# muis is installed only when the Extras page selects it.
 declare -ag veldmuis_installer_muis_packages=(veldmuis-muis)

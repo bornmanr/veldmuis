@@ -17,9 +17,6 @@ Rectangle {
     property bool syncing: true
     readonly property var chooserConfig: typeof config === "undefined" ? null : config
 
-    // packagechooserq deletes its global storage key when packageChoice is empty, and
-    // Calamares' shellprocess expansion treats a missing key as a fatal error. An
-    // explicit token keeps "no extras" a defined state for the bootstrap job.
     readonly property string noSelectionToken: "None"
 
     function updateSelection() {
@@ -78,8 +75,7 @@ Rectangle {
         videoWallpaper.checked = selected.indexOf("video-wallpaper") >= 0
         wallpaperEngine.checked = selected.indexOf("wallpaper-engine") >= 0
         syncing = false
-        // Publish the normalized selection right away so the global storage key exists
-        // even when the user leaves this page without toggling anything.
+
         updateSelection()
     }
 

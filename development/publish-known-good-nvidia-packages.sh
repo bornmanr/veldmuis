@@ -24,8 +24,6 @@ nvidia_package_set="${VELDMUIS_NVIDIA_580XX_PACKAGE_SET:-${repo_root}/packages/v
 if [[ -n "${KNOWN_GOOD_STAGE_DIR:-}" ]]; then
   stage_dir="${KNOWN_GOOD_STAGE_DIR}"
 elif [[ -n "${KNOWN_GOOD_BUILD_ROOT:-}" ]]; then
-  # Keep the old override usable while making the repository cache layout the
-  # default shared between the Arch builder and the host publisher.
   stage_dir="${KNOWN_GOOD_BUILD_ROOT}/stage"
 else
   stage_dir="${repos_root}/known-good-nvidia-580xx"
@@ -407,9 +405,6 @@ upload_known_good() {
 
   log "Publishing known-good NVIDIA package set to ${target}"
 
-  # Keep mutable metadata out of the bulk sync. Payloads and the source NVIDIA
-  # manifest become available first; the manifest and its signature are the
-  # final two objects written so readers never trust an unverified manifest.
   aws_r2 --label "known-good payload copy" -- s3 cp "${stage_dir}" "${target}" \
     --recursive \
     --exclude "${manifest_name}" \
@@ -487,8 +482,6 @@ prune_superseded_known_good() {
   local delete_count=0
 
   [[ -r "${manifest_path}" ]] || die "Prepared known-good manifest is missing: ${manifest_path}"
-  # The keep-list is only trustworthy when the prepared manifest verifies, so
-  # validate before deleting anything.
   verify_local_stage
 
   while IFS= read -r file_name; do
@@ -563,8 +556,6 @@ publish_prepared_known_good() {
 
   [[ -d "${stage_dir}" ]] || die "Known-good stage directory not found: ${stage_dir}"
 
-  # Support the pre-content-addressed prepared-stage fallback marker as well
-  # as the current manifest-driven source filename.
   if [[ -r "${stage_dir}/${nvidia_manifest_name}" ]] && \
     is_fallback_manifest "${stage_dir}/${nvidia_manifest_name}"; then
     log "Skipping known-good update because prepared package set came from fallback"

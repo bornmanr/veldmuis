@@ -274,9 +274,6 @@ main() {
   expected_iso_name="veldmuis-${release_tag}-x86_64.iso"
   iso_path="${output_root}/${expected_iso_name}"
   if [[ ! -f "${iso_path}" ]]; then
-    # A debug image carries a `-debug` suffix. Accept that image when it is the
-    # only one built for this tag, and keep the exact name authoritative for
-    # release builds.
     mapfile -t built_images < <(
       find "${output_root}" -maxdepth 1 -type f -name "veldmuis-${release_tag}-*-x86_64.iso" | sort
     )

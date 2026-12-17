@@ -207,7 +207,6 @@ restore_packages() {
 
   source_nvidia_manifest="$(manifest_value "${known_good_manifest}" source_nvidia_manifest)"
   if [[ -z "${source_nvidia_manifest}" ]]; then
-    # Fallback for known-good manifests written before the rename.
     source_nvidia_manifest="$(manifest_value "${known_good_manifest}" source_aur_manifest)"
   fi
   [[ -n "${source_nvidia_manifest}" ]] || die "Known-good manifest is missing source_nvidia_manifest"
