@@ -1,19 +1,24 @@
+# Surfaces
 surface-deep = #120b09
 surface-base = #1a100e
 panel = #221412
 panel-raised = #2a1a16
 
+# Lines
 line = #4a2e24
 line-soft = #35211b
 
+# Text
 text = #fff6ed
 muted = #c9b8aa
 muted-dim = #9a8172
 
+# Accent
 accent = #e59c3f
 accent-bright = #f5b85f
 accent-ink = #201411
 
+# Status
 positive = #7ac77a
 warning = #e8c15a
 negative = #f7768e

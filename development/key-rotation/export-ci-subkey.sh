@@ -143,6 +143,7 @@ export_secret_material() {
 
   cat > "${stage_dir}/README.md" <<EOF
 
+# Release Signing-Subkey Export
 Use these values in the protected release environment:
 
 - \`VELDMUIS_GPG_PRIVATE_KEY\`: contents of \`VELDMUIS_GPG_PRIVATE_KEY.asc\`

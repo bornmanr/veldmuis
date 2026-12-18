@@ -40,6 +40,7 @@ KDEGLOBALS = "packages/veldmuis-branding/kdeglobals"
 
 BREEZE_GTK_SOURCE = "/usr/share/themes/Breeze-Dark"
 
+# --- colour math -----------------------------------------------------------
 def parse_palette(path: Path) -> dict[str, str]:
     palette: dict[str, str] = {}
     for raw in path.read_text().splitlines():
@@ -125,6 +126,7 @@ def kcfg(colour: str) -> str:
     r, g, b = (round(c * 255) for c in rgb(colour))
     return f"{r},{g},{b}"
 
+# --- palette expansion -----------------------------------------------------
 def derive(pal: dict[str, str]) -> dict[str, str]:
     lines = {
         "line": pal["line"],
@@ -139,6 +141,7 @@ def derive(pal: dict[str, str]) -> dict[str, str]:
     }
     return {**pal, **lines}
 
+# --- Plasma colour scheme --------------------------------------------------
 def colours_scheme(pal: dict[str, str]) -> str:
     text = pal["text"]
     muted = pal["muted"]
@@ -256,6 +259,7 @@ def colours_scheme(pal: dict[str, str]) -> str:
     )
     return "\n".join(out).rstrip() + "\n"
 
+# --- GTK -------------------------------------------------------------------
 def gtk_css(pal: dict[str, str], gtk_version: int) -> str:
     border = pal["line-strong"]
     pairs = {
@@ -347,6 +351,7 @@ def gtk_css(pal: dict[str, str], gtk_version: int) -> str:
         body.append(f"@define-color {name}_breeze {value};")
     return "\n".join(header + body).rstrip() + "\n"
 
+# --- Plasma desktop theme --------------------------------------------------
 THEME_METADATA = {
     "KPackageStructure": "Plasma/DesktopTheme",
     "KPlugin": {
@@ -375,6 +380,7 @@ enabled=true
 def theme_metadata() -> str:
     return json.dumps(THEME_METADATA, indent=4, ensure_ascii=False) + "\n"
 
+# --- Calamares stylesheet --------------------------------------------------
 def render_qss(pal: dict[str, str]) -> str:
     tokens = dict(pal)
     tokens["accent-rgb"] = ", ".join(str(round(c * 255)) for c in rgb(pal["accent"]))
@@ -401,6 +407,7 @@ def kdeglobals_drift(pal: dict[str, str]) -> list[str]:
                 return [f"{KDEGLOBALS}: {key.strip()}={value.strip()} should be {expected}"]
     return []
 
+# --- driver ----------------------------------------------------------------
 def build(pal: dict[str, str]) -> dict[str, str]:
     scheme = colours_scheme(pal)
     return {

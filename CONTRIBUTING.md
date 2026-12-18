@@ -76,12 +76,13 @@ install, older images are replaced by rebuilding.
 
 ## Code And Configuration Style
 
-Do not add comments to non-documentation files unless they are required for
-tooling, licensing, or generated-file syntax. Shebangs, SPDX headers, and
-shellcheck directives are kept; explanations and rationale belong in the
-markdown documentation instead. Vendored third-party recipes under
-`packages/nvidia-580xx-src/` stay unchanged from upstream so the recipe drift
-check remains meaningful.
+Keep comments brief and structural. Short section-header comments that label a
+group of settings or packages are fine. Do not write explanatory, narrative, or
+rationale comments in non-documentation files; put that context in the markdown
+documentation instead. Keep only comments required for tooling, licensing, or
+generated-file syntax, such as shebangs, SPDX headers, and shellcheck
+directives. Vendored third-party recipes under `packages/nvidia-580xx-src/`
+stay unchanged from upstream so the recipe drift check remains meaningful.
 
 The website package map is generated from repository data into
 `docs/package-map.json`. After changing package definitions, PKGBUILD

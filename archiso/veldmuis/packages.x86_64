@@ -1,3 +1,4 @@
+# Archiso live-environment requirements
 amd-ucode
 intel-ucode
 mkinitcpio-archiso

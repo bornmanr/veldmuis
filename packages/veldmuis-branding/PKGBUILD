@@ -25,7 +25,7 @@ sha256sums=(
   "ea3a60d2840d0c16f8feea17a82de50dca80085f23fc1ced7758d5260466078b"
 )
 _payload_sha256sums=(
-  "11a7c47943437793dbd02e623a22f78490ba1f93889eb55245f324bd8f4092d5  palette/veldmuis.palette"
+  "13b6df992452624fccd943b049d64784a9ea401e089cf5cdf78f01196134aa2b  palette/veldmuis.palette"
   "281fe1af429b947880896f98e5a1167506308d58574f424f7be24f000ae552fe  colors/Veldmuis.colors"
   "d3917cb120f4b6ae742e54ab9a9803a8b7973758f8e858a8aa6a4b4661ea2ef1  gtk/settings-3.0.ini"
   "d3917cb120f4b6ae742e54ab9a9803a8b7973758f8e858a8aa6a4b4661ea2ef1  gtk/settings-4.0.ini"
@@ -43,7 +43,7 @@ _payload_sha256sums=(
   "b8ef66c8b922a4ae6b510dc45ab573d5b6fc0d485a80ee1034eab33b03357a5e  veldmuis-wallpaper/metadata.json"
   "ce59f3622432f8e862dae5532cf52e9cd6e4ed0d0d138e47252bfe0f49d47b36  veldmuis-wallpaper/contents/images/1920x1080.png"
   "9bceaaf249a947f4d41529902cdaa796b79978cbd4bffa4bcb359f5fb0c9393d  veldmuis-wallpaper/contents/screenshot.png"
-  "9f7b1362676b14e9a9d778e913ea95ad2620f08f69a8f78b67ed4faf3725e5b2  ../../development/generate-brand-palette.py"
+  "63a1c88d863ea083b9542cfdeb4fac799dd624e34f896138f7a247f121401458  ../../development/generate-brand-palette.py"
 )
 
 verify() {
