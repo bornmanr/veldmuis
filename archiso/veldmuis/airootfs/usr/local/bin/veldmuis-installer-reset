@@ -1,15 +1,5 @@
 #!/usr/bin/env bash
 
-# Put the live session back into a state where Calamares can see every disk.
-#
-# Calamares hides the "Erase disk" choice for a device as soon as one of its
-# partitions is mounted, so a leftover mount or an activated volume group from
-# an earlier attempt removes the option with no explanation. This clears that
-# state and then starts the installer again.
-#
-# Called with --preflight-only it only clears the state; the installer launcher
-# uses that so a normal start always begins from a clean slate.
-
 set -uo pipefail
 
 log_file="/tmp/veldmuis-installer-reset.log"
@@ -39,8 +29,6 @@ unmount_foreign_mounts() {
   local target
   local -a targets=()
 
-  # Everything the live session never mounts itself: udisks locations,
-  # Calamares scratch mounts and manual /mnt mounts.
   mapfile -t targets < <(
     findmnt --raw --noheadings --output TARGET 2>/dev/null | \
       awk '
@@ -126,7 +114,6 @@ reread_partition_tables() {
 }
 
 main() {
-  # Never chmod /tmp: changing its mode breaks temp files for the live user.
   [[ -d /tmp ]] || install -d -m 1777 /tmp
   touch "${log_file}"
 
@@ -146,7 +133,6 @@ main() {
   exec "${launcher}"
 }
 
-# require_root may re-exec with sudo, so only run the body once.
 if [[ "${1:-}" == "--preflight-only" ]] || (( EUID == 0 )); then
   main "$@"
 else

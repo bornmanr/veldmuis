@@ -1,12 +1,8 @@
 /*
-    SPDX-FileCopyrightText: Veldmuis Linux
-    SPDX-FileCopyrightText: 2014 Marco Martin <mart@kde.org>
-    SPDX-License-Identifier: GPL-2.0-or-later
-
-    Derived from the Breeze splash: same structure and animation timing, with
-    the wordmark replacing the Plasma logo and colours taken from the active
-    colour scheme instead of being hardcoded.
-*/
+ * SPDX-FileCopyrightText: Veldmuis Linux
+ * SPDX-FileCopyrightText: 2014 Marco Martin <mart@kde.org>
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
 
 import QtQuick
 import org.kde.kirigami as Kirigami
@@ -74,8 +70,7 @@ Rectangle {
                 id: rotationAnimator
                 from: 0
                 to: 360
-                // Not a standard duration: the splash spinner should not speed up
-                // or slow down with the animation scaling preference.
+
                 duration: 2000
                 loops: Animation.Infinite
                 running: Kirigami.Units.longDuration > 1

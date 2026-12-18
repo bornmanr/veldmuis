@@ -10,9 +10,10 @@ Veldmuis builds in these stages:
 1. Build native packages from `packages/`.
 2. Build NVIDIA 580xx artifacts from the vendored recipes.
 3. Sign packages and repository databases into local pacman repositories.
-4. Build an archiso image using the signed local repositories.
-5. Generate and sign release metadata for release builds.
-6. Publish package and ISO artifacts from CI workflows.
+4. Build the signed offline installer repository from one dated Arch snapshot.
+5. Build an archiso image using the signed local repositories and embed them.
+6. Generate and sign release metadata for release builds.
+7. Publish package and ISO artifacts from CI workflows.
 
 The package order is defined in:
 
@@ -57,19 +58,21 @@ required build dependencies before running local package builds.
 
 Current reproducibility limits:
 
-- Native and live-filesystem Arch build dependencies are not yet pinned to an
-  Arch Linux Archive snapshot.
+- Native package build dependencies and the live-filesystem build environment
+  are not yet pinned to an Arch Linux Archive snapshot.
 - Native package build dependencies are prepared by the host or CI image.
 - NVIDIA 580xx packages build from recipes vendored under
   `packages/nvidia-580xx-src`. Upstream recipe drift is reported by the
   scheduled `NVIDIA Recipe Watch` workflow; syncing is a manual commit.
 - The image embeds the Arch package closure it installs, resolved from one
-  dated Arch Linux Archive snapshot at build time.
+  dated Arch Linux Archive snapshot at build time. The snapshot date is
+  recorded in `repos/manifests/veldmuis-offline-build.txt` and embedded in the
+  image.
 
-The current roadmap for stronger reproducibility is to select one dated Arch
-Linux Archive snapshot for native build dependencies and the live filesystem,
-pass it through the package and ISO workflows, and validate a clean rebuild
-against the recorded inputs before signing.
+The remaining reproducibility roadmap is to pin native build dependencies and
+the live filesystem to the same dated Arch snapshot, pass that date through the
+package and ISO workflows, and validate a clean rebuild against the recorded
+inputs before signing.
 
 ## Build Native Packages
 
@@ -266,6 +269,9 @@ build directory:
 ```text
 ../build/archiso/out/
 ```
+
+Release images are named `veldmuis-<tag>-x86_64.iso`; debug builds use the
+`-debug` suffix.
 
 ### Debug Builds
 

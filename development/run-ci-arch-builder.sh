@@ -336,8 +336,6 @@ run_offline_sign_stage() {
   "${container_support_root}/development/build-offline-install-repo.sh" sign
   chown_output_paths "${container_workspace}/repos"
 
-  # Prove every installer selection resolves from this repository alone before
-  # an image is built from it.
   "${container_support_root}/development/check-offline-install-repo.sh"
 }
 
@@ -471,8 +469,6 @@ run_container_stage() {
       -e VELDMUIS_GPG_FPR
     )
   elif [[ "${stage}" == "offline-download" ]]; then
-    # Needs the network to fetch the closure from the Arch archive, and the
-    # signing key must stay out of this container.
     mount_mode="ro"
     docker_args+=(
       -e VELDMUIS_ARCH_SNAPSHOT="${VELDMUIS_ARCH_SNAPSHOT:-}"
@@ -560,9 +556,6 @@ run_build_in_containers() {
   if [[ "${target}" == "iso" ]]; then
     require_env VELDMUIS_RELEASE_TAG
     require_env VELDMUIS_RELEASE_SHA
-    # The embedded closure comes from one frozen Arch archive state. An explicit
-    # VELDMUIS_ARCH_SNAPSHOT always wins; otherwise pick the newest of the last
-    # few days that the archive has actually published.
     if [[ -z "${VELDMUIS_ARCH_SNAPSHOT:-}" ]]; then
       require_cmd curl
       for offset in 1 2 3 4; do

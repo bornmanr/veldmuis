@@ -16,7 +16,7 @@ depends=(
   "strawberry"
 )
 sha256sums=(
-  "905981c16c92c1c1726cdfd3314d928b478d8b986348ff4fc84429d485c1b394"
+  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 )
 
 package() {

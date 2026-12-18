@@ -1,6 +1,4 @@
 [DeviceAutomounter]
-# Never auto-mount internal disks in the live session. A mounted partition is
-# what makes Calamares hide the "Erase disk" choice for that device.
 automountEnabled=false
 automountOnLogin=false
 automountOnPlugin=false

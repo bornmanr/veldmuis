@@ -27,7 +27,8 @@ That means Veldmuis makes no promises it cannot keep:
   does before they run it.
 - It does not pretend to be a mass-market distribution, and it does not
   accumulate feature groups by default. The default install stays close to KDE
-  Plasma, and optional groups (sync, development, NVIDIA) are opt-in.
+  Plasma, and optional extras (sync, dotfiles, NVIDIA, wallpapers, and selected
+  applications) are opt-in.
 - Release metadata records signed repositories, signed release manifests, and
   immutable ISO paths. Verify those records before using an official download.
 
@@ -37,6 +38,8 @@ to installed desktop.
 ## What This Is
 
 - An Arch-based x86_64 KDE Plasma install image.
+- A self-contained installer image that embeds signed Veldmuis repositories and
+  the Arch package closure.
 - A Veldmuis package set built from the `packages/` tree.
 - Signed `veldmuis-core` and `veldmuis-extra` pacman repositories.
 - A Calamares installer profile for installing the Veldmuis desktop stack.
@@ -59,18 +62,23 @@ The current default install target is a KDE Plasma desktop with Veldmuis
 release, keyring, boot, display-manager, multimedia, and branding packages.
 
 The installer supports open-source graphics choices and an optional NVIDIA
-580xx DKMS path. Optional application groups currently include sync and
-development packages; Steam, Lutris, Discord and qBittorrent are selected
-individually. The default KDE package set does not currently
-include Discover, Flatpak, Steam, Lutris, Discord, qBittorrent, or Syncthing;
-those are either absent from the default install or exposed through optional
-metapackages.
+580xx DKMS path. Optional applications are selected individually on the
+installer's Extras page: Discord, qBittorrent, Syncthing (through
+`veldmuis-sync`), Visual Studio Code with GitHub CLI, dotfiles restore, the
+optional muis terminal, opencode, Codex CLI, video wallpapers, and Wallpaper
+Engine. There is no grouped development, gaming, or downloads metapackage.
 
-The image carries the desktop it installs, plus a signed package repository
-holding every package the installer can request. Installation resolves
-everything from that embedded repository, so it works with no network and no
-network interface. Package updates after installation still use the Arch and
-Veldmuis mirrors.
+The default KDE package set does not include Discover, Flatpak, Steam, Lutris,
+Discord, qBittorrent, or Syncthing. Steam and Lutris are not offered; Discover
+and Flatpak are absent from the default install, while Discord, qBittorrent,
+and Syncthing are optional installer choices.
+
+The live image carries the same KDE Plasma desktop the image installs, plus
+Calamares and the smaller optional applications (muis, the dotfiles helper, and
+both wallpaper plugins). It embeds the signed Veldmuis repositories and a
+signed repository of official Arch packages, so installation works with no
+network and no network interface. Package updates after installation still use
+the Arch and Veldmuis mirrors.
 
 ## Official Links
 
@@ -97,11 +105,12 @@ an unlisted channel.
 The current supported install target requires:
 
 - An x86_64 computer with UEFI firmware.
-- At least 8 GiB of RAM and 12 GiB of available storage.
+- At least 4 GiB of RAM (8 GiB recommended) and 16 GiB of available storage.
 - Secure Boot disabled.
-- Internet access only if you want updates and online services after the
-  installation.
 - A backup of data that could be affected by partitioning.
+
+A network connection is not required during installation. Internet access is
+only needed afterward for system updates and online services.
 
 BIOS and legacy boot are not supported. The listed RAM and storage values are
 installer minimums, not recommended capacity for normal desktop use.
@@ -116,11 +125,13 @@ changing disk partitions.
 
 ## Download And Verify
 
-Current installer channels:
+The current single installer image is published through the stable channel
+document. The channel name `network` is retained for compatibility with the
+existing download URLs:
 
-- Network installer: https://downloads.veldmuislinux.org/iso/channels/network.json
-- Network signed manifest: https://downloads.veldmuislinux.org/iso/channels/network.manifest.txt
-- Network manifest signature: https://downloads.veldmuislinux.org/iso/channels/network.manifest.txt.sig
+- Installer channel: https://downloads.veldmuislinux.org/iso/channels/network.json
+- Signed manifest: https://downloads.veldmuislinux.org/iso/channels/network.manifest.txt
+- Manifest signature: https://downloads.veldmuislinux.org/iso/channels/network.manifest.txt.sig
 
 The small channel documents point to immutable release-specific ISOs and avoid
 storing duplicate `latest` ISO objects. Publishing a new release prunes older
@@ -182,11 +193,17 @@ current signing-key details.
 - `veldmuis-branding`
 - `veldmuis-desktop`
 
-Optional package groups include:
+The default desktop includes `veldmuis-skemer` (the updater) through
+`veldmuis-common`.
+
+Optional packages and groups include:
 
 - `veldmuis-sync`
-- `veldmuis-nvidia-legacy`
 - `veldmuis-dotfiles`
+- `veldmuis-muis`
+- `veldmuis-video-wallpaper`
+- `veldmuis-wallpaper-engine`
+- `veldmuis-nvidia-legacy`
 
 Infrastructure and installer packages include:
 
@@ -215,8 +232,8 @@ EndeavourOS and CachyOS do that well; Veldmuis is not trying to outrun them.
 **Why KDE Plasma?**
 KDE Plasma is the default desktop: mature, configurable, and comfortable in the
 evening light. The Veldmuis branding package carries a dusk-and-ember color
-scheme, and optional groups add sync and development tools without cluttering
-the default install.
+scheme, and optional extras add sync, dotfiles, wallpapers, and selected
+applications without cluttering the default install.
 
 **Does installation need the internet?**
 No. The image embeds a signed repository with every package the installer can

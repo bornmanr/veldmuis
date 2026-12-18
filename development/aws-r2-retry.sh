@@ -1,35 +1,17 @@
 #!/usr/bin/env bash
-#
-# Shared Cloudflare R2 client tuning and transient-failure retries for the
-# object-storage publishers.
-#
-# Source this file from a publisher; it is not meant to be executed directly.
-#
-# Only transient failures are retried. Every request the publishers send is
-# idempotent (PUT/COPY/HEAD/DELETE against a fixed key) or a whole-object
-# transfer that restarts from the beginning, so repeating an attempt cannot
-# duplicate, reorder or partially promote published state. Authentication,
-# authorization and bucket-configuration errors are never retried, so a real
-# credential or policy regression still fails immediately instead of being
-# hidden behind retries.
 
 if [[ "${BASH_SOURCE[0]:-}" == "${0}" ]]; then
   printf '[aws-r2-retry] ERROR: source this file, do not execute it\n' >&2
   exit 1
 fi
 
-# Attempts for mutating requests (uploads, copies, deletes).
 R2_RETRY_MAX_ATTEMPTS="${R2_RETRY_MAX_ATTEMPTS:-4}"
-# Delays double per attempt, capped, then jittered down by up to half.
 R2_RETRY_BASE_DELAY_SECONDS="${R2_RETRY_BASE_DELAY_SECONDS:-5}"
 R2_RETRY_MAX_DELAY_SECONDS="${R2_RETRY_MAX_DELAY_SECONDS:-60}"
-# Verification reads are cheap and non-destructive; keep their retries short.
 R2_VERIFY_ATTEMPTS="${R2_VERIFY_ATTEMPTS:-3}"
-# Verification over the public endpoint tolerates slow CDN edges.
 R2_VERIFY_CURL_RETRIES="${R2_VERIFY_CURL_RETRIES:-3}"
 R2_VERIFY_CURL_RETRY_DELAY_SECONDS="${R2_VERIFY_CURL_RETRY_DELAY_SECONDS:-2}"
 
-# Errors where a repeat attempt is safe and likely to succeed.
 aws_r2_retryable_patterns=(
   'InvalidPart(Order)?'
   'IncompleteBody'
@@ -53,7 +35,6 @@ aws_r2_retryable_patterns=(
   'An error occurred \(429\)'
 )
 
-# Errors where a repeat attempt is pointless or dangerous, so fail fast.
 aws_r2_fatal_patterns=(
   'AccessDenied'
   'AllAccessDisabled'
@@ -73,10 +54,6 @@ aws_r2_log() {
   printf '[aws-r2-retry] %s\n' "$*" >&2
 }
 
-# Install an AWS CLI client configuration that suits large object uploads to
-# R2: fewer, larger multipart parts and lower request concurrency reduce the
-# chance of a part disappearing before CompleteMultipartUpload. Callers that
-# already point AWS_CONFIG_FILE somewhere else keep their own configuration.
 aws_r2_configure_client() {
   local config_dir
   local config_path
@@ -151,10 +128,6 @@ aws_r2_backoff_delay() {
   printf '%s' "${delay}"
 }
 
-# aws_r2 [--attempts N] [--label TEXT] -- <aws arguments...>
-#
-# Runs the AWS CLI, echoing its stderr after each failed attempt, and retries
-# only when the failure looks transient. Returns the AWS CLI exit status.
 aws_r2() {
   local attempts="${R2_RETRY_MAX_ATTEMPTS}"
   local label=""

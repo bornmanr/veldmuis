@@ -1,11 +1,5 @@
 #!/usr/bin/env bash
 
-# Bundle everything needed to debug an install attempt into one archive.
-#
-# The installer logs live in /tmp, which is tmpfs in the live session, so they
-# disappear on reboot. This writes them, plus the machine state around them, to
-# a USB stick if one is mounted and to the live user's home otherwise.
-
 set -uo pipefail
 
 stamp="$(date +%Y%m%d-%H%M%S)"

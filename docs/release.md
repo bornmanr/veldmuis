@@ -2,9 +2,10 @@
 
 Veldmuis releases are date-tagged builds from `main`. The rolling package
 repository has its own workflow. The installer release workflow publishes the
-installer image. Installer artifacts use immutable
-versioned paths while published; the small channel document selects the currently
-promoted build without storing a second copy of the ISO.
+single offline-capable installer image. Installer artifacts use immutable
+versioned paths while published; the small stable channel document selects the
+currently promoted build without storing a second copy of the ISO. The channel
+name `network` is retained for compatibility with existing download URLs.
 
 ## Tag Formats
 
@@ -75,16 +76,20 @@ At a high level, the workflow:
 4. Builds native packages and the vendored NVIDIA artifacts without signing
    material.
 5. Signs packages and repository databases in a network-disabled container.
-6. Builds the ISO without signing material.
-7. Generates the package inventory, SPDX SBOM, build-input record, checksum,
+6. Downloads the offline Arch package closure from one dated Arch Linux Archive
+   snapshot, without signing material.
+7. Signs the embedded offline repository in a network-disabled container and
+   validates every installer selection against it.
+8. Builds the ISO without signing material.
+9. Generates the package inventory, SPDX SBOM, build-input record, checksum,
    and signed manifest in a network-disabled container.
-8. Creates the annotated tag for the exact built commit.
-9. Uploads and verifies immutable installer release objects.
-10. Promotes the small network channel document and signed channel manifest.
-11. Removes legacy mutable ISO aliases after the channel is usable.
-12. Creates the GitHub release and attaches the authenticated metadata.
-13. Verifies the published channel and release policy.
-14. Removes all earlier installer release prefixes while protecting the new tag.
+10. Creates the annotated tag for the exact built commit.
+11. Uploads and verifies immutable installer release objects.
+12. Promotes the stable channel document and signed channel manifest.
+13. Removes legacy mutable ISO aliases after the channel is usable.
+14. Creates the GitHub release and attaches the authenticated metadata.
+15. Verifies the published channel and release policy.
+16. Removes all earlier installer release prefixes while protecting the new tag.
 
 Reusable workflow actions are pinned to complete commit SHAs. Workflow token
 permissions are read-only by default and elevated only for the publication job.
@@ -175,7 +180,8 @@ veldmuis-TAG-x86_64.build-inputs.txt
 veldmuis-TAG-x86_64.nvidia-packages.manifest.txt
 ```
 
-Small channel documents identify the promoted installer release:
+Small channel documents identify the promoted installer release. The channel
+name is historical and does not mean the current image needs a network:
 
 ```text
 https://downloads.veldmuislinux.org/iso/channels/network.json

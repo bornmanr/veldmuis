@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-#
-# veldmuis-dotfiles: clone and apply a chezmoi dotfiles repository.
-# The helper is intentionally generic: it does not embed any user's repository.
 
 set -euo pipefail
 
@@ -58,15 +55,12 @@ normalize_repository() {
 
   case "${repo}" in
     *://*|*@*:*)
-      # Full URL or scp-style SSH address.
       printf '%s\n' "${repo}"
       ;;
     */*)
-      # owner/repo shorthand.
       printf 'https://github.com/%s.git\n' "${repo}"
       ;;
     *)
-      # GitHub username: use the conventional dotfiles repository.
       printf 'https://github.com/%s/dotfiles.git\n' "${repo}"
       ;;
   esac
@@ -75,8 +69,6 @@ normalize_repository() {
 repository_reachable() {
   local repo="$1"
 
-  # Disable interactive prompts so an unauthenticated private repository fails
-  # immediately instead of hanging in the installer or the desktop launcher.
   GIT_TERMINAL_PROMPT=0 \
   GIT_SSH_COMMAND='ssh -o BatchMode=yes -o ConnectTimeout=8' \
     git ls-remote "${repo}" >/dev/null 2>&1

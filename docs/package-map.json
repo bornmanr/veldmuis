@@ -1,0 +1,651 @@
+{
+  "schema_version": 1,
+  "repositories": {
+    "veldmuis-core": [
+      "calamares",
+      "veldmuis-calamares-config",
+      "veldmuis-keyring",
+      "veldmuis-mirrorlist",
+      "veldmuis-lsb-release",
+      "veldmuis-release",
+      "veldmuis-base",
+      "veldmuis-common",
+      "veldmuis-boot",
+      "veldmuis-displaymanager",
+      "veldmuis-muis",
+      "veldmuis-skemer",
+      "veldmuis-desktop-kde",
+      "veldmuis-dotfiles",
+      "veldmuis-sync",
+      "veldmuis-multimedia",
+      "veldmuis-branding",
+      "veldmuis-desktop"
+    ],
+    "veldmuis-extra": [
+      "veldmuis-nvidia-legacy",
+      "veldmuis-video-wallpaper",
+      "veldmuis-wallpaper-engine"
+    ]
+  },
+  "packages": {
+    "calamares": {
+      "version": "3.3.14-3",
+      "description": "Distribution-independent installer framework",
+      "depends": [
+        "boost-libs",
+        "hwinfo",
+        "kcoreaddons",
+        "kcrash",
+        "kdbusaddons",
+        "kglobalaccel",
+        "kirigami",
+        "kpmcore",
+        "libpwquality",
+        "polkit-qt6",
+        "qt6-declarative",
+        "qt6-svg",
+        "qt6-tools",
+        "qt6-translations",
+        "yaml-cpp"
+      ],
+      "makedepends": [
+        "boost",
+        "cmake",
+        "extra-cmake-modules",
+        "kpmcore",
+        "python"
+      ],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-calamares-config": {
+      "version": "20260308-76",
+      "description": "Veldmuis Calamares configuration and bootstrap scripts",
+      "depends": [
+        "arch-install-scripts",
+        "bash",
+        "calamares",
+        "gnupg",
+        "reflector"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-keyring": {
+      "version": "20260305-8",
+      "description": "Pacman keyring for Veldmuis Linux",
+      "depends": [
+        "pacman",
+        "gnupg"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-mirrorlist": {
+      "version": "20260305-8",
+      "description": "Mirrorlist and Arch mirror refresh tooling for Veldmuis Linux",
+      "depends": [
+        "bash",
+        "reflector"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-lsb-release": {
+      "version": "20260625-1",
+      "description": "LSB-compatible distribution identification for Veldmuis Linux",
+      "depends": [
+        "sh"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [
+        "lsb-release"
+      ],
+      "conflicts": [
+        "lsb-release"
+      ],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-release": {
+      "version": "20260305-8",
+      "description": "Release files and repo definitions for Veldmuis Linux",
+      "depends": [
+        "filesystem",
+        "veldmuis-keyring",
+        "veldmuis-lsb-release",
+        "veldmuis-mirrorlist"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-base": {
+      "version": "20260305-5",
+      "description": "Minimal base metapackage for Veldmuis Linux",
+      "depends": [
+        "base",
+        "btrfs-progs",
+        "dosfstools",
+        "linux",
+        "linux-firmware",
+        "mkinitcpio",
+        "networkmanager",
+        "sudo",
+        "veldmuis-release",
+        "xfsprogs"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-common": {
+      "version": "20260305-10",
+      "description": "Common user-facing metapackage for Veldmuis Linux",
+      "depends": [
+        "veldmuis-base",
+        "fuse2",
+        "bash-completion",
+        "konsole",
+        "veldmuis-skemer",
+        "nano",
+        "git",
+        "openssh",
+        "curl",
+        "wget",
+        "unzip",
+        "zip",
+        "htop",
+        "btop",
+        "noto-fonts",
+        "noto-fonts-emoji"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-boot": {
+      "version": "20260305-6",
+      "description": "UEFI boot policy metapackage for Veldmuis Linux",
+      "depends": [
+        "veldmuis-base",
+        "systemd",
+        "efibootmgr"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-displaymanager": {
+      "version": "20260305-6",
+      "description": "Plasma Login Manager integration and policy for Veldmuis Linux",
+      "depends": [
+        "veldmuis-base",
+        "plasma-login-manager",
+        "polkit",
+        "veldmuis-branding"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-muis": {
+      "version": "1.8.8-3",
+      "description": "muis terminal emulator (prebuilt signed upstream release)",
+      "depends": [
+        "gtk3",
+        "libsoup3",
+        "webkit2gtk-4.1"
+      ],
+      "makedepends": [],
+      "optdepends": [
+        "fish: OSC 133 shell integration for the last-command bar"
+      ],
+      "provides": [
+        "muis"
+      ],
+      "conflicts": [
+        "muis"
+      ],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-skemer": {
+      "version": "0.2.5-4",
+      "description": "Skemer update manager for Veldmuis (prebuilt signed upstream release)",
+      "depends": [
+        "gtk3",
+        "webkit2gtk-4.1",
+        "libayatana-appindicator",
+        "polkit",
+        "dbus",
+        "pacman",
+        "libalpm.so=16-64"
+      ],
+      "makedepends": [],
+      "optdepends": [
+        "flatpak: Flatpak system and user updates"
+      ],
+      "provides": [
+        "skemer",
+        "veldmuis-update"
+      ],
+      "conflicts": [
+        "veldmuis-update"
+      ],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-desktop-kde": {
+      "version": "20260306-21",
+      "description": "KDE Plasma desktop package for Veldmuis Linux",
+      "depends": [
+        "veldmuis-base",
+        "veldmuis-branding",
+        "plasma-desktop",
+        "plasma-workspace",
+        "systemsettings",
+        "ksshaskpass",
+        "kscreen",
+        "kscreenlocker",
+        "kwayland",
+        "xdg-desktop-portal-kde",
+        "plasma-nm",
+        "bluez",
+        "bluez-utils",
+        "bluedevil",
+        "kde-gtk-config",
+        "powerdevil",
+        "power-profiles-daemon",
+        "firefox",
+        "dolphin",
+        "ark",
+        "kio-extras",
+        "ffmpegthumbs",
+        "kdegraphics-thumbnailers",
+        "kimageformats",
+        "qt6-imageformats",
+        "libavif",
+        "libheif",
+        "libjxl",
+        "libraw",
+        "openexr",
+        "openjpeg2",
+        "jxrlib",
+        "udisks2",
+        "kate",
+        "gwenview",
+        "kcalc",
+        "filelight",
+        "plasma-systemmonitor",
+        "partitionmanager",
+        "spectacle",
+        "okular",
+        "breeze",
+        "breeze-gtk"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-dotfiles": {
+      "version": "20261115-1",
+      "description": "Optional chezmoi-based dotfiles restore helper for Veldmuis Linux",
+      "depends": [
+        "bash",
+        "chezmoi",
+        "git",
+        "openssh"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-sync": {
+      "version": "20260628-4",
+      "description": "Optional file synchronization metapackage for Veldmuis Linux",
+      "depends": [
+        "bash",
+        "firefox",
+        "syncthing"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-multimedia": {
+      "version": "20260306-5",
+      "description": "Default multimedia stack metapackage for Veldmuis Linux",
+      "depends": [
+        "veldmuis-base",
+        "pipewire",
+        "wireplumber",
+        "pipewire-pulse",
+        "plasma-pa",
+        "mpv",
+        "strawberry"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-branding": {
+      "version": "20260306-27",
+      "description": "Branding assets and default theme configuration for Veldmuis Linux",
+      "depends": [
+        "breeze",
+        "breeze-gtk"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-desktop": {
+      "version": "20260306-3",
+      "description": "Top-level desktop install metapackage for Veldmuis Linux",
+      "depends": [
+        "veldmuis-common",
+        "veldmuis-boot",
+        "veldmuis-displaymanager",
+        "veldmuis-desktop-kde",
+        "veldmuis-multimedia",
+        "veldmuis-branding"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-nvidia-legacy": {
+      "version": "20260619-4",
+      "description": "Legacy NVIDIA 580xx support metapackage for Veldmuis Linux",
+      "depends": [
+        "dkms",
+        "linux-headers",
+        "nvidia-580xx-dkms",
+        "nvidia-580xx-utils",
+        "opencl-nvidia-580xx",
+        "lib32-nvidia-580xx-utils",
+        "lib32-opencl-nvidia-580xx",
+        "nvidia-580xx-settings"
+      ],
+      "makedepends": [],
+      "optdepends": [
+        "linux-lts: recovery kernel for legacy NVIDIA systems",
+        "linux-lts-headers: headers for DKMS rebuilds on linux-lts"
+      ],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-extra"
+    },
+    "veldmuis-video-wallpaper": {
+      "version": "2.17.0-1",
+      "description": "Plasma 6 wallpaper plugin that plays video files on the desktop and lock screen",
+      "depends": [
+        "plasma-workspace",
+        "qt6-multimedia",
+        "qt6-multimedia-ffmpeg",
+        "kcmutils",
+        "knighttime"
+      ],
+      "makedepends": [
+        "cmake",
+        "extra-cmake-modules",
+        "gettext",
+        "kcmutils",
+        "ki18n",
+        "knighttime",
+        "libplasma",
+        "qt6-declarative"
+      ],
+      "optdepends": [],
+      "provides": [
+        "plasma6-wallpapers-smart-video-wallpaper-reborn"
+      ],
+      "conflicts": [
+        "plasma6-wallpapers-smart-video-wallpaper-reborn"
+      ],
+      "repository": "veldmuis-extra"
+    },
+    "veldmuis-wallpaper-engine": {
+      "version": "0.9.0-1",
+      "description": "Wallpaper Engine scene, video, and web wallpapers for KDE Plasma 6",
+      "depends": [
+        "ffmpeg",
+        "freetype2",
+        "gst-libav",
+        "kirigami",
+        "libplasma",
+        "libpulse",
+        "lz4",
+        "mpv",
+        "plasma-workspace",
+        "plasma5support",
+        "qt6-5compat",
+        "qt6-declarative",
+        "qt6-multimedia",
+        "qt6-webchannel",
+        "qt6-webengine",
+        "vulkan-icd-loader"
+      ],
+      "makedepends": [
+        "cmake",
+        "extra-cmake-modules",
+        "ninja",
+        "vulkan-headers"
+      ],
+      "optdepends": [
+        "vulkan-driver: required for scene wallpapers"
+      ],
+      "provides": [
+        "wallpaper-engine-kde-plugin"
+      ],
+      "conflicts": [
+        "wallpaper-engine-kde-plugin"
+      ],
+      "repository": "veldmuis-extra"
+    }
+  },
+  "nvidia_repository_packages": [
+    "nvidia-580xx-dkms",
+    "nvidia-580xx-utils",
+    "opencl-nvidia-580xx",
+    "lib32-nvidia-580xx-utils",
+    "lib32-opencl-nvidia-580xx",
+    "nvidia-580xx-settings",
+    "libxnvctrl-580xx"
+  ],
+  "installer": {
+    "base": [
+      "veldmuis-desktop",
+      "veldmuis-skemer"
+    ],
+    "cpu": {
+      "amd": [
+        "amd-ucode"
+      ],
+      "intel": [
+        "intel-ucode"
+      ]
+    },
+    "graphics": {
+      "all-open-source": {
+        "packages": [
+          "mesa",
+          "libva-intel-driver",
+          "intel-media-driver",
+          "vulkan-radeon",
+          "lib32-vulkan-radeon",
+          "vulkan-intel",
+          "lib32-vulkan-intel",
+          "vulkan-nouveau",
+          "lib32-vulkan-nouveau"
+        ],
+        "title": "All open-source (default)",
+        "description": "Recommended default. Installs the broad open-source graphics stack for AMD, Intel, Nouveau, and general VM use."
+      },
+      "amd-open-source": {
+        "packages": [
+          "mesa",
+          "vulkan-radeon",
+          "lib32-vulkan-radeon"
+        ],
+        "title": "AMD / ATI (open-source)",
+        "description": "Installs the AMD / ATI open-source graphics stack."
+      },
+      "intel-open-source": {
+        "packages": [
+          "mesa",
+          "libva-intel-driver",
+          "intel-media-driver",
+          "vulkan-intel",
+          "lib32-vulkan-intel"
+        ],
+        "title": "Intel (open-source)",
+        "description": "Installs the Intel open-source graphics stack."
+      },
+      "nvidia-open-source": {
+        "packages": [
+          "mesa",
+          "vulkan-nouveau",
+          "lib32-vulkan-nouveau"
+        ],
+        "title": "Nvidia (open-source nouveau driver)",
+        "description": "Uses the Nouveau stack for Nvidia hardware."
+      },
+      "nvidia-580xx-dkms": {
+        "packages": [
+          "veldmuis-nvidia-legacy"
+        ],
+        "title": "Nvidia (580xx DKMS)",
+        "description": "Installs the Veldmuis-packaged NVIDIA 580xx DKMS driver from veldmuis-extra."
+      }
+    },
+    "extras": {
+      "discord": {
+        "packages": [
+          "discord"
+        ],
+        "title": "Discord",
+        "description": "Voice, video, and text chat"
+      },
+      "qbittorrent": {
+        "packages": [
+          "qbittorrent"
+        ],
+        "title": "qBittorrent",
+        "description": "BitTorrent client"
+      },
+      "syncthing": {
+        "packages": [
+          "veldmuis-sync"
+        ],
+        "title": "Syncthing",
+        "description": "Continuous file sync between devices"
+      },
+      "code": {
+        "packages": [
+          "code",
+          "github-cli"
+        ],
+        "title": "Visual Studio Code",
+        "description": "Code editor"
+      },
+      "dotfiles": {
+        "packages": [
+          "veldmuis-dotfiles"
+        ],
+        "title": "Dotfiles restore",
+        "description": "chezmoi and the restore helper"
+      },
+      "muis": {
+        "packages": [
+          "veldmuis-muis"
+        ],
+        "title": "muis",
+        "description": "Optional Veldmuis terminal; Konsole stays the default"
+      },
+      "video-wallpaper": {
+        "packages": [
+          "veldmuis-video-wallpaper"
+        ],
+        "title": "Video wallpapers",
+        "description": "Play a local video file as the desktop and lock screen wallpaper"
+      },
+      "wallpaper-engine": {
+        "packages": [
+          "veldmuis-wallpaper-engine"
+        ],
+        "title": "Wallpaper Engine",
+        "description": "Scenes and web wallpapers from a local Steam library"
+      },
+      "opencode": {
+        "packages": [
+          "opencode"
+        ],
+        "title": "opencode",
+        "description": "Open-source terminal coding agent"
+      },
+      "codex": {
+        "packages": [
+          "openai-codex"
+        ],
+        "title": "Codex CLI",
+        "description": "OpenAI's terminal coding agent"
+      }
+    }
+  },
+  "live": {
+    "bootstrap": [
+      "arch-install-scripts",
+      "base"
+    ],
+    "packages": [
+      "amd-ucode",
+      "intel-ucode",
+      "mkinitcpio-archiso",
+      "veldmuis-desktop",
+      "veldmuis-calamares-config",
+      "veldmuis-muis",
+      "veldmuis-dotfiles",
+      "veldmuis-video-wallpaper",
+      "veldmuis-wallpaper-engine",
+      "e2fsprogs",
+      "efibootmgr",
+      "mdadm",
+      "parted",
+      "zram-generator",
+      "openssh"
+    ]
+  }
+}

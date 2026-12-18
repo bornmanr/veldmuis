@@ -1,13 +1,5 @@
 #!/usr/bin/env bash
 
-# Resolve the newest signed muis release and optionally pin it into the
-# veldmuis-muis PKGBUILD.
-#
-# The muis project signs its release artifacts with its own key. This script
-# verifies those signatures against the vendored public key before trusting a
-# release, so the Veldmuis package repository only ever repackages an
-# authenticated upstream build. The Veldmuis signing key is not involved.
-
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

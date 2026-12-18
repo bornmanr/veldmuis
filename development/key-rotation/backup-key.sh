@@ -170,8 +170,8 @@ select_temp_root() {
 
 write_restore_instructions() {
   cat > "${bundle_root}/RESTORE-INSTRUCTIONS.md" <<EOF
-# Veldmuis Signing-Key Backup
 
+# Veldmuis Signing-Key Backup
 This encrypted archive contains the complete secret key for:
 
 \`${current_fingerprint}\`

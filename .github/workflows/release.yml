@@ -2,7 +2,6 @@ name: Installer Release
 
 on:
   schedule:
-    # 20:00 Africa/Johannesburg on the 1st of each month.
     - cron: "0 18 1 * *"
   workflow_dispatch:
     inputs:
@@ -31,7 +30,7 @@ jobs:
       release_sha: ${{ steps.resolve.outputs.release_sha }}
     steps:
       - name: Check out repository metadata
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -170,7 +169,7 @@ jobs:
       VELDMUIS_NVIDIA_ENABLE_FALLBACK: true
     steps:
       - name: Check out release ref
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -426,7 +425,7 @@ jobs:
           } >> "${GITHUB_OUTPUT}"
 
       - name: Upload debug artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: ${{ steps.metadata.outputs.artifact_name }}
           path: |

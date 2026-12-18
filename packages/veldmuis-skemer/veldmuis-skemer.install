@@ -1,14 +1,9 @@
 _veldmuis_skemer_in_helper() {
-  # Skemer runs pacman as a child of skemer-helper.service. Restarting or
-  # stopping the helper from inside that transaction would also kill pacman
-  # and leave /var/lib/pacman/db.lck behind, aborting the upgrade.
   grep -q '/skemer-helper\.service$' /proc/self/cgroup 2>/dev/null
 }
 
 _veldmuis_skemer_restart_helper() {
   if _veldmuis_skemer_in_helper; then
-    # Wait for pacman to finish and release its lock before replacing the
-    # helper that is driving this transaction.
     systemd-run --quiet --collect --unit=veldmuis-skemer-helper-restart \
       /bin/sh -c '
         tries=0

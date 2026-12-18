@@ -53,7 +53,7 @@ sudo pacman -Syu
 
 Use the current ISO for a new installation or as rescue media. Historical
 release tags, manifests, and checksums document release builds, while the
-public ISO download path always points to the current image.
+public channel document always points to the current image.
 
 ## Rebooting After Updates
 
@@ -125,6 +125,10 @@ Optional applications can be added during a full update:
 
 ```sh
 sudo pacman -Syu veldmuis-sync
+sudo pacman -Syu veldmuis-muis
+sudo pacman -Syu veldmuis-dotfiles
+sudo pacman -Syu veldmuis-video-wallpaper
+sudo pacman -Syu veldmuis-wallpaper-engine
 sudo pacman -Syu code github-cli
 ```
 

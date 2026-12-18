@@ -21,7 +21,6 @@ on:
       - development/muis-keyring/**
       - development/skemer-keyring/**
   schedule:
-    # 12:17 Africa/Johannesburg. GitHub cron uses UTC.
     - cron: "17 10 * * *"
   workflow_dispatch:
     inputs:
@@ -70,14 +69,11 @@ jobs:
       PACKAGE_BASE_URL: ${{ vars.PACKAGE_BASE_URL }}
       VELDMUIS_PACKAGER: ${{ vars.VELDMUIS_PACKAGER }}
       VELDMUIS_PACKAGE_REFRESH_FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && 'true' || 'false' }}
-      # A failed NVIDIA build fails the refresh so a stale known-good set is never
-      # published silently. GitHub emails the failure to watchers with Actions
-      # notifications enabled.
       VELDMUIS_NVIDIA_ENABLE_FALLBACK: false
       VELDMUIS_SIMULATE_BUILD_FAILURE: ${{ github.event_name == 'workflow_dispatch' && inputs.simulate_build_failure && 'true' || 'false' }}
     steps:
       - name: Check out source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -158,7 +154,7 @@ jobs:
 
       - name: Restore package build cache
         if: steps.package_cache.outputs.key != ''
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: artifacts/package-build-cache
           key: veldmuis-package-cache-${{ steps.package_cache.outputs.key }}
@@ -200,7 +196,7 @@ jobs:
 
       - name: Preserve candidate scan
         if: steps.nvidia_scan.outputs.risk == 'high'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: nvidia-refresh-scan-${{ github.run_id }}
           path: ${{ steps.nvidia_scan.outputs.report_file }}

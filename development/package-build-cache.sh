@@ -2,13 +2,6 @@
 
 set -euo pipefail
 
-# Shared helpers for the CI package build cache. The cache lets a package
-# refresh reuse a previously built package when none of its recipe inputs
-# changed, so only changed packages are rebuilt. Cache entries are keyed by a
-# content hash of the package directory; signing, repo assembly, and
-# publication are unaffected because a restored artifact is placed back into
-# the package directory exactly like a freshly built one.
-
 cache_script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cache_repo_root="${CI_REPO_ROOT:-$(cd "${cache_script_dir}/.." && pwd)}"
 cache_packages_root="${cache_repo_root}/packages"
@@ -121,8 +114,6 @@ package_build_cache_store() {
   package_cache_dir="${cache_root}/${package_name}"
   mkdir -p "${entry_dir}"
 
-  # Keep only the current input hash per package so the cache does not grow
-  # without bound across recipe revisions.
   find "${package_cache_dir}" -mindepth 1 -maxdepth 1 -type d \
     ! -name "${package_hash}" -exec rm -rf {} +
 

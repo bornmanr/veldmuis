@@ -4,12 +4,6 @@ set -euo pipefail
 
 export LC_ALL=C
 
-# Mirrors the upstream AUR NVIDIA 580xx recipes into the vendored recipe tree
-# under packages/nvidia-580xx-src and records the synced commits in
-# packages/nvidia-580xx-src/upstream-refs.txt. It is used by the scheduled
-# NVIDIA recipe watcher to prepare a review pull request when upstream drifts;
-# it never commits, pushes, or merges anything itself.
-
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="${CI_REPO_ROOT:-$(cd "${script_dir}/.." && pwd)}"
 source_dir="${VELDMUIS_NVIDIA_SOURCE_DIR:-${repo_root}/packages/nvidia-580xx-src}"
@@ -69,9 +63,6 @@ sync_recipe() {
 
   [[ -d "${local_dir}" ]] || die "Vendored recipe directory is missing: ${local_dir}"
 
-  # Mirror the upstream tree, including symlinks, and drop files that upstream
-  # no longer ships. The vendored recipes are unmodified upstream copies, so a
-  # mirror reproduces the recorded commit exactly.
   rsync -a --delete --exclude '.git/' "${upstream_dir}/" "${local_dir}/"
 }
 

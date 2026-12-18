@@ -14,8 +14,6 @@ if ! id -u live >/dev/null 2>&1; then
   useradd -m -G wheel,audio,video,storage,input -s /usr/bin/bash live
 fi
 
-# Allow the live user to log in without a password if the display manager path
-# fails. Root starts locked from the airootfs shadow file.
 passwd -d live
 
 cat >/etc/plasmalogin.conf <<'EOF'
@@ -27,8 +25,6 @@ EOF
 
 install -d -m 0750 -o live -g live /home/live
 install -d -m 0755 -o live -g live /home/live/Desktop
-# Keep the live session unlocked and awake for the whole install: the shipped
-# /etc/xdg/kscreenlockerrc would otherwise lock the screen after 10 minutes.
 install -d -m 0755 -o live -g live /home/live/.config
 chown -R live:live /home/live/.config
 install -m 0755 /etc/skel/Desktop/Veldmuis\ Installer.desktop \
@@ -53,9 +49,6 @@ live ALL=(ALL:ALL) NOPASSWD: ALL
 EOF
 chmod 0440 /etc/sudoers.d/00-live
 
-# Debug builds bake an authorized key and enable sshd so a real install can be
-# inspected while it runs. VELDMUIS_DEBUG_SSH_PUBKEY is a build-time input and
-# release builds never set it; the key file is removed after it is installed.
 if [[ -f /root/veldmuis-debug-ssh-key ]]; then
   install -d -m 0700 -o live -g live /home/live/.ssh
   install -m 0600 -o live -g live /root/veldmuis-debug-ssh-key \
@@ -74,9 +67,6 @@ EOF
   rm -f /root/veldmuis-debug-ssh-key
 fi
 
-# The live session is an installer, not a desktop. The package owns this
-# autostart entry, so it cannot be replaced from the profile (mkarchiso copies
-# airootfs before installing packages and refuses to overwrite package files).
 rm -f /etc/xdg/autostart/skemer.desktop
 
 enable_service_if_present plasmalogin.service

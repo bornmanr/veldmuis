@@ -323,8 +323,6 @@ if [[ -n "${debug_ssh_pubkey}" ]]; then
     "${profile_work}/airootfs/root/veldmuis-debug-ssh-key"
 fi
 
-# Embed every repository the installer resolves from. Nothing is fetched at
-# install time, so the image is the single source of truth for the target.
 embedded_repo_root="${profile_work}/airootfs/opt/veldmuis/repo"
 rm -rf "${embedded_repo_root}"
 install -d -m0755 "${embedded_repo_root}"
@@ -349,9 +347,6 @@ if [[ -d /etc/pacman.d/gnupg ]]; then
 fi
 chmod 700 "${pacman_gpgdir}"
 
-# Fresh CI containers can have a pacman GPG directory without an initialized
-# secret key. In that case, pacman-key needs a local trust root before it can
-# populate the Arch and Veldmuis keyrings for mkarchiso.
 if ! pacman_keyring_has_secret; then
   pacman-key --gpgdir "${pacman_gpgdir}" --init >/dev/null
   pacman-key --gpgdir "${pacman_gpgdir}" --populate archlinux >/dev/null
@@ -362,10 +357,6 @@ pacman-key --gpgdir "${pacman_gpgdir}" \
   --populate veldmuis >/dev/null
 pacman-key --gpgdir "${pacman_gpgdir}" --updatedb >/dev/null
 
-# Local Veldmuis packages are rebuilt in-place during development, so purge any
-# cached copies before mkarchiso installs from the local repository tree.
-# Otherwise pacman can reuse an older package file with a newer detached
-# signature.
 purge_cached_local_packages
 
 repo_file_root_escaped="$(printf '%s' "${repo_file_root}" | sed 's/[&|]/\\&/g')"

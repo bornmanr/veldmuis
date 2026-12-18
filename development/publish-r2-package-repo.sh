@@ -225,9 +225,6 @@ upload_repo_payloads() {
   local source_dir="${stage_dir}/${repo_name}"
   local target="s3://${bucket}/${repo_name}"
 
-  # Package filenames can be reused when a signed package is rebuilt with the
-  # same upstream pkgver/pkgrel. Force-copy payloads before touching the
-  # database so package blobs and detached signatures cannot drift apart.
   run_aws s3 cp "${source_dir}" "${target}" \
     --recursive \
     --exclude "os/${arch}/${repo_name}.db*" \
@@ -242,9 +239,6 @@ prune_repo_payloads() {
   local source_dir="${stage_dir}/${repo_name}"
   local target="s3://${bucket}/${repo_name}"
 
-  # Remove payloads that the new database no longer references. This runs only
-  # after the new database and signatures have been uploaded and verified, so a
-  # failed metadata upload leaves the previous database and its payloads intact.
   run_aws s3 sync "${source_dir}" "${target}" \
     --exclude "os/${arch}/${repo_name}.db*" \
     --exclude "os/${arch}/${repo_name}.files*" \
@@ -287,9 +281,6 @@ upload_repo_metadata() {
   local repo_dir="${stage_dir}/${repo_name}/os/${arch}"
   local file_name
 
-  # Publish mutable repo metadata only after package payloads finish syncing.
-  # Keeping these objects out of the bulk sync reduces the window where clients
-  # can see a stale database paired with a newer detached signature.
   while IFS= read -r file_name; do
     upload_file \
       "${repo_dir}/${file_name}" \

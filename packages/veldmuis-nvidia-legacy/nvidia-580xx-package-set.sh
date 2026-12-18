@@ -1,16 +1,12 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034
 
-# Sourced by NVIDIA package build, publish, restore, and metapackage helpers.
-
 veldmuis_nvidia_580xx_package_bases=(
   "nvidia-580xx-utils"
   "lib32-nvidia-580xx-utils"
   "nvidia-580xx-settings"
 )
 
-# Audited direct official build-dependency roots for the vendored recipes
-# above. Keep locally built nvidia-580xx packages out of this list.
 veldmuis_nvidia_580xx_official_build_dependency_roots=(
   "dkms"
   "egl-gbm"

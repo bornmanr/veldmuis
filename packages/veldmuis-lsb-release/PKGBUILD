@@ -10,7 +10,7 @@ provides=("lsb-release")
 conflicts=("lsb-release")
 replaces=("lsb-release")
 source=("lsb_release")
-sha256sums=("c43446619cabb22516eba4e1c9e615d88daf6c365878b3b95ddf95b15ba2298f")
+sha256sums=("d70dc9bef1a3670dee5d15656ba0069e173ec1216d789372e87c821df25eb8b3")
 
 package() {
   install -Dm755 "${srcdir}/lsb_release" "${pkgdir}/usr/bin/lsb_release"

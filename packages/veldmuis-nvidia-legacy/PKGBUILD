@@ -20,7 +20,7 @@ source=(
   "nvidia-580xx-package-set.sh"
 )
 sha256sums=(
-  "2d99d419c5e96a386986866f44cd486e0c256559e73e6d611b412635ab1d8f32"
+  "6f0972969be44701b0b2f4ab73d5746e2995cbb1c4592feac969297be756a1a1"
 )
 
 package() {

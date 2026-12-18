@@ -1,13 +1,3 @@
-# Veldmuis palette: single source of truth for desktop, GTK and installer colours.
-#
-# Consumed by development/generate-brand-palette.py, which emits the Plasma
-# colour scheme, the Plasma desktop theme colours, the GTK override and the
-# Calamares stylesheet. Do not hand-edit generated files.
-#
-# Values are lowercase #rrggbb. Derived shades (borders that clear 3:1,
-# disabled text, selection inactive text) are computed by the generator so
-# they stay consistent with the surfaces below.
-
 # Surfaces
 surface-deep = #120b09
 surface-base = #1a100e
