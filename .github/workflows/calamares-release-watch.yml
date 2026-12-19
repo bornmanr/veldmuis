@@ -2,7 +2,7 @@ name: Calamares Release Watch
 
 on:
   schedule:
-    - cron: "11 9 * * *"
+    - cron: "11 9 * * 0-6"
   workflow_dispatch:
 
 permissions:

@@ -21,7 +21,7 @@ on:
       - development/muis-keyring/**
       - development/skemer-keyring/**
   schedule:
-    - cron: "17 10 * * *"
+    - cron: "17 10 * * 0-6"
   workflow_dispatch:
     inputs:
       force:

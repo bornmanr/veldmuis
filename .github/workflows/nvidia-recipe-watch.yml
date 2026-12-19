@@ -2,7 +2,7 @@ name: NVIDIA Recipe Watch
 
 on:
   schedule:
-    - cron: "23 9 * * *"
+    - cron: "23 9 * * 0-6"
   workflow_dispatch:
 
 permissions:

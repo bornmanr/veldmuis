@@ -2,7 +2,7 @@ name: Installer Release
 
 on:
   schedule:
-    - cron: "0 18 1 * *"
+    - cron: "0 18 1 1-12 *"
   workflow_dispatch:
     inputs:
       release_tag:
