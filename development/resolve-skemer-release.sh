@@ -103,8 +103,33 @@ print_version() {
   fi
 }
 
+array_entry_count() {
+  local file="$1" name="$2"
+  awk -v name="${name}" '
+    function add_entries(text) {
+      gsub(/[^"]/, "", text)
+      total += length(text) / 2
+    }
+    $0 ~ ("^" name "=\\(") {
+      rest = $0
+      sub(("^" name "=\\("), "", rest)
+      if (rest ~ /\)/) {
+        sub(/\).*/, "", rest)
+        add_entries(rest)
+        next
+      }
+      add_entries(rest)
+      inside = 1
+      next
+    }
+    inside && /^\)/ { inside = 0; next }
+    inside { add_entries($0) }
+    END { print total + 0 }
+  ' "${file}"
+}
+
 update_package() {
-  local version tarball computed expected
+  local version tarball computed expected source_count checksum_count
 
   if ! version="$(latest_signed_version)"; then
     log "No signed Skemer release is available; leaving the pinned version in place."
@@ -189,6 +214,14 @@ update_package() {
     rm -f -- "${updated}"
     die "Could not update sha256sums in ${pkgbuild}."
   fi
+
+  source_count="$(array_entry_count "${pkgbuild}" source)"
+  checksum_count="$(array_entry_count "${updated}" sha256sums)"
+  if (( source_count != checksum_count )); then
+    rm -f -- "${updated}"
+    die "Updated sha256sums has ${checksum_count} entries but source has ${source_count}."
+  fi
+
   cat -- "${updated}" > "${pkgbuild}"
   rm -f -- "${updated}"
 
