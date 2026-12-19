@@ -56,6 +56,27 @@ check_shell_syntax() {
   fi
 }
 
+check_pkgbuild_syntax() {
+  local -a pkgbuilds=()
+  local pkgbuild
+
+  mapfile -d '' -t pkgbuilds < <(
+    git -C "${repo_root}" ls-files -z | while IFS= read -r -d '' file; do
+      case "${file}" in
+        packages/*/PKGBUILD)
+          printf '%s\0' "${file}"
+          ;;
+      esac
+    done
+  )
+  ((${#pkgbuilds[@]} > 0)) || die "No package PKGBUILDs found to check."
+
+  log "Checking Bash syntax for ${#pkgbuilds[@]} package PKGBUILDs"
+  for pkgbuild in "${pkgbuilds[@]}"; do
+    bash -n "${repo_root}/${pkgbuild}"
+  done
+}
+
 check_tracked_artifacts() {
   local -a generated_artifacts=()
 
@@ -104,6 +125,7 @@ check_release_policy() {
 
 main() {
   check_shell_syntax
+  check_pkgbuild_syntax
   check_tracked_artifacts
   check_tracked_signing_secrets
   check_release_policy
