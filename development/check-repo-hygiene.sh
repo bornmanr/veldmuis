@@ -56,9 +56,34 @@ check_shell_syntax() {
   fi
 }
 
+array_entry_count() {
+  local file="$1" name="$2"
+  awk -v name="${name}" '
+    function add_entries(text) {
+      gsub(/[^"]/, "", text)
+      total += length(text) / 2
+    }
+    $0 ~ ("^" name "=\\(") {
+      rest = $0
+      sub(("^" name "=\\("), "", rest)
+      if (rest ~ /\)/) {
+        sub(/\).*/, "", rest)
+        add_entries(rest)
+        next
+      }
+      add_entries(rest)
+      inside = 1
+      next
+    }
+    inside && /^\)/ { inside = 0; next }
+    inside { add_entries($0) }
+    END { print total + 0 }
+  ' "${file}"
+}
+
 check_pkgbuild_syntax() {
   local -a pkgbuilds=()
-  local pkgbuild
+  local pkgbuild source_count checksum_count
 
   mapfile -d '' -t pkgbuilds < <(
     git -C "${repo_root}" ls-files -z | while IFS= read -r -d '' file; do
@@ -71,9 +96,17 @@ check_pkgbuild_syntax() {
   )
   ((${#pkgbuilds[@]} > 0)) || die "No package PKGBUILDs found to check."
 
-  log "Checking Bash syntax for ${#pkgbuilds[@]} package PKGBUILDs"
+  log "Checking Bash syntax and checksum counts for ${#pkgbuilds[@]} package PKGBUILDs"
   for pkgbuild in "${pkgbuilds[@]}"; do
     bash -n "${repo_root}/${pkgbuild}"
+
+    if [[ "${pkgbuild}" =~ ^packages/[^/]+/PKGBUILD$ ]]; then
+      source_count="$(array_entry_count "${repo_root}/${pkgbuild}" source)"
+      checksum_count="$(array_entry_count "${repo_root}/${pkgbuild}" sha256sums)"
+      if (( source_count != checksum_count )); then
+        die "${pkgbuild} has ${source_count} source entries but ${checksum_count} sha256sums entries."
+      fi
+    fi
   done
 }
 
