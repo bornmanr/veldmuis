@@ -151,7 +151,46 @@ update_package() {
     die "Tarball checksum mismatch for Skemer ${version}."
 
   sed -i "s|^pkgver=.*|pkgver=${version}|" "${pkgbuild}"
-  sed -i "s|^sha256sums=.*|sha256sums=(\"${computed}\")|" "${pkgbuild}"
+
+  local updated
+  updated="$(mktemp "${pkgbuild}.XXXXXX")"
+  if ! awk -v checksum="${computed}" '
+    /^sha256sums=\(/ {
+      rest = $0
+      sub(/^sha256sums=\(/, "", rest)
+      if (rest ~ /^[[:space:]]*"[0-9a-fA-F]{64}"[[:space:]]*\)[[:space:]]*$/) {
+        print "sha256sums=("
+        print "  \"" checksum "\""
+        print ")"
+        replaced = 1
+        next
+      }
+      print "sha256sums=("
+      print "  \"" checksum "\""
+      inside = 1
+      next
+    }
+    inside && /^\)[[:space:]]*$/ {
+      inside = 0
+      print
+      next
+    }
+    inside && !replaced {
+      line = $0
+      gsub(/[[:space:]]/, "", line)
+      if (line ~ /^"[0-9a-fA-F]{64}",?$/) {
+        replaced = 1
+        next
+      }
+    }
+    { print }
+    END { if (!replaced) exit 1 }
+  ' "${pkgbuild}" > "${updated}"; then
+    rm -f -- "${updated}"
+    die "Could not update sha256sums in ${pkgbuild}."
+  fi
+  cat -- "${updated}" > "${pkgbuild}"
+  rm -f -- "${updated}"
 
   log "Pinned veldmuis-skemer to Skemer ${version} (${computed})"
 }

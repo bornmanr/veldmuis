@@ -58,7 +58,29 @@ jobs:
           latest="$(./development/resolve-skemer-release.sh --print-version || true)"
           pinned="$(awk -F= '$1 == "pkgver" { print $2; exit }' packages/veldmuis-skemer/PKGBUILD)"
           placeholder="0000000000000000000000000000000000000000000000000000000000000000"
-          pinned_checksum="$(sed -n 's/^sha256sums=("\([0-9a-f]*\)")$/\1/p' packages/veldmuis-skemer/PKGBUILD | head -n 1)"
+          pinned_checksum="$(
+            awk '
+              /^sha256sums=\(/ {
+                line = $0
+                sub(/^sha256sums=\(/, "", line)
+                gsub(/["[:space:])]/, "", line)
+                if (line != "") {
+                  print substr(line, 1, 64)
+                  exit
+                }
+                inside = 1
+                next
+              }
+              inside && /^\)/ { exit }
+              inside {
+                gsub(/["[:space:]]/, "")
+                if ($0 != "") {
+                  print substr($0, 1, 64)
+                  exit
+                }
+              }
+            ' packages/veldmuis-skemer/PKGBUILD
+          )"
 
           if [[ -z "${latest}" ]]; then
             echo "No signed Skemer release is available; nothing to propose."
