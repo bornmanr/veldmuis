@@ -1,0 +1,12 @@
+post_install() {
+  echo "Veldmuis Discord tray icon overlay installed."
+  echo "It applies at login and whenever Discord installs an app update."
+  echo "To apply it in this session, run:"
+  echo "  systemctl --user daemon-reload"
+  echo "  systemctl --user start veldmuis-discord-tray.service veldmuis-discord-tray.path"
+  echo "Then restart Discord so it reloads its tray icon."
+}
+
+post_upgrade() {
+  post_install
+}

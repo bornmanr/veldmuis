@@ -25,6 +25,7 @@ veldmuis_extra_package_order=(
   "veldmuis-nvidia-legacy"
   "veldmuis-video-wallpaper"
   "veldmuis-wallpaper-engine"
+  "veldmuis-discord-tray"
 )
 
 veldmuis_package_order=(

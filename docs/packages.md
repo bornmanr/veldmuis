@@ -233,7 +233,7 @@ Installer Extras rows:
 
 | Selection | Installs |
 | --- | --- |
-| Discord | `discord` |
+| Discord | `discord`, `veldmuis-discord-tray` |
 | qBittorrent | `qbittorrent` |
 | Syncthing | `veldmuis-sync` |
 | Visual Studio Code | `code`, `github-cli` |
@@ -276,6 +276,21 @@ openssh
 **Restore Dotfiles** desktop entry. It is opt-in, embeds no repository, and
 applies nothing until the user runs the helper. See
 [Restoring dotfiles](dotfiles.md).
+
+## Discord Tray Icon
+
+`veldmuis-discord-tray` replaces Discord's tray artwork with one static
+Veldmuis-styled Clyde icon for every Discord tray state (idle, connected,
+speaking, muted, deafened, and unread). Discord keeps its own state logic; all
+six state files just contain the same image, so the icon no longer changes or
+shows the large green connected/speaking orbs.
+
+The overlay has dark-scheme (white) and light-scheme (dark) variants and picks
+one from the active KDE colour scheme's window background. It ships a systemd
+user path unit that re-applies the icon when Discord installs an app update or
+when the KDE colour scheme changes. Because Discord loads its tray icon only at
+startup, a colour-scheme change made while Discord is running takes effect
+after Discord restarts.
 
 ## Graphics Choices
 

@@ -23,7 +23,8 @@
     "veldmuis-extra": [
       "veldmuis-nvidia-legacy",
       "veldmuis-video-wallpaper",
-      "veldmuis-wallpaper-engine"
+      "veldmuis-wallpaper-engine",
+      "veldmuis-discord-tray"
     ]
   },
   "packages": {
@@ -60,7 +61,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-calamares-config": {
-      "version": "20260308-78",
+      "version": "20260308-79",
       "description": "Veldmuis Calamares configuration and bootstrap scripts",
       "depends": [
         "arch-install-scripts",
@@ -453,6 +454,19 @@
         "wallpaper-engine-kde-plugin"
       ],
       "repository": "veldmuis-extra"
+    },
+    "veldmuis-discord-tray": {
+      "version": "20261223-1",
+      "description": "Veldmuis monochrome tray icon overlay for the Discord desktop client",
+      "depends": [
+        "bash",
+        "systemd"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-extra"
     }
   },
   "nvidia_repository_packages": [
@@ -533,7 +547,8 @@
     "extras": {
       "discord": {
         "packages": [
-          "discord"
+          "discord",
+          "veldmuis-discord-tray"
         ],
         "title": "Discord",
         "description": "Voice, video, and text chat"

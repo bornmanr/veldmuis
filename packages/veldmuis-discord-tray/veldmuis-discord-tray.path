@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch Discord and the KDE colour scheme for tray icon updates
+
+[Path]
+PathChanged=%h/.config/discord
+PathChanged=%h/.config/kdeglobals
+Unit=veldmuis-discord-tray.service
+
+[Install]
+WantedBy=default.target

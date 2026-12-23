@@ -1,0 +1,174 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Ruanne Bornman
+# SPDX-License-Identifier: MIT
+
+set -euo pipefail
+
+readonly icon_root="/usr/share/veldmuis/discord-tray"
+readonly config_root="${XDG_CONFIG_HOME:-${HOME}/.config}"
+readonly -a tray_states=(
+  tray
+  tray-unread
+  tray-connected
+  tray-speaking
+  tray-muted
+  tray-deafened
+)
+
+section_value() {
+  local file="$1"
+  local section="$2"
+  local key="$3"
+
+  [[ -r "${file}" ]] || return 0
+
+  awk -F= -v section="${section}" -v key="${key}" '
+    /^\[/ {
+      current = $0
+      gsub(/^\[|\]$/, "", current)
+      next
+    }
+    current == section && $1 == key {
+      print $2
+      exit
+    }
+  ' "${file}"
+}
+
+detect_theme() {
+  local kdeglobals="${config_root}/kdeglobals"
+  local background=""
+  local scheme=""
+  local candidate=""
+  local -a scheme_dirs=(
+    "${XDG_DATA_HOME:-${HOME}/.local/share}/color-schemes"
+    "${HOME}/.local/share/color-schemes"
+    "/usr/share/color-schemes"
+  )
+
+  if [[ -r "${kdeglobals}" ]]; then
+    background="$(section_value "${kdeglobals}" "Colors:Window" "BackgroundNormal")"
+    if [[ -z "${background}" ]]; then
+      scheme="$(section_value "${kdeglobals}" "General" "ColorScheme")"
+      if [[ -n "${scheme}" && "${scheme}" != */* ]]; then
+        for candidate in "${scheme_dirs[@]}"; do
+          candidate="${candidate}/${scheme}.colors"
+          [[ -r "${candidate}" ]] || continue
+          background="$(section_value "${candidate}" "Colors:Window" "BackgroundNormal")"
+          [[ -n "${background}" ]] && break
+        done
+      fi
+    fi
+  fi
+
+  if [[ "${background}" =~ ^([0-9]{1,3}),([0-9]{1,3}),([0-9]{1,3})$ ]]; then
+    local red="${BASH_REMATCH[1]}"
+    local green="${BASH_REMATCH[2]}"
+    local blue="${BASH_REMATCH[3]}"
+    if (( 2126 * red + 7152 * green + 722 * blue >= 1280000 )); then
+      printf 'light\n'
+    else
+      printf 'dark\n'
+    fi
+    return 0
+  fi
+
+  printf 'dark\n'
+}
+
+is_complete() {
+  local tray_dir="$1"
+  local state
+
+  for state in "${tray_states[@]}"; do
+    [[ -f "${tray_dir}/${state}.png" ]] || return 1
+  done
+}
+
+overlay_dir() {
+  local source_dir="$1"
+  local tray_dir="$2"
+  local state
+  local suffix
+  local source
+  local target
+  local temp
+
+  for state in "${tray_states[@]}"; do
+    for suffix in "" "@2x"; do
+      source="${source_dir}/tray${suffix}.png"
+      target="${tray_dir}/${state}${suffix}.png"
+      [[ -r "${source}" ]] || continue
+      if [[ -f "${target}" ]] && cmp -s "${source}" "${target}"; then
+        continue
+      fi
+      temp="${target}.veldmuis-tmp.$$"
+      if cp -f "${source}" "${temp}" && chmod 0644 "${temp}" && mv -f "${temp}" "${target}"; then
+        :
+      else
+        rm -f "${temp}"
+      fi
+    done
+  done
+}
+
+main() {
+  local theme=""
+  local source_dir=""
+  local deadline=$((SECONDS + 30))
+  local now=""
+  local app_dir=""
+  local tray_dir=""
+  local mtime=""
+  local has_complete=0
+  local pending=0
+  local -a app_dirs=()
+  local -a tray_dirs=()
+
+  theme="$(detect_theme)"
+  source_dir="${icon_root}/${theme}"
+  [[ -r "${source_dir}/tray.png" ]] || exit 0
+
+  shopt -s nullglob
+  while :; do
+    app_dirs=("${config_root}"/discord*/app-*)
+    tray_dirs=("${config_root}"/discord*/app-*/modules/discord_desktop_core-*/discord_desktop_core/app/images/systemtray/linux)
+    pending=0
+
+    for tray_dir in "${tray_dirs[@]}"; do
+      [[ -d "${tray_dir}" ]] || continue
+      if is_complete "${tray_dir}"; then
+        overlay_dir "${source_dir}" "${tray_dir}"
+      else
+        pending=1
+      fi
+    done
+
+    now="$(date +%s)"
+    for app_dir in "${app_dirs[@]}"; do
+      has_complete=0
+      for tray_dir in "${tray_dirs[@]}"; do
+        [[ "${tray_dir}" == "${app_dir}/"* ]] || continue
+        if is_complete "${tray_dir}"; then
+          has_complete=1
+          break
+        fi
+      done
+      (( has_complete )) && continue
+      mtime="$(stat -c %Y "${app_dir}" 2>/dev/null || printf '0\n')"
+      if (( now - mtime <= 300 )); then
+        pending=1
+      fi
+    done
+
+    if (( pending == 0 )); then
+      break
+    fi
+    if (( SECONDS >= deadline )); then
+      break
+    fi
+    sleep 0.2
+  done
+}
+
+main "$@"
