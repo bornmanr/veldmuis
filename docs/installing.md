@@ -184,7 +184,7 @@ lists, so an application you do not want is not pulled in:
 
 | Selection | Installs |
 | --- | --- |
-| Discord | `discord` |
+| Discord | `discord`, `veldmuis-discord-tray` |
 | qBittorrent | `qbittorrent` |
 | Syncthing | `veldmuis-sync` (Syncthing, setup helper, Firefox bookmark) |
 | Visual Studio Code | `code`, `github-cli` |

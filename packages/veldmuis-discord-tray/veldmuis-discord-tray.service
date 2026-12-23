@@ -1,0 +1,6 @@
+[Unit]
+Description=Apply the Veldmuis Discord tray icon overlay
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/veldmuis/veldmuis-discord-tray

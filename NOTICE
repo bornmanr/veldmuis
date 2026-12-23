@@ -91,3 +91,9 @@ Upstreams:
 Skemer
 ------
 The Skemer update manager is copyright 2026 Ruanne Bornman, licensed MIT.
+
+Discord tray icon
+-----------------
+The tray icons under packages/veldmuis-discord-tray are redrawn from the tray
+icon shipped with the Discord desktop client. Discord is a trademark of Discord
+Inc. They are used only to match the tray icon of the installed Discord client.
