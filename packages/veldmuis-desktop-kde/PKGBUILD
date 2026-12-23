@@ -1,6 +1,6 @@
 pkgname=veldmuis-desktop-kde
 pkgver=20260306
-pkgrel=21
+pkgrel=22
 pkgdesc="KDE Plasma desktop package for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -57,4 +57,6 @@ sha256sums=("a3df35af3a351fbf3717a93aa215bea95295adff7736756142c38204ff2fb34c")
 package() {
   install -Dm644 "${srcdir}/veldmuis-power-profile.service" \
     "${pkgdir}/usr/lib/systemd/system/veldmuis-power-profile.service"
+  install -Dm644 "${startdir}/../../LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }

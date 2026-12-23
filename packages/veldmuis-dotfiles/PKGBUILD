@@ -1,6 +1,6 @@
 pkgname=veldmuis-dotfiles
 pkgver=20261115
-pkgrel=1
+pkgrel=2
 pkgdesc="Optional chezmoi-based dotfiles restore helper for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -25,4 +25,6 @@ package() {
     "${pkgdir}/usr/bin/veldmuis-dotfiles"
   install -Dm644 "${srcdir}/veldmuis-dotfiles.desktop" \
     "${pkgdir}/usr/share/applications/veldmuis-dotfiles.desktop"
+  install -Dm644 "${startdir}/../../LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }

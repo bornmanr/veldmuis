@@ -72,7 +72,6 @@ Upstreams:
 - https://aur.archlinux.org/packages/lib32-nvidia-580xx-utils
 - https://aur.archlinux.org/packages/nvidia-580xx-settings
 
-Muis and Skemer
----------------
-The muis terminal emulator and Skemer update manager are copyright 2026 Ruanne
-Bornman, licensed MIT.
+Skemer
+------
+The Skemer update manager is copyright 2026 Ruanne Bornman, licensed MIT.

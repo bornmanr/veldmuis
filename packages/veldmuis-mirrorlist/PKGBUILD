@@ -1,6 +1,6 @@
 pkgname=veldmuis-mirrorlist
 pkgver=20260305
-pkgrel=8
+pkgrel=9
 pkgdesc="Mirrorlist and Arch mirror refresh tooling for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -32,4 +32,6 @@ package() {
     "$pkgdir/usr/lib/systemd/system/veldmuis-refresh-arch-mirrors.service"
   install -Dm644 veldmuis-refresh-arch-mirrors.timer \
     "$pkgdir/usr/lib/systemd/system/veldmuis-refresh-arch-mirrors.timer"
+  install -Dm644 "${startdir}/../../LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }

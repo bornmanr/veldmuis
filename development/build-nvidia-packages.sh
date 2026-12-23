@@ -331,10 +331,11 @@ package_info_has_value() {
 
 package_has_license_file() {
   local package_path="$1"
+  local package_name="$2"
 
   bsdtar -tf "${package_path}" \
-    | awk '
-      /^usr\/share\/licenses\// {
+    | awk -v root="usr/share/licenses/${package_name}" '
+      $0 == root || index($0, root "/") == 1 {
         found = 1
         exit
       }
@@ -363,10 +364,8 @@ validate_package_artifact() {
   package_info_has_value "${package_path}" "license" "${expected}" \
     || die "Package ${package_name} does not declare expected license: ${expected}"
 
-  if [[ "${expected}" == "custom" ]]; then
-    package_has_license_file "${package_path}" \
-      || die "Package ${package_name} does not include a license path under /usr/share/licenses"
-  fi
+  package_has_license_file "${package_path}" "${package_name}" \
+    || die "Package ${package_name} does not include a license file under /usr/share/licenses/${package_name}/"
 }
 
 validate_package_artifacts() {
@@ -379,6 +378,53 @@ validate_package_artifacts() {
       -name '*.pkg.tar.zst' \
       | sort -V
   )
+}
+
+replace_build_text() {
+  local file="$1"
+  local old="$2"
+  local new="$3"
+  local content
+
+  content="$(<"${file}")"
+  [[ "${content}" == *"${old}"* ]] || \
+    die "Expected license override text not found in ${file}"
+  content="${content/"${old}"/"${new}"}"
+  printf '%s\n' "${content}" > "${file}"
+}
+
+# shellcheck disable=SC2016
+apply_local_license_overrides() {
+  local package_base="$1"
+  local build_dir="$2"
+  local pkgbuild="${build_dir}/PKGBUILD"
+
+  case "${package_base}" in
+    nvidia-580xx-utils)
+      replace_build_text "${pkgbuild}" \
+        '    ln -s nvidia-utils "${pkgdir}/usr/share/licenses/opencl-nvidia"' \
+        '    ln -s nvidia-580xx-utils "${pkgdir}/usr/share/licenses/${pkgname}"'
+      replace_build_text "${pkgbuild}" \
+        '    install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/nvidia-utils/LICENSE"' \
+        '    install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"'
+      ;;
+    lib32-nvidia-580xx-utils)
+      replace_build_text "${pkgbuild}" \
+        '    ln -s lib32-nvidia-580xx-utils "${pkgdir}/usr/share/licenses/lib32-opencl-nvidia"' \
+        '    ln -s lib32-nvidia-580xx-utils "${pkgdir}/usr/share/licenses/${pkgname}"'
+      replace_build_text "${pkgbuild}" \
+        $'    rm -rf "${pkgdir}"/usr/{include,share,bin}\n    mkdir -p "${pkgdir}/usr/share/licenses"\n    ln -s lib32-nvidia-580xx-utils "${pkgdir}/usr/share/licenses/${pkgname}"' \
+        $'    rm -rf "${pkgdir}"/usr/{include,share,bin}\n    install -Dm644 "${srcdir}/${_pkg}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"'
+      ;;
+    nvidia-580xx-settings)
+      replace_build_text "${pkgbuild}" \
+        $'  cd "nvidia-settings-${pkgver}"\n  DESTDIR="${pkgdir}" make install' \
+        $'  cd "nvidia-settings-${pkgver}"\n  DESTDIR="${pkgdir}" make install\n  install -Dm644 COPYING "${pkgdir}/usr/share/licenses/${pkgname}/COPYING"'
+      replace_build_text "${pkgbuild}" \
+        $'  cd "nvidia-settings-${pkgver}"\n  install -Dm 644 doc/{NV-CONTROL-API.txt,FRAMELOCK.txt} -t "${pkgdir}/usr/share/doc/${pkgname}"' \
+        $'  cd "nvidia-settings-${pkgver}"\n  install -Dm644 COPYING "${pkgdir}/usr/share/licenses/${pkgname}/COPYING"\n  install -Dm 644 doc/{NV-CONTROL-API.txt,FRAMELOCK.txt} -t "${pkgdir}/usr/share/doc/${pkgname}"'
+      ;;
+  esac
 }
 
 validate_expected_package_set() {
@@ -419,6 +465,8 @@ build_package_base() {
     git clone --quiet "$(upstream_repo_url "${package_base}")" "${build_dir}"
     git -C "${build_dir}" checkout --quiet --detach "${ref}"
   fi
+
+  apply_local_license_overrides "${package_base}" "${build_dir}"
 
   log "Building ${package_base}"
   (

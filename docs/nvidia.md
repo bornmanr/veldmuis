@@ -82,7 +82,10 @@ The current automation:
 - Builds the vendored recipes under `packages/nvidia-580xx-src` from the
   repository checkout, so the build does not depend on AUR availability.
 - Builds the packages without the Veldmuis signing key.
-- Validates the expected package names and license metadata.
+- Validates the expected package names, license metadata, and that every
+  package ships its license under `/usr/share/licenses/<pkgname>/`.
+- Applies license-path corrections to the temporary build copy so the vendored
+  package recipes stay identical to their reviewed upstream snapshots.
 - Records and verifies the built `nvidia-580xx-utils` checksum before the root
   helper installs it as a build dependency.
 - Records the recipe content hash and pre-build source-input hashes.

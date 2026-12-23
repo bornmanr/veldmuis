@@ -1,6 +1,6 @@
 pkgname=veldmuis-boot
 pkgver=20260305
-pkgrel=6
+pkgrel=7
 pkgdesc="UEFI boot policy metapackage for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -27,4 +27,6 @@ package() {
     "${pkgdir}/usr/share/libalpm/hooks/95-veldmuis-kernel-install-sync.hook"
   install -Dm755 "${srcdir}/veldmuis-kernel-install-sync" \
     "${pkgdir}/usr/lib/veldmuis/veldmuis-kernel-install-sync"
+  install -Dm644 "${startdir}/../../LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }
