@@ -64,9 +64,9 @@ release, keyring, boot, display-manager, multimedia, and branding packages.
 The installer supports open-source graphics choices and an optional NVIDIA
 580xx DKMS path. Optional applications are selected individually on the
 installer's Extras page: Discord, qBittorrent, Syncthing (through
-`veldmuis-sync`), Visual Studio Code with GitHub CLI, dotfiles restore, the
-optional muis terminal, opencode, Codex CLI, video wallpapers, and Wallpaper
-Engine. There is no grouped development, gaming, or downloads metapackage.
+`veldmuis-sync`), Visual Studio Code with GitHub CLI, dotfiles restore,
+opencode, Codex CLI, video wallpapers, and Wallpaper Engine. There is no
+grouped development, gaming, or downloads metapackage.
 
 The default KDE package set does not include Discover, Flatpak, Steam, Lutris,
 Discord, qBittorrent, or Syncthing. Steam and Lutris are not offered; Discover
@@ -74,8 +74,8 @@ and Flatpak are absent from the default install, while Discord, qBittorrent,
 and Syncthing are optional installer choices.
 
 The live image carries the same KDE Plasma desktop the image installs, plus
-Calamares and the smaller optional applications (muis, the dotfiles helper, and
-both wallpaper plugins). It embeds the signed Veldmuis repositories and a
+Calamares and the smaller optional applications (the dotfiles helper and both
+wallpaper plugins). It embeds the signed Veldmuis repositories and a
 signed repository of official Arch packages, so installation works with no
 network and no network interface. Package updates after installation still use
 the Arch and Veldmuis mirrors.
@@ -200,7 +200,6 @@ Optional packages and groups include:
 
 - `veldmuis-sync`
 - `veldmuis-dotfiles`
-- `veldmuis-muis`
 - `veldmuis-video-wallpaper`
 - `veldmuis-wallpaper-engine`
 - `veldmuis-nvidia-legacy`

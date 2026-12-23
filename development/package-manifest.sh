@@ -12,7 +12,6 @@ veldmuis_core_package_order=(
   "veldmuis-common"
   "veldmuis-boot"
   "veldmuis-displaymanager"
-  "veldmuis-muis"
   "veldmuis-skemer"
   "veldmuis-desktop-kde"
   "veldmuis-dotfiles"

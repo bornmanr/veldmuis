@@ -5,7 +5,7 @@
 > (`docs/design.md`). This page is kept as the original proposal.
 
 Status: design proposal  
-Related: `veldmuis-update`, `veldmuis-mirrorlist`, muis architecture  
+Related: `veldmuis-update`, `veldmuis-mirrorlist`  
 Mockup: [`updater-mockup.html`](updater-mockup.html) · [PNG preview](updater-mockup.png)
 
 ## 1. Purpose
@@ -55,38 +55,22 @@ for Discover or Pamac.
 - Running AUR helpers as root.
 - Hiding AUR risk. AUR remains user-supported and visibly warned.
 
-## 3. What “Like muis” Means
+## 3. Reference Architecture
 
-muis is the closest existing reference in the Veldmuis ecosystem. Its shape is:
-
-```text
-crates/muis-core/    models, config, IPC, no UI dependencies
-crates/muis-shell/   Tauri 2 window, WebKitGTK, commands and events
-crates/muis-worker/  one process per PTY session, JSON-line IPC
-crates/muis-notify/  small helper binary
-crates/muis-agent/   optional helper
-src-ui/              TypeScript + Vite frontend, embedded in the shell
-tests/fixtures/      shared IPC contract used by Rust and TypeScript tests
-data/muis.desktop    desktop entry
-```
-
-The updater should reuse those patterns:
+The updater should reuse a proven desktop-app shape:
 
 - a Rust workspace with a UI-free core crate;
 - Tauri 2 + WebKitGTK for the window;
 - a TypeScript/Vite frontend embedded in the binary;
 - JSON-line IPC with a shared fixture that locks Rust and TypeScript together;
 - one small privileged helper instead of a root GUI;
-- a separate release artifact that Veldmuis packages, like `veldmuis-muis`.
-
-The updater is not a fork of muis. It reuses the architecture, not the terminal
-code.
+- a separate release artifact that Veldmuis packages as a pinned prebuilt release.
 
 ## 4. Proposed Workspace
 
 A separate repository, `veldmuis-updater`, is the recommended shape. It keeps
-the Rust/Node/Tauri build out of the main distro repository and matches how
-`veldmuis-muis` is delivered as a pinned prebuilt release.
+the Rust/Node/Tauri build out of the main distro repository and is delivered as
+a pinned prebuilt release.
 
 ```text
 crates/updater-core/    update models, source adapters, parsers, plan, IPC
@@ -142,7 +126,7 @@ repository's current package set.
 `updater-worker` (optional, phase 3)
 
 - PTY-backed process for AUR helpers and interactive Flatpak/pacman output.
-- Reuses the muis `portable-pty` worker pattern.
+- Reuses a `portable-pty` worker pattern.
 - Lets the UI show real terminal output and accept prompts without pretending
   that `--noconfirm` is always safe.
 
@@ -274,7 +258,7 @@ D-Bus service with a polkit action and keep the same fixed action enum.
 ## 7. IPC And Data Model
 
 Use JSON types shared by Rust and TypeScript, with a fixture file that both
-sides test against, exactly like muis.
+sides test against.
 
 ```rust
 enum UpdateSource { System, Aur, FlatpakSystem, FlatpakUser }

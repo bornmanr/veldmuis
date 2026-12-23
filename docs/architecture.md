@@ -64,9 +64,9 @@ during the build. It then embeds every repository the installer uses under
 `/opt/veldmuis/repo` and writes the `/etc/veldmuis/offline-install` marker. The
 live environment carries the desktop the image installs, so the browser, the
 file manager and the partition manager are available before anything is written
-to disk. It also ships the smaller optional applications (muis, the dotfiles
-helper, and both wallpaper plugins) and desktop actions for resetting installer
-state and collecting logs.
+to disk. It also ships the smaller optional applications (the dotfiles helper
+and both wallpaper plugins) and desktop actions for resetting installer state
+and collecting logs.
 
 The ISO profile is UEFI-only and uses systemd-boot loader entries. Calamares
 resolves every package from those embedded repositories, so an installation
@@ -105,7 +105,7 @@ veldmuis-desktop
 
 Installer choices can add graphics-specific packages and optional applications:
 Discord, qBittorrent, Syncthing, Visual Studio Code with GitHub CLI, dotfiles
-restore, muis, opencode, Codex CLI, video wallpapers, and Wallpaper Engine.
+restore, opencode, Codex CLI, video wallpapers, and Wallpaper Engine.
 
 The shared selection definition is
 `packages/veldmuis-calamares-config/installer-package-sets.sh`.
