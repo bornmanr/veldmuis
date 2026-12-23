@@ -156,11 +156,15 @@ Include = /etc/pacman.d/veldmuis-mirrorlist
 The live ISO and Calamares bootstrap use the same Veldmuis-specific policy.
 The bootstrap resolves every package from local `file://` repositories embedded
 in the image (`veldmuis-core`, `veldmuis-extra`, and `veldmuis-offline`), and
-verifies all three signed databases before syncing them. Installed systems use
-the network Veldmuis repositories and Arch mirrors. Arch repositories retain
-their upstream-compatible database-signature policy. Pacman checks package and
-repository signatures automatically under this policy; do not bypass it with
-`SigLevel = Never` or an untrusted replacement keyring.
+verifies all three signed databases before syncing them. The live image and
+installer pacman configurations set `LocalFileSigLevel = Required`. Installed
+systems use the network Veldmuis repositories and Arch mirrors; their
+`/etc/pacman.conf.d/veldmuis.conf` include also sets
+`LocalFileSigLevel = Required`, so `pacman -U` rejects unsigned local packages.
+Arch repositories retain their upstream-compatible database-signature policy.
+Pacman checks package and repository signatures automatically under this
+policy; do not bypass it with `SigLevel = Never` or an untrusted replacement
+keyring.
 
 Arch repositories keep `DatabaseOptional` because Arch does not publish signed
 repository databases. Arch package signatures are still required, so a

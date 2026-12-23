@@ -148,9 +148,11 @@ partition sized for normal memory pressure, without hibernation support; the
 swap choice remains editable and a hibernation-sized swap is still available.
 The installer also exposes btrfs and XFS, LUKS2 encryption, and LVM.
 
-For UEFI installations, the EFI system partition is mounted at `/boot`. The
+For UEFI installations, the EFI system partition is mounted at `/boot` with
+`defaults,fmask=0133,dmask=0022`, giving directories mode 0755 and files mode
+0644 so `bootctl`, `kernel-install`, and pacman permission checks work. The
 configured minimum EFI partition size is 512 MiB and the recommended size is
-1024 MiB.
+1024 MiB. LUKS installs use the systemd initramfs hooks with `sd-encrypt`.
 
 An erase-disk choice destroys the existing contents of the selected disk.
 Manual partitioning can preserve existing partitions, but it requires a clear

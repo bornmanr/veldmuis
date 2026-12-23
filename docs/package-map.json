@@ -60,7 +60,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-calamares-config": {
-      "version": "20260308-78",
+      "version": "20260308-79",
       "description": "Veldmuis Calamares configuration and bootstrap scripts",
       "depends": [
         "arch-install-scripts",
@@ -118,7 +118,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-release": {
-      "version": "20260305-9",
+      "version": "20260305-10",
       "description": "Release files and repo definitions for Veldmuis Linux",
       "depends": [
         "filesystem",
@@ -235,7 +235,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-desktop-kde": {
-      "version": "20260306-22",
+      "version": "20260306-23",
       "description": "KDE Plasma desktop package for Veldmuis Linux",
       "depends": [
         "veldmuis-base",
