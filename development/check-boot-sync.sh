@@ -48,9 +48,14 @@ chmod +x "${bin_dir}/kernel-install"
 cat >"${bin_dir}/mkinitcpio" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
+kernel=""
 out=""
 while (($# > 0)); do
   case "$1" in
+    -k)
+      kernel="$2"
+      shift 2
+      ;;
     -g)
       out="$2"
       shift 2
@@ -60,9 +65,9 @@ while (($# > 0)); do
       ;;
   esac
 done
-[[ -n "${out}" ]] || exit 1
+[[ -n "${kernel}" && -n "${out}" ]] || exit 1
 printf 'fallback initramfs\n' >"${out}"
-printf '%s\n' "${out}" >>"${FAKE_MKINITCPIO_LOG}"
+printf '%s %s\n' "${kernel}" "${out}" >>"${FAKE_MKINITCPIO_LOG}"
 EOF
 chmod +x "${bin_dir}/mkinitcpio"
 
@@ -132,6 +137,7 @@ assert_contains "${boot_root}/loader/loader.conf" "timeout 3"
 [[ ! -e "${boot_root}/loader/entries/machine-id-value-6.1-arch1-1.conf" ]] || fail "kernel-install entry was not removed"
 [[ ! -d "${boot_root}/machine-id-value/6.1-arch1-1" ]] || fail "kernel-install artifact directory was not removed"
 [[ "$(wc -l <"${mkinitcpio_log}")" -eq 1 ]] || fail "expected one fallback initramfs build"
+grep -q '^6.1-arch1-1 ' "${mkinitcpio_log}" || fail "mkinitcpio did not receive the kernel version"
 
 mkdir -p "${modules_root}/6.1-lts"
 printf 'linux-lts\n' >"${modules_root}/6.1-lts/pkgbase"

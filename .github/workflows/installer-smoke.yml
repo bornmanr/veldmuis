@@ -1,0 +1,211 @@
+name: Installer Smoke Test
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/installer-smoke.yml
+      - development/fetch-published-iso.py
+      - development/iso-smoke-test.py
+      - packages/veldmuis-boot/**
+      - packages/veldmuis-calamares-config/**
+  schedule:
+    - cron: "43 5 * * 2"
+  workflow_dispatch:
+    inputs:
+      channel_url:
+        description: Published channel document to test
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-smoke-${{ github.event_name }}-${{ github.event.pull_request.number || 'published' }}
+  cancel-in-progress: true
+
+jobs:
+  bootstrap-smoke:
+    name: Bootstrap Smoke Test
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          ref: ${{ github.sha }}
+
+      - name: Free runner disk space
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo rm -rf \
+            /opt/ghc \
+            /usr/local/.ghcup \
+            /usr/local/lib/android \
+            /usr/share/dotnet
+          docker system prune --all --force --volumes
+          df -h /
+
+      - name: Install QEMU and ISO tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gpgv \
+            libarchive-tools \
+            ovmf \
+            qemu-system-x86 \
+            qemu-utils \
+            util-linux
+
+      - name: Fetch verified published ISO
+        id: iso
+        shell: bash
+        run: |
+          set -euo pipefail
+          iso_path="$(python3 development/fetch-published-iso.py \
+            --output-dir "${RUNNER_TEMP}/published-iso")"
+          echo "path=${iso_path}" >> "${GITHUB_OUTPUT}"
+
+      - name: Boot, install, and verify published ISO with pull request installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 development/iso-smoke-test.py \
+            --iso "${{ steps.iso.outputs.path }}" \
+            --work-dir "${RUNNER_TEMP}/iso-smoke" \
+            --installer-tree "${GITHUB_WORKSPACE}" \
+            --accel auto \
+            --bootstrap-timeout 7200 \
+            --boot-timeout 1200
+
+      - name: Show smoke logs on failure
+        if: failure()
+        shell: bash
+        run: |
+          set -euo pipefail
+          for log in \
+            "${RUNNER_TEMP}/iso-smoke/install-serial.log" \
+            "${RUNNER_TEMP}/iso-smoke/boot-serial.log"
+          do
+            if [[ -f "${log}" ]]; then
+              echo "=== ${log}"
+              tail -n 200 "${log}" || true
+            fi
+          done
+
+      - name: Upload smoke artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: installer-smoke-bootstrap-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/iso-smoke/*.log
+            ${{ runner.temp }}/iso-smoke/*.txt
+            ${{ runner.temp }}/published-iso/network.json
+            ${{ runner.temp }}/published-iso/network.manifest.txt
+            ${{ runner.temp }}/published-iso/network.manifest.txt.sig
+          if-no-files-found: ignore
+          retention-days: 7
+
+  published-iso:
+    name: Published ISO Smoke Test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          ref: refs/heads/main
+
+      - name: Free runner disk space
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo rm -rf \
+            /opt/ghc \
+            /usr/local/.ghcup \
+            /usr/local/lib/android \
+            /usr/share/dotnet
+          docker system prune --all --force --volumes
+          df -h /
+
+      - name: Install QEMU and ISO tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gpgv \
+            libarchive-tools \
+            ovmf \
+            qemu-system-x86 \
+            qemu-utils \
+            util-linux
+
+      - name: Fetch verified published ISO
+        id: iso
+        shell: bash
+        env:
+          CHANNEL_URL: ${{ inputs.channel_url }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ -n "${CHANNEL_URL:-}" ]]; then
+            args+=(--channel-url "${CHANNEL_URL}")
+          fi
+          iso_path="$(python3 development/fetch-published-iso.py \
+            "${args[@]}" \
+            --output-dir "${RUNNER_TEMP}/published-iso")"
+          echo "path=${iso_path}" >> "${GITHUB_OUTPUT}"
+
+      - name: Boot, install, and verify published ISO
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 development/iso-smoke-test.py \
+            --iso "${{ steps.iso.outputs.path }}" \
+            --work-dir "${RUNNER_TEMP}/iso-smoke" \
+            --accel auto \
+            --bootstrap-timeout 7200 \
+            --boot-timeout 1200
+
+      - name: Show smoke logs on failure
+        if: failure()
+        shell: bash
+        run: |
+          set -euo pipefail
+          for log in \
+            "${RUNNER_TEMP}/iso-smoke/install-serial.log" \
+            "${RUNNER_TEMP}/iso-smoke/boot-serial.log"
+          do
+            if [[ -f "${log}" ]]; then
+              echo "=== ${log}"
+              tail -n 200 "${log}" || true
+            fi
+          done
+
+      - name: Upload smoke artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: installer-smoke-published-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/iso-smoke/*.log
+            ${{ runner.temp }}/iso-smoke/*.txt
+            ${{ runner.temp }}/published-iso/network.json
+            ${{ runner.temp }}/published-iso/network.manifest.txt
+            ${{ runner.temp }}/published-iso/network.manifest.txt.sig
+          if-no-files-found: ignore
+          retention-days: 7
