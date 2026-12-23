@@ -189,7 +189,7 @@ HoldPkg = pacman glibc
 Architecture = auto
 CheckSpace
 SigLevel = Required DatabaseOptional
-LocalFileSigLevel = Optional
+LocalFileSigLevel = Required
 
 [veldmuis-core]
 SigLevel = Required DatabaseRequired

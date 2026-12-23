@@ -97,6 +97,12 @@ installed kernel (including `linux-lts`) plus a fallback entry, generates a
 missing or stale fallback initramfs with `mkinitcpio -S autodetect`, and keeps
 an existing user-selected `default` in `loader.conf`.
 
+The installer configures `mkinitcpio` with the systemd hook set: `systemd`,
+`autodetect`, `microcode`, `kms`, `modconf`, `block`, `keyboard`,
+`sd-vconsole`, `filesystems`, and `fsck`, plus `sd-encrypt` for encrypted
+roots and `resume`/`openswap` when applicable. The kernel command line
+therefore carries `systemd.machine_id=` for the systemd initramfs.
+
 ## Display Manager
 
 `veldmuis-displaymanager` currently uses Plasma Login Manager:
@@ -323,7 +329,9 @@ Installer, release, keyring, and repository infrastructure packages include:
 - `veldmuis-release`
 
 `veldmuis-release` owns `/etc/os-release`, `/etc/veldmuis-release`, and the
-Veldmuis pacman repository include file.
+Veldmuis pacman repository include file. The include also sets
+`LocalFileSigLevel = Required`, so `pacman -U` rejects unsigned local packages
+on installed systems.
 
 `veldmuis-keyring` owns the Veldmuis pacman keyring files.
 

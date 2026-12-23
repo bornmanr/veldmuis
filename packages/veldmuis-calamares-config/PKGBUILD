@@ -1,6 +1,6 @@
 pkgname=veldmuis-calamares-config
 pkgver=20260308
-pkgrel=80
+pkgrel=81
 pkgdesc="Veldmuis Calamares configuration and bootstrap scripts"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -21,7 +21,7 @@ source=(
 )
 sha256sums=(
   "b1cedf4cfb879d98de6996f5435f94db101e5577aa8ed7bbdec06e02640bd072"
-  "e150d270a0aa9bb434ee6b21aad0942dd364621c18bbfdc191aaa1ac1f244cfb"
+  "33fffc517a62083f21a1500a8419ec62172cf331350993ffc41dd24b6450782a"
   "d3c1a51605173c927d6722026e9a7148ce510fd259813b582e00505c9a454eb2"
 )
 _payload_sha256sums=(
@@ -29,8 +29,9 @@ _payload_sha256sums=(
   "aa0465106ececbb843997994a4c155d32a49a564efd1a72ca04979a07b808e8e  modules/extras.conf"
   "eff348d12b1de02a6668523675eb5c012a74f58dff08f4b88696223959433bdc  modules/finished.conf"
   "21072abd22bffdf78f66025c7faea8c582eee7d9a20abc3fb48a9cfac2973768  modules/graphics.conf"
-  "151f8934cf09b68f7b414f412b1a4ade0ad80f50592c0d0f8a5c6fad112e56fa  modules/initcpiocfg.conf"
+  "31cb043ce248ba44dac92af65d078672ac040019ab6b3f4d683b1cfd5ead4410  modules/initcpiocfg.conf"
   "dee4a86684bf2ea02ac1e8dfd2226c3016d9558fd4403c2ca2b0739a9d62e263  modules/locale.conf"
+  "a84324c8b2900d09dc5a23504a21b302f028241ff43512335372cf1585f548bc  modules/mount.conf"
   "909c47797ced8e86cd3f2430f0f9b71b97639c7703f76163d11685a1ce333d91  modules/partition.conf"
   "6cf82868029093bd38b558fdca3ec4f97d7a3b80df1d2ce03d2479f5ab8acb0f  modules/services-systemd.conf"
   "1f9d37a7d46c378f12922c2af70307eee3a922d945e814044e5a34a89557f629  modules/users.conf"
@@ -72,6 +73,7 @@ package() {
     graphics \
     initcpiocfg \
     locale \
+    mount \
     partition \
     services-systemd \
     users \
