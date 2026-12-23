@@ -211,7 +211,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-muis": {
-      "version": "1.8.8-3",
+      "version": "1.8.9-3",
       "description": "muis terminal emulator (prebuilt signed upstream release)",
       "depends": [
         "gtk3",
