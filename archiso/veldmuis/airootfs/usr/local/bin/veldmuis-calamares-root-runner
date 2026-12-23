@@ -2,9 +2,10 @@
 
 set -euo pipefail
 
-graphics_conf_path="${VELDMUIS_CALAMARES_GRAPHICS_CONF_PATH:-/etc/calamares/modules/graphics.conf}"
+graphics_conf_path="${VELDMUIS_CALAMARES_GRAPHICS_CONF_PATH:-/run/veldmuis/calamares/modules/graphics.conf}"
 graphics_template_path="${VELDMUIS_CALAMARES_GRAPHICS_TEMPLATE_PATH:-/usr/share/veldmuis/calamares/graphics.conf}"
 skip_exec="${VELDMUIS_CALAMARES_SKIP_EXEC:-0}"
+skip_preflight="${VELDMUIS_CALAMARES_SKIP_PREFLIGHT:-0}"
 calamares_log_path="${VELDMUIS_CALAMARES_LOG_PATH:-/tmp/veldmuis-calamares-debug.log}"
 bootstrap_log_path="${VELDMUIS_CALAMARES_BOOTSTRAP_LOG_PATH:-/tmp/veldmuis-calamares-bootstrap.log}"
 
@@ -111,7 +112,7 @@ main() {
 
   render_graphics_conf all-open-source "${selected_graphics_ids[@]}"
 
-  if [[ -x /usr/local/bin/veldmuis-installer-reset ]]; then
+  if [[ "${skip_preflight}" != "1" && -x /usr/local/bin/veldmuis-installer-reset ]]; then
     /usr/local/bin/veldmuis-installer-reset --preflight-only || true
   fi
 
@@ -123,7 +124,8 @@ main() {
     exit 0
   fi
 
-  exec /usr/bin/calamares -d
+  export XDG_CONFIG_DIRS="/run/veldmuis:${XDG_CONFIG_DIRS:-/etc/xdg}"
+  exec /usr/bin/calamares -X -d
 }
 
 main "$@"

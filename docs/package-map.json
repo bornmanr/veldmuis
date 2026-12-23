@@ -319,7 +319,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-sync": {
-      "version": "20260628-5",
+      "version": "20260628-6",
       "description": "Optional file synchronization metapackage for Veldmuis Linux",
       "depends": [
         "bash",

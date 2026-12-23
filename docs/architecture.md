@@ -66,7 +66,9 @@ live environment carries the desktop the image installs, so the browser, the
 file manager and the partition manager are available before anything is written
 to disk. It also ships the smaller optional applications (the dotfiles helper
 and both wallpaper plugins) and desktop actions for resetting installer state
-and collecting logs.
+and collecting logs. Carrying both the live desktop and the offline package
+closure makes the image roughly 5 GB; the 4 GiB RAM minimum and 8 GiB
+recommendation are documented in the installer welcome page.
 
 The ISO profile is UEFI-only and uses systemd-boot loader entries. Calamares
 resolves every package from those embedded repositories, so an installation

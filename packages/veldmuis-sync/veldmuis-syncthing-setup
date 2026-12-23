@@ -2,11 +2,8 @@
 
 set -euo pipefail
 
-hosts_alias="syncthing.localhost"
-hosts_line="127.0.0.1 ${hosts_alias}"
-ui_url="http://${hosts_alias}:8384/"
+ui_url="http://127.0.0.1:8384/"
 assume_yes=0
-configure_hosts=0
 configure_service=0
 
 log() {
@@ -21,14 +18,12 @@ die() {
 usage() {
   cat <<EOF
 Usage:
-  veldmuis-syncthing-setup --hosts
   veldmuis-syncthing-setup --service
   veldmuis-syncthing-setup --all
 
 Options:
-  --hosts     Add ${hosts_alias} to /etc/hosts.
   --service   Enable and start the Syncthing user service for this user.
-  --all       Configure both the hosts alias and user service.
+  --all       Alias for --service.
   --yes       Do not prompt before making requested changes.
   -h, --help  Show this help.
 
@@ -52,47 +47,6 @@ confirm() {
   [[ "${answer}" == "y" || "${answer}" == "Y" || "${answer}" == "yes" || "${answer}" == "YES" ]]
 }
 
-hosts_alias_present() {
-  awk -v alias="${hosts_alias}" '
-    $1 == "127.0.0.1" {
-      for (idx = 2; idx <= NF; idx++) {
-        if ($idx == alias) {
-          found = 1
-          exit
-        }
-      }
-    }
-    END { exit found ? 0 : 1 }
-  ' /etc/hosts
-}
-
-append_hosts_line() {
-  if ((EUID == 0)); then
-    printf '\n%s\n' "${hosts_line}" >> /etc/hosts
-    return
-  fi
-
-  require_cmd sudo
-  printf '\n%s\n' "${hosts_line}" | sudo tee -a /etc/hosts >/dev/null
-}
-
-configure_hosts_alias() {
-  [[ -r /etc/hosts ]] || die "/etc/hosts is not readable."
-
-  if hosts_alias_present; then
-    log "${hosts_alias} is already present in /etc/hosts"
-    return
-  fi
-
-  confirm "Add '${hosts_line}' to /etc/hosts?" || {
-    log "Skipped hosts alias setup"
-    return
-  }
-
-  append_hosts_line
-  log "Added ${hosts_alias} to /etc/hosts"
-}
-
 configure_user_service() {
   ((EUID != 0)) || die "Run --service as the target desktop user, not as root."
 
@@ -112,14 +66,7 @@ configure_user_service() {
 main() {
   while (($# > 0)); do
     case "$1" in
-      --hosts)
-        configure_hosts=1
-        ;;
-      --service)
-        configure_service=1
-        ;;
-      --all)
-        configure_hosts=1
+      --service|--all)
         configure_service=1
         ;;
       --yes)
@@ -137,19 +84,12 @@ main() {
     shift
   done
 
-  if ((configure_hosts == 0 && configure_service == 0)); then
+  if ((configure_service == 0)); then
     usage
     exit 0
   fi
 
-  if ((configure_hosts == 1)); then
-    configure_hosts_alias
-  fi
-
-  if ((configure_service == 1)); then
-    configure_user_service
-  fi
-
+  configure_user_service
   log "Syncthing web UI: ${ui_url}"
 }
 

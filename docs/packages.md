@@ -114,8 +114,10 @@ polkit
 veldmuis-branding
 ```
 
-The install script disables legacy `greetd.service` and `sddm.service` units
-and enables `plasmalogin.service`.
+The package ships `/usr/lib/plasmalogin/defaults.conf` with the default session
+and wallpaper; Plasma Login Manager reads it and lets `/etc/plasmalogin.conf`
+override it. The install script disables legacy `greetd.service` and
+`sddm.service` units and enables `plasmalogin.service`.
 
 ## KDE Desktop
 
@@ -263,12 +265,13 @@ syncthing
 ```
 
 `veldmuis-sync` also installs Syncthing user-service integration, a setup
-helper, and a one-time editable Firefox bookmark for the local Syncthing UI.
+helper, and a Firefox policy file at `/etc/firefox/policies/policies.json` with
+a Veldmuis-folder bookmark for the local UI at `http://127.0.0.1:8384/`.
 
-`veldmuis-sync` is opt-in. When installed, its install script adds a
-`syncthing.localhost` alias to `/etc/hosts` and adds the Firefox bookmark. Those
-changes are not reverted when the package is removed, and a Firefox update may
-overwrite the bookmark. Users who do not install the group are not affected.
+`veldmuis-sync` is opt-in. The policy file is owned by the package and removed
+with it; it does not edit Firefox or `/etc/hosts` files owned by other packages.
+The setup helper configures the Syncthing user service without adding a hosts
+alias. Users who do not install the group are not affected.
 
 `veldmuis-dotfiles`:
 

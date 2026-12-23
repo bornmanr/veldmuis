@@ -13,7 +13,8 @@ important data before changing disk partitions.
 - UEFI firmware. BIOS and legacy boot are not supported.
 - At least 4 GiB of RAM (8 GiB recommended) and 16 GiB of available storage.
   These are installer minimums; normal desktop use needs additional capacity.
-- A USB drive or other bootable medium large enough for the ISO.
+- A USB drive of at least 8 GB. The current image is about 5 GB because it
+  includes the live desktop and the embedded offline package repository.
 - A backup of any data that must survive repartitioning.
 
 Internet access is only needed for updates and online services after the
