@@ -1,6 +1,6 @@
 pkgname=veldmuis-desktop-kde
 pkgver=20260306
-pkgrel=23
+pkgrel=24
 pkgdesc="KDE Plasma desktop package for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -25,9 +25,6 @@ depends=(
   "kde-gtk-config"
   "powerdevil"
   "power-profiles-daemon"
-  "firefox"
-  "dolphin"
-  "ark"
   "kio-extras"
   "ffmpegthumbs"
   "kdegraphics-thumbnailers"
@@ -41,14 +38,6 @@ depends=(
   "openjpeg2"
   "jxrlib"
   "udisks2"
-  "kate"
-  "gwenview"
-  "kcalc"
-  "filelight"
-  "plasma-systemmonitor"
-  "partitionmanager"
-  "spectacle"
-  "okular"
   "breeze"
   "breeze-gtk"
 )

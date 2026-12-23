@@ -189,7 +189,7 @@ lists, so an application you do not want is not pulled in:
 | --- | --- |
 | Discord | `discord` |
 | qBittorrent | `qbittorrent` |
-| Syncthing | `veldmuis-sync` (Syncthing, setup helper, Firefox bookmark) |
+| Syncthing | `veldmuis-sync` (Syncthing, setup helper, optional Firefox bookmark) |
 | Visual Studio Code | `code`, `github-cli` |
 | Dotfiles restore | `veldmuis-dotfiles` (chezmoi and the restore helper) |
 | opencode | `opencode` |

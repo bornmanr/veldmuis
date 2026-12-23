@@ -121,22 +121,27 @@ override it. The install script disables legacy `greetd.service` and
 
 ## KDE Desktop
 
-`veldmuis-desktop-kde` defines the default KDE Plasma desktop and default GUI
-applications.
+`veldmuis-desktop-kde` defines the KDE Plasma runtime and desktop integration.
+`veldmuis-apps` defines the bundled GUI applications, and `veldmuis-desktop`
+depends on both so the default install is unchanged. Removing an application
+from `veldmuis-apps` leaves `veldmuis-desktop-kde` installed.
 
-Current highlights include:
+`veldmuis-desktop-kde` includes:
 
 - Plasma desktop and workspace packages.
 - KDE settings, lock screen, display, network, Bluetooth, and power tools.
+- KDE and Qt image/thumbnail support, `udisks2`, and Breeze/Breeze GTK
+  integration.
+
+`veldmuis-apps` includes:
+
 - Firefox.
-- Dolphin, Ark, Kate, Gwenview, Okular, Spectacle, Filelight, Partition
-  Manager, and Plasma System Monitor.
-- KDE and Qt image/thumbnail support.
-- Breeze and Breeze GTK integration.
+- Dolphin, Ark, Kate, Gwenview, Okular, Spectacle, Filelight, KCalc,
+  Partition Manager, and Plasma System Monitor.
 
 Current non-defaults:
 
-- Discover and Flatpak are not in the default KDE package set.
+- Discover and Flatpak are not in the default desktop package set.
 - Discord and qBittorrent are installed individually when selected.
 - Syncthing is optional through `veldmuis-sync`.
 - Steam and Lutris are not offered.
@@ -201,7 +206,11 @@ be removed with pacman.
 `veldmuis-common` ships `konsole`, the familiar KDE terminal, as the default
 terminal. `kdeglobals` sets `TerminalApplication=konsole`, so "Open Terminal",
 the taskbar launcher, and the Calamares installer use it. Konsole is part of the
-live session and every default install.
+live session and every default install. The deprecated `muis` terminal was
+removed from Veldmuis, so the default terminal does not require WebKitGTK; that
+dependency remains in the default install through the Skemer updater. Users who
+want a different terminal can remove Konsole after switching
+`TerminalApplication` or install another terminal with pacman.
 
 ## Updater
 
@@ -243,7 +252,7 @@ Installer Extras rows:
 | --- | --- |
 | Discord | `discord` |
 | qBittorrent | `qbittorrent` |
-| Syncthing | `veldmuis-sync` |
+| Syncthing | `veldmuis-sync` (Syncthing, setup helper; Firefox integration optional) |
 | Visual Studio Code | `code`, `github-cli` |
 | Dotfiles restore | `veldmuis-dotfiles` |
 | opencode | `opencode` |
@@ -256,17 +265,17 @@ repositories; it is not the open-source Code - OSS build. There is no
 development, gaming, or downloads metapackage, so each Extras row installs its
 packages directly. Steam and Lutris are not offered.
 
-`veldmuis-sync`:
+`veldmuis-sync` depends on:
 
 ```text
 bash
-firefox
 syncthing
 ```
 
-`veldmuis-sync` also installs Syncthing user-service integration, a setup
-helper, and a Firefox policy file at `/etc/firefox/policies/policies.json` with
-a Veldmuis-folder bookmark for the local UI at `http://127.0.0.1:8384/`.
+Firefox is an optional dependency: `veldmuis-sync` installs a policy file at
+`/etc/firefox/policies/policies.json` with a Veldmuis-folder bookmark for the
+local UI at `http://127.0.0.1:8384/`, used whenever Firefox is installed, but
+installing `veldmuis-sync` does not pull Firefox by itself.
 
 `veldmuis-sync` is opt-in. The policy file is owned by the package and removed
 with it; it does not edit Firefox or `/etc/hosts` files owned by other packages.
