@@ -13,6 +13,7 @@
       "veldmuis-boot",
       "veldmuis-displaymanager",
       "veldmuis-skemer",
+      "veldmuis-discord-tray",
       "veldmuis-desktop-kde",
       "veldmuis-dotfiles",
       "veldmuis-sync",
@@ -23,8 +24,7 @@
     "veldmuis-extra": [
       "veldmuis-nvidia-legacy",
       "veldmuis-video-wallpaper",
-      "veldmuis-wallpaper-engine",
-      "veldmuis-discord-tray"
+      "veldmuis-wallpaper-engine"
     ]
   },
   "packages": {
@@ -61,7 +61,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-calamares-config": {
-      "version": "20260308-79",
+      "version": "20260308-80",
       "description": "Veldmuis Calamares configuration and bootstrap scripts",
       "depends": [
         "arch-install-scripts",
@@ -235,12 +235,26 @@
       ],
       "repository": "veldmuis-core"
     },
+    "veldmuis-discord-tray": {
+      "version": "20261223-1",
+      "description": "Veldmuis monochrome tray icon overlay for the Discord desktop client",
+      "depends": [
+        "bash",
+        "systemd"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-core"
+    },
     "veldmuis-desktop-kde": {
-      "version": "20260306-22",
+      "version": "20260306-23",
       "description": "KDE Plasma desktop package for Veldmuis Linux",
       "depends": [
         "veldmuis-base",
         "veldmuis-branding",
+        "veldmuis-discord-tray",
         "plasma-desktop",
         "plasma-workspace",
         "systemsettings",
@@ -454,19 +468,6 @@
         "wallpaper-engine-kde-plugin"
       ],
       "repository": "veldmuis-extra"
-    },
-    "veldmuis-discord-tray": {
-      "version": "20261223-1",
-      "description": "Veldmuis monochrome tray icon overlay for the Discord desktop client",
-      "depends": [
-        "bash",
-        "systemd"
-      ],
-      "makedepends": [],
-      "optdepends": [],
-      "provides": [],
-      "conflicts": [],
-      "repository": "veldmuis-extra"
     }
   },
   "nvidia_repository_packages": [
@@ -547,8 +548,7 @@
     "extras": {
       "discord": {
         "packages": [
-          "discord",
-          "veldmuis-discord-tray"
+          "discord"
         ],
         "title": "Discord",
         "description": "Voice, video, and text chat"
