@@ -13,6 +13,7 @@ veldmuis_core_package_order=(
   "veldmuis-boot"
   "veldmuis-displaymanager"
   "veldmuis-skemer"
+  "veldmuis-discord-tray"
   "veldmuis-desktop-kde"
   "veldmuis-dotfiles"
   "veldmuis-sync"

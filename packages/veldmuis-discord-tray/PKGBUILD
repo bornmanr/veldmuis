@@ -1,0 +1,54 @@
+pkgname=veldmuis-discord-tray
+pkgver=20261223
+pkgrel=1
+pkgdesc="Veldmuis monochrome tray icon overlay for the Discord desktop client"
+arch=("any")
+url="https://github.com/bornmanr/veldmuis"
+license=("MIT")
+install="${pkgname}.install"
+depends=(
+  "bash"
+  "systemd"
+)
+source=(
+  "veldmuis-discord-tray"
+  "veldmuis-discord-tray.service"
+  "veldmuis-discord-tray.path"
+  "tray-dark.png"
+  "tray-dark@2x.png"
+  "tray-light.png"
+  "tray-light@2x.png"
+)
+sha256sums=(
+  "e1aa91e0732cb1f8f0d808134cc8d99b20dd2cfb2b09754426bb47636cbcc1c9"
+  "463e80ce197b94622b0750c88fc00a3cdfcc9115ea6086c87988e36c106607a8"
+  "5b05b171393420749c70b1cd53a9d42c1dd1a8da74d520ab7c0b3c35cbeb2fcd"
+  "33b11742618506a1aefff88a0a3374ec44fb9aef4d549e06c9dd252f6b748900"
+  "e39b6723dc8d3ba7b9deb8fa6bc81554f3a7315fe400844897158813336c57d8"
+  "eee2f952120daa2d60769a2bd007ef31793bc901bd6c590feb8661676001d567"
+  "503019a3f4a0b8bb357ff3000f7c09cd7c7fb0d842d8b66567abd49313d0b742"
+)
+
+package() {
+  install -Dm755 "${srcdir}/veldmuis-discord-tray" \
+    "${pkgdir}/usr/lib/veldmuis/veldmuis-discord-tray"
+  install -Dm644 "${srcdir}/veldmuis-discord-tray.service" \
+    "${pkgdir}/usr/lib/systemd/user/veldmuis-discord-tray.service"
+  install -Dm644 "${srcdir}/veldmuis-discord-tray.path" \
+    "${pkgdir}/usr/lib/systemd/user/veldmuis-discord-tray.path"
+  install -dm755 "${pkgdir}/usr/lib/systemd/user/default.target.wants"
+  ln -s ../veldmuis-discord-tray.service \
+    "${pkgdir}/usr/lib/systemd/user/default.target.wants/veldmuis-discord-tray.service"
+  ln -s ../veldmuis-discord-tray.path \
+    "${pkgdir}/usr/lib/systemd/user/default.target.wants/veldmuis-discord-tray.path"
+  install -Dm644 "${srcdir}/tray-dark.png" \
+    "${pkgdir}/usr/share/veldmuis/discord-tray/dark/tray.png"
+  install -Dm644 "${srcdir}/tray-dark@2x.png" \
+    "${pkgdir}/usr/share/veldmuis/discord-tray/dark/tray@2x.png"
+  install -Dm644 "${srcdir}/tray-light.png" \
+    "${pkgdir}/usr/share/veldmuis/discord-tray/light/tray.png"
+  install -Dm644 "${srcdir}/tray-light@2x.png" \
+    "${pkgdir}/usr/share/veldmuis/discord-tray/light/tray@2x.png"
+  install -Dm644 "${startdir}/../../LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

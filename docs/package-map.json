@@ -13,6 +13,7 @@
       "veldmuis-boot",
       "veldmuis-displaymanager",
       "veldmuis-skemer",
+      "veldmuis-discord-tray",
       "veldmuis-desktop-kde",
       "veldmuis-dotfiles",
       "veldmuis-sync",
@@ -60,7 +61,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-calamares-config": {
-      "version": "20260308-79",
+      "version": "20260308-81",
       "description": "Veldmuis Calamares configuration and bootstrap scripts",
       "depends": [
         "arch-install-scripts",
@@ -232,6 +233,19 @@
       "conflicts": [
         "veldmuis-update"
       ],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-discord-tray": {
+      "version": "20261223-1",
+      "description": "Veldmuis monochrome tray icon overlay for the Discord desktop client",
+      "depends": [
+        "bash",
+        "systemd"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
       "repository": "veldmuis-core"
     },
     "veldmuis-desktop-kde": {

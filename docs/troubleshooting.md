@@ -274,6 +274,18 @@ force `QSG_RHI_BACKEND=vulkan` for plasmashell: with this plugin it crashes the
 shell. If a scene stays black right after installing, re-apply the wallpaper
 once.
 
+`veldmuis-discord-tray` is part of the default KDE desktop and applies its tray
+icon at login and whenever Discord updates its app files. If it is not active
+after installing Discord later, start the user units and restart Discord:
+
+```sh
+systemctl --user daemon-reload
+systemctl --user start veldmuis-discord-tray.service veldmuis-discord-tray.path
+```
+
+Restart Discord after switching between light and dark colour schemes so it
+reloads the matching icon.
+
 Current optional groups are documented in [Package Composition](packages.md).
 
 ## What To Include In An Issue
