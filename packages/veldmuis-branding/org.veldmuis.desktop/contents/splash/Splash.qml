@@ -1,6 +1,6 @@
 /*
- * SPDX-FileCopyrightText: Veldmuis Linux
  * SPDX-FileCopyrightText: 2014 Marco Martin <mart@kde.org>
+ * SPDX-FileCopyrightText: 2026 Ruanne Bornman
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 

@@ -1,6 +1,6 @@
 pkgname=veldmuis-keyring
 pkgver=20260305
-pkgrel=8
+pkgrel=9
 pkgdesc="Pacman keyring for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -24,4 +24,6 @@ package() {
     "$pkgdir/usr/share/pacman/keyrings/veldmuis-trusted"
   install -Dm644 veldmuis-revoked \
     "$pkgdir/usr/share/pacman/keyrings/veldmuis-revoked"
+  install -Dm644 "${startdir}/../../LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }

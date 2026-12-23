@@ -1,6 +1,6 @@
 pkgname=veldmuis-displaymanager
 pkgver=20260305
-pkgrel=6
+pkgrel=7
 pkgdesc="Plasma Login Manager integration and policy for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -18,4 +18,6 @@ sha256sums=("6195a20952d35e5cfc12be31b287dea30b1d01ce626172123fd3de50aab7a2f2")
 package() {
   install -Dm644 "${srcdir}/plasmalogin-defaults.conf" \
     "${pkgdir}/usr/lib/plasmalogin/defaults.conf"
+  install -Dm644 "${startdir}/../../LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }

@@ -265,5 +265,11 @@ the full verification flow.
 ## License
 
 Repository code and documentation are licensed under the MIT License unless a
-file states otherwise. Upstream packages, Arch packages, the vendored NVIDIA
-recipes, and proprietary driver components keep their own licenses.
+file states otherwise. See [LICENSE](LICENSE) for the project notice and
+[LICENSES/](LICENSES/) for the full license texts.
+
+Project artwork is released under CC0-1.0. KDE-derived branding remains under
+GPL-2.0-or-later or LGPL-2.0-or-later as stated in the files. Upstream
+packages, the vendored Arch packaging recipes, and proprietary driver
+components keep their own licenses; see [NOTICE](NOTICE) for attribution
+details.

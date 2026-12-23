@@ -1,0 +1,77 @@
+Veldmuis third-party notices
+============================
+
+This file records the principal third-party components and upstream licenses
+used by Veldmuis. Full license texts are in LICENSES/.
+
+KDE Plasma Workspace
+--------------------
+Files:
+- packages/veldmuis-branding/org.veldmuis.desktop/contents/splash/Splash.qml
+- packages/veldmuis-branding/org.veldmuis.desktop/contents/splash/images/busywidget.svgz
+- packages/veldmuis-branding/colors/Veldmuis.colors
+- packages/veldmuis-branding/plasma-theme/colors
+- packages/veldmuis-branding/plasma-theme/metadata.json
+
+Splash.qml is derived from org.kde.breeze in plasma-workspace, copyright
+2014 Marco Martin <mart@kde.org>, licensed GPL-2.0-or-later, with Veldmuis
+modifications copyright 2026 Ruanne Bornman.
+
+busywidget.svgz is from org.kde.breeze in plasma-workspace, copyright KDE
+Visual Design Group <plasma-devel@kde.org>, licensed GPL-2.0-or-later.
+
+The Veldmuis colour schemes and desktop theme metadata are derived from the
+Breeze Dark colour scheme, copyright KDE Visual Design Group, licensed
+LGPL-2.0-or-later, with Veldmuis modifications copyright 2026 Ruanne Bornman.
+
+Upstream: https://invent.kde.org/plasma/plasma-workspace
+
+Calamares
+---------
+Calamares and the patches under packages/calamares/ are licensed
+GPL-3.0-or-later.
+
+Upstream: https://github.com/calamares/calamares
+
+Plasma Smart Video Wallpaper Reborn
+-----------------------------------
+packages/veldmuis-video-wallpaper packages plasma-smart-video-wallpaper-reborn,
+copyright its upstream contributors, licensed GPL-2.0-or-later.
+
+Upstream: https://github.com/luisbocanegra/plasma-smart-video-wallpaper-reborn
+
+Wallpaper Engine KDE Plugin
+---------------------------
+packages/veldmuis-wallpaper-engine packages wallpaper-engine-kde-plugin,
+copyright its upstream contributors, licensed GPL-2.0-only.
+
+Its build bundles Eigen (MPL-2.0 and bundled third-party notices),
+SPIRV-Reflect (Apache-2.0), glslang (its upstream license), miniaudio
+(upstream public-domain/MIT-0 terms), and nlohmann/json (MIT). Their license
+files are installed under
+/usr/share/licenses/veldmuis-wallpaper-engine/third-party/.
+
+Upstream: https://github.com/RainyPixel/wallpaper-engine-kde-plugin
+
+NVIDIA 580xx packages
+---------------------
+The NVIDIA driver packages contain proprietary NVIDIA software under the NVIDIA
+license agreement and open kernel module sources under NVIDIA's MIT license.
+nvidia-settings and libXNVCtrl are licensed GPL-2.0-only and are built from
+NVIDIA's nvidia-settings sources.
+
+The vendored packaging recipes under packages/nvidia-580xx-src are copied from
+the Arch AUR package repositories and are copyright Arch Linux contributors,
+licensed 0BSD, except patches and recipe files that state their own upstream
+copyright and license.
+
+Upstreams:
+- https://github.com/NVIDIA/nvidia-settings
+- https://github.com/NVIDIA/open-gpu-kernel-modules
+- https://aur.archlinux.org/packages/nvidia-580xx-utils
+- https://aur.archlinux.org/packages/lib32-nvidia-580xx-utils
+- https://aur.archlinux.org/packages/nvidia-580xx-settings
+
+Skemer
+------
+The Skemer update manager is copyright 2026 Ruanne Bornman, licensed MIT.

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Ruanne Bornman
+# SPDX-License-Identifier: MIT
 
 set -euo pipefail
 

@@ -1,6 +1,6 @@
 pkgname=veldmuis-lsb-release
 pkgver=20260625
-pkgrel=1
+pkgrel=2
 pkgdesc="LSB-compatible distribution identification for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -14,4 +14,6 @@ sha256sums=("d70dc9bef1a3670dee5d15656ba0069e173ec1216d789372e87c821df25eb8b3")
 
 package() {
   install -Dm755 "${srcdir}/lsb_release" "${pkgdir}/usr/bin/lsb_release"
+  install -Dm644 "${startdir}/../../LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }

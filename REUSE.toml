@@ -1,0 +1,93 @@
+version = 1
+SPDX-PackageName = "veldmuis"
+SPDX-PackageSupplier = "Ruanne Bornman <accounts@ruannebornman.com>"
+SPDX-PackageDownloadLocation = "https://github.com/bornmanr/veldmuis"
+
+[[annotations]]
+path = ["**"]
+SPDX-FileCopyrightText = "2026 Ruanne Bornman"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = [
+  "docs/updater-mockup.png",
+  "packages/veldmuis-branding/rat1.png",
+  "packages/veldmuis-branding/veldmuis-wallpaper/contents/images/1920x1080.png",
+  "packages/veldmuis-branding/veldmuis-wallpaper/contents/screenshot.png",
+  "packages/veldmuis-calamares-config/branding/veldmuis/logomain.png",
+]
+SPDX-FileCopyrightText = "NONE"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "packages/veldmuis-branding/veldmuis-wallpaper/metadata.json"
+SPDX-FileCopyrightText = "2026 Ruanne Bornman"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "packages/veldmuis-branding/org.veldmuis.desktop/contents/splash/images/busywidget.svgz"
+SPDX-FileCopyrightText = "KDE Visual Design Group <plasma-devel@kde.org>"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+SPDX-FileComment = "Copied from plasma-workspace lookandfeel/org.kde.breeze/contents/splash/images/busywidget.svgz"
+
+[[annotations]]
+path = "packages/veldmuis-branding/plasma-theme/metadata.json"
+SPDX-FileCopyrightText = [
+  "2026 Ruanne Bornman",
+  "KDE Visual Design Group <plasma-devel@kde.org>",
+]
+SPDX-License-Identifier = "LGPL-2.0-or-later"
+
+[[annotations]]
+path = "packages/veldmuis-branding/org.veldmuis.desktop/metadata.json"
+SPDX-FileCopyrightText = "2026 Ruanne Bornman"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+[[annotations]]
+path = [
+  "packages/calamares/0001-limit-partition-filesystems.patch",
+  "packages/calamares/0002-users-hostname-and-password-ux.patch",
+  "packages/calamares/0003-skip-invalid-vconsole-keymaps.patch",
+]
+SPDX-FileCopyrightText = "2026 Ruanne Bornman"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = "packages/veldmuis-wallpaper-engine/0001-allow-local-file-access.patch"
+SPDX-FileCopyrightText = "2026 Ruanne Bornman"
+SPDX-License-Identifier = "GPL-2.0-only"
+
+[[annotations]]
+path = [
+  "packages/nvidia-580xx-src/lib32-nvidia-580xx-utils/.SRCINFO",
+  "packages/nvidia-580xx-src/lib32-nvidia-580xx-utils/PKGBUILD",
+  "packages/nvidia-580xx-src/nvidia-580xx-settings/LICENSE",
+  "packages/nvidia-580xx-src/nvidia-580xx-utils/.SRCINFO",
+  "packages/nvidia-580xx-src/nvidia-580xx-utils/PKGBUILD",
+  "packages/nvidia-580xx-src/nvidia-580xx-utils/kwin-580xx-override.conf",
+  "packages/nvidia-580xx-src/nvidia-580xx-utils/limit-vram-usage",
+  "packages/nvidia-580xx-src/nvidia-580xx-utils/nvidia-580xx-utils.conf",
+  "packages/nvidia-580xx-src/nvidia-580xx-utils/nvidia-580xx-utils.install",
+  "packages/nvidia-580xx-src/nvidia-580xx-utils/nvidia-drm-outputclass.conf",
+  "packages/nvidia-580xx-src/nvidia-580xx-utils/nvidia-utils.sysusers",
+  "packages/nvidia-580xx-src/nvidia-580xx-utils/nvidia.rules",
+  "packages/nvidia-580xx-src/nvidia-580xx-utils/systemd-homed-override.conf",
+  "packages/nvidia-580xx-src/nvidia-580xx-utils/systemd-suspend-override.conf",
+]
+SPDX-FileCopyrightText = "Arch Linux contributors"
+SPDX-License-Identifier = "0BSD"
+
+[[annotations]]
+path = "packages/nvidia-580xx-src/nvidia-580xx-utils/0001-Enable-atomic-kernel-modesetting-by-default.patch"
+SPDX-FileCopyrightText = "Peter Jung <admin@ptr1337.dev>"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "packages/nvidia-580xx-src/nvidia-580xx-utils/0002-Fix-hardware-cursor-crash.patch"
+SPDX-FileCopyrightText = "thesword53"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "packages/nvidia-580xx-src/nvidia-580xx-utils/0005-uvm-Guard-bottom-half-queue-flush-on-suspend.patch"
+SPDX-FileCopyrightText = "tarik0 <22205836+tarik0@users.noreply.github.com>"
+SPDX-License-Identifier = "MIT"

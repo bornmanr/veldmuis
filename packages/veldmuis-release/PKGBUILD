@@ -1,6 +1,6 @@
 pkgname=veldmuis-release
 pkgver=20260305
-pkgrel=8
+pkgrel=9
 pkgdesc="Release files and repo definitions for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -22,4 +22,6 @@ package() {
   install -Dm644 veldmuis-release "$pkgdir/etc/veldmuis-release"
   install -Dm644 veldmuis.conf "$pkgdir/etc/pacman.conf.d/veldmuis.conf"
   install -Dm644 os-release "$pkgdir/etc/os-release"
+  install -Dm644 "${startdir}/../../LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }

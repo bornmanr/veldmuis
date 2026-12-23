@@ -1,6 +1,6 @@
 pkgname=veldmuis-sync
 pkgver=20260628
-pkgrel=4
+pkgrel=5
 pkgdesc="Optional file synchronization metapackage for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -33,4 +33,6 @@ package() {
   install -dm755 "${pkgdir}/usr/lib/systemd/user/default.target.wants"
   ln -s ../syncthing.service \
     "${pkgdir}/usr/lib/systemd/user/default.target.wants/syncthing.service"
+  install -Dm644 "${startdir}/../../LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }
