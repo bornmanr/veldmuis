@@ -1,5 +1,5 @@
 pkgname=veldmuis-skemer
-pkgver=0.2.6
+pkgver=0.2.8
 pkgrel=4
 pkgdesc="Skemer update manager for Veldmuis (prebuilt signed upstream release)"
 arch=("x86_64")
@@ -27,7 +27,7 @@ source=(
   "skemer-pacman-lock.service"
 )
 sha256sums=(
-  "20c9ca2fa2a4460e92030d88b228f3f63e02b9832d61115eeacd3655ed5200f2"
+  "eb69a1ca3b183c3c0404a3cbf2ce35263dc0d302bc12dc34701cc36c46d488ce"
   "98e9f263e62bb278758b4891d4e86592126b8ec9f495d230928746899ab4e8d6"
   "4bdf5922729f891afda5a22e7b9e1402b209d80d86fc3b4d741915f2c6f550b1"
 )
