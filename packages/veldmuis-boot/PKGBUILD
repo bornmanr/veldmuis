@@ -1,6 +1,6 @@
 pkgname=veldmuis-boot
 pkgver=20260305
-pkgrel=7
+pkgrel=8
 pkgdesc="UEFI boot policy metapackage for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -18,7 +18,7 @@ source=(
 )
 sha256sums=(
   "cfbf266dd28a6090c68d555e29e2006f3d62891caf37bb3cbadaf1e396951af3"
-  "ade82ab16aa906a70895e4df3b7e1f4c7c3022da5ad890d7cc4680f2c23af570"
+  "7d2517992f681ad09fb4e182e5ffec4e0e159b5181d8668deac121ccf4104f38"
   "b9e9001db7f57e74bf0ae74caccae6954123f9f661199e79f03415b12ff75828"
 )
 
