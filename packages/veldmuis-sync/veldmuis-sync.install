@@ -1,54 +1,78 @@
 #!/bin/sh
 
-hosts_path="etc/hosts"
-hosts_alias="syncthing.localhost"
-hosts_line="127.0.0.1 ${hosts_alias}"
-firefox_distribution_path="usr/lib/firefox/distribution/distribution.ini"
-firefox_bookmarks_path="usr/share/veldmuis/veldmuis-sync-firefox-bookmarks.ini"
+root_prefix="${VELDMUIS_SYNC_ROOT:-}"
+hosts_path="${root_prefix}/etc/hosts"
+firefox_distribution_path="${root_prefix}/usr/lib/firefox/distribution/distribution.ini"
 firefox_bookmarks_marker="# Veldmuis one-time Firefox bookmark"
 firefox_bookmarks_pref="bookmarks.initialized.pref=distribution.veldmuis.bookmarksProcessed"
 
-ensure_hosts_alias() {
-  [ -r "${hosts_path}" ] || return 0
+cleanup_hosts_alias() {
+  [ -f "${hosts_path}" ] || return 0
+  tmp_file="$(mktemp)" || return 0
 
-  if awk -v alias="${hosts_alias}" '
-    $1 == "127.0.0.1" {
-      for (idx = 2; idx <= NF; idx++) {
-        if ($idx == alias) {
-          found = 1
-          exit
-        }
+  awk '
+    $1 == "127.0.0.1" && $2 == "syncthing.localhost" && NF == 2 {
+      if (count > 0 && lines[count] == "") {
+        count--
+      }
+      next
+    }
+    { lines[++count] = $0 }
+    END {
+      for (i = 1; i <= count; i++) {
+        print lines[i]
       }
     }
-    END { exit found ? 0 : 1 }
-  ' "${hosts_path}"; then
+  ' "${hosts_path}" >"${tmp_file}" || {
+    rm -f "${tmp_file}"
     return 0
-  fi
+  }
 
-  printf '\n%s\n' "${hosts_line}" >> "${hosts_path}"
+  if ! cmp -s "${hosts_path}" "${tmp_file}"; then
+    cat "${tmp_file}" >"${hosts_path}"
+  fi
+  rm -f "${tmp_file}"
 }
 
-install_firefox_bookmark() {
-  [ -r "${firefox_distribution_path}" ] || return 0
-  [ -r "${firefox_bookmarks_path}" ] || return 0
-  grep -Fq "${firefox_bookmarks_marker}" "${firefox_distribution_path}" && return 0
+cleanup_firefox_bookmark() {
+  [ -f "${firefox_distribution_path}" ] || return 0
+  grep -Fq "${firefox_bookmarks_marker}" "${firefox_distribution_path}" || return 0
+  tmp_file="$(mktemp)" || return 0
 
-  grep -q '^\[Global\]$' "${firefox_distribution_path}" || return 0
-  if grep -q '^bookmarks\.initialized\.pref=' "${firefox_distribution_path}"; then
+  awk -v marker="${firefox_bookmarks_marker}" -v pref="${firefox_bookmarks_pref}" '
+    $0 == pref { next }
+    $0 == marker { exit }
+    { lines[++count] = $0 }
+    END {
+      while (count > 0 && lines[count] == "") {
+        count--
+      }
+      for (i = 1; i <= count; i++) {
+        print lines[i]
+      }
+    }
+  ' "${firefox_distribution_path}" >"${tmp_file}" || {
+    rm -f "${tmp_file}"
     return 0
-  fi
+  }
 
-  sed -i "/^\[Global\]\$/a\\${firefox_bookmarks_pref}" \
-    "${firefox_distribution_path}" || return 1
-  printf '\n%s\n' "${firefox_bookmarks_marker}" >> "${firefox_distribution_path}"
-  cat "${firefox_bookmarks_path}" >> "${firefox_distribution_path}"
+  cat "${tmp_file}" >"${firefox_distribution_path}"
+  rm -f "${tmp_file}"
+}
+
+cleanup_legacy_changes() {
+  cleanup_hosts_alias
+  cleanup_firefox_bookmark
 }
 
 post_install() {
-  ensure_hosts_alias
-  install_firefox_bookmark
+  :
 }
 
 post_upgrade() {
-  post_install
+  cleanup_legacy_changes
+}
+
+post_remove() {
+  cleanup_legacy_changes
 }

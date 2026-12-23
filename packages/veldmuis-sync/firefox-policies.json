@@ -1,0 +1,12 @@
+{
+  "policies": {
+    "Bookmarks": [
+      {
+        "Title": "Syncthing",
+        "URL": "http://127.0.0.1:8384/",
+        "Placement": "menu",
+        "Folder": "Veldmuis"
+      }
+    ]
+  }
+}

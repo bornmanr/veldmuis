@@ -1,6 +1,6 @@
 pkgname=veldmuis-sync
 pkgver=20260628
-pkgrel=5
+pkgrel=6
 pkgdesc="Optional file synchronization metapackage for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -11,20 +11,21 @@ depends=(
   "firefox"
   "syncthing"
 )
+backup=('etc/firefox/policies/policies.json')
 source=(
-  "firefox-bookmarks.ini"
+  "firefox-policies.json"
   "veldmuis-syncthing.conf"
   "veldmuis-syncthing-setup"
 )
 sha256sums=(
-  "01b37c36099dd902d9254e4b9ede9def336e71ac2f3eb36dedafe882b37d90d2"
+  "ba1d1195b8c7263746032a222c014589ab12961eb8f285998684f45e0d9f6129"
   "792f44575c0cf41d6ee6e769d64781c23f958315c49f4eed397f6af5640d0da3"
-  "6f32b48b876c63529020832fb8f70b5a0b84187277a9e9509e3930d387c73e6d"
+  "8564198091002b66515309c72373794b65fb8e605c5a88b241c6add7418984cf"
 )
 
 package() {
-  install -Dm644 "${srcdir}/firefox-bookmarks.ini" \
-    "${pkgdir}/usr/share/veldmuis/veldmuis-sync-firefox-bookmarks.ini"
+  install -Dm644 "${srcdir}/firefox-policies.json" \
+    "${pkgdir}/etc/firefox/policies/policies.json"
   install -Dm755 "${srcdir}/veldmuis-syncthing-setup" \
     "${pkgdir}/usr/bin/veldmuis-syncthing-setup"
   install -Dm644 "${srcdir}/veldmuis-syncthing.conf" \
