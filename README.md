@@ -189,6 +189,7 @@ current signing-key details.
 - `veldmuis-boot`
 - `veldmuis-displaymanager`
 - `veldmuis-desktop-kde`
+- `veldmuis-apps`
 - `veldmuis-multimedia`
 - `veldmuis-branding`
 - `veldmuis-desktop`

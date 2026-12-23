@@ -15,6 +15,7 @@
       "veldmuis-skemer",
       "veldmuis-discord-tray",
       "veldmuis-desktop-kde",
+      "veldmuis-apps",
       "veldmuis-dotfiles",
       "veldmuis-sync",
       "veldmuis-multimedia",
@@ -249,7 +250,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-desktop-kde": {
-      "version": "20260306-23",
+      "version": "20260306-24",
       "description": "KDE Plasma desktop package for Veldmuis Linux",
       "depends": [
         "veldmuis-base",
@@ -270,9 +271,6 @@
         "kde-gtk-config",
         "powerdevil",
         "power-profiles-daemon",
-        "firefox",
-        "dolphin",
-        "ark",
         "kio-extras",
         "ffmpegthumbs",
         "kdegraphics-thumbnailers",
@@ -286,6 +284,22 @@
         "openjpeg2",
         "jxrlib",
         "udisks2",
+        "breeze",
+        "breeze-gtk"
+      ],
+      "makedepends": [],
+      "optdepends": [],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-core"
+    },
+    "veldmuis-apps": {
+      "version": "20261223-1",
+      "description": "Default KDE application set for Veldmuis Linux",
+      "depends": [
+        "firefox",
+        "dolphin",
+        "ark",
         "kate",
         "gwenview",
         "kcalc",
@@ -293,9 +307,7 @@
         "plasma-systemmonitor",
         "partitionmanager",
         "spectacle",
-        "okular",
-        "breeze",
-        "breeze-gtk"
+        "okular"
       ],
       "makedepends": [],
       "optdepends": [],
@@ -319,15 +331,16 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-sync": {
-      "version": "20260628-6",
+      "version": "20260628-7",
       "description": "Optional file synchronization metapackage for Veldmuis Linux",
       "depends": [
         "bash",
-        "firefox",
         "syncthing"
       ],
       "makedepends": [],
-      "optdepends": [],
+      "optdepends": [
+        "firefox: Veldmuis Syncthing bookmark policy"
+      ],
       "provides": [],
       "conflicts": [],
       "repository": "veldmuis-core"
@@ -364,13 +377,14 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-desktop": {
-      "version": "20260306-3",
+      "version": "20260306-4",
       "description": "Top-level desktop install metapackage for Veldmuis Linux",
       "depends": [
         "veldmuis-common",
         "veldmuis-boot",
         "veldmuis-displaymanager",
         "veldmuis-desktop-kde",
+        "veldmuis-apps",
         "veldmuis-multimedia",
         "veldmuis-branding"
       ],

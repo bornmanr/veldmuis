@@ -1,0 +1,24 @@
+pkgname=veldmuis-apps
+pkgver=20261223
+pkgrel=1
+pkgdesc="Default KDE application set for Veldmuis Linux"
+arch=("any")
+url="https://github.com/bornmanr/veldmuis"
+license=("MIT")
+depends=(
+  "firefox"
+  "dolphin"
+  "ark"
+  "kate"
+  "gwenview"
+  "kcalc"
+  "filelight"
+  "plasma-systemmonitor"
+  "partitionmanager"
+  "spectacle"
+  "okular"
+)
+
+package() {
+  :
+}

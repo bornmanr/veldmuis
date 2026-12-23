@@ -38,6 +38,18 @@ jobs:
           set -euo pipefail
           ./development/check-repo-hygiene.sh
 
+      - name: Check desktop app split
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./development/check-desktop-split.sh
+
+      - name: Check package mutations
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./development/check-package-mutations.sh
+
       - name: Check system defaults
         shell: bash
         run: |

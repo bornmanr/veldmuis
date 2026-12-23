@@ -1,6 +1,6 @@
 pkgname=veldmuis-sync
 pkgver=20260628
-pkgrel=6
+pkgrel=7
 pkgdesc="Optional file synchronization metapackage for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -8,8 +8,10 @@ license=("MIT")
 install="${pkgname}.install"
 depends=(
   "bash"
-  "firefox"
   "syncthing"
+)
+optdepends=(
+  "firefox: Veldmuis Syncthing bookmark policy"
 )
 backup=('etc/firefox/policies/policies.json')
 source=(
