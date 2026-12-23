@@ -216,7 +216,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-skemer": {
-      "version": "0.2.6-4",
+      "version": "0.2.8-4",
       "description": "Skemer update manager for Veldmuis (prebuilt signed upstream release)",
       "depends": [
         "gtk3",
