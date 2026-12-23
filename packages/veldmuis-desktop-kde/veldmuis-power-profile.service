@@ -7,7 +7,7 @@ ConditionPathExists=!/var/lib/veldmuis/power-profile-initialized
 [Service]
 Type=oneshot
 StateDirectory=veldmuis
-ExecStart=/bin/sh -c 'powerprofilesctl list | grep -q balanced && powerprofilesctl set balanced || true'
+ExecStart=/bin/sh -c 'powerprofilesctl list | grep -q performance && powerprofilesctl set performance || true'
 ExecStartPost=/usr/bin/touch /var/lib/veldmuis/power-profile-initialized
 RemainAfterExit=yes
 

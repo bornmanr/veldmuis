@@ -142,11 +142,8 @@ Current non-defaults:
 
 Veldmuis does not force a CPU governor or a PowerDevil dim/suspend policy. On
 first boot, `veldmuis-power-profile.service` sets the
-`power-profiles-daemon` profile to `balanced` once and records
-`/var/lib/veldmuis/power-profile-initialized`; after that the user controls the
-profile and PowerDevil settings in System Settings. Reinstalling the package
-does not reset a user's choice while that state file exists; removing the file
-reapplies `balanced` on the next boot.
+`power-profiles-daemon` profile to `performance` once; after that the user
+controls the profile and PowerDevil settings in System Settings.
 
 ## Multimedia
 

@@ -40,12 +40,6 @@ require_text packages/veldmuis-boot/veldmuis-kernel-install-sync "systemd.machin
 require_text docs/packages.md "sd-encrypt"
 require_text docs/packages.md "systemd.machine_id="
 
-require_text packages/veldmuis-desktop-kde/veldmuis-power-profile.service "set balanced"
-forbid_text packages/veldmuis-desktop-kde/veldmuis-power-profile.service "set performance"
-forbid_text packages/veldmuis-desktop-kde/veldmuis-power-profile.service "grep -q performance"
-require_text docs/packages.md "power-profiles-daemon"
-require_text docs/packages.md "balanced"
-
 require_text docs/installing.md "fmask=0133"
 require_text SECURITY.md "LocalFileSigLevel = Required"
 

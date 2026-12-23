@@ -9,6 +9,7 @@ install=veldmuis-desktop-kde.install
 depends=(
   "veldmuis-base"
   "veldmuis-branding"
+  "veldmuis-discord-tray"
   "plasma-desktop"
   "plasma-workspace"
   "systemsettings"
@@ -52,7 +53,7 @@ depends=(
   "breeze-gtk"
 )
 source=("veldmuis-power-profile.service")
-sha256sums=("1b1d43c6cb6c9e8d4ede6330a1af84971f322e0e8b0f599486773c95a4745fea")
+sha256sums=("a3df35af3a351fbf3717a93aa215bea95295adff7736756142c38204ff2fb34c")
 
 package() {
   install -Dm644 "${srcdir}/veldmuis-power-profile.service" \

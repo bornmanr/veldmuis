@@ -240,6 +240,7 @@
       "depends": [
         "veldmuis-base",
         "veldmuis-branding",
+        "veldmuis-discord-tray",
         "plasma-desktop",
         "plasma-workspace",
         "systemsettings",
