@@ -248,7 +248,6 @@ sudo pacman -S qbittorrent
 sudo pacman -S veldmuis-sync
 sudo pacman -S code github-cli
 sudo pacman -S veldmuis-dotfiles
-sudo pacman -S veldmuis-muis
 sudo pacman -S opencode
 sudo pacman -S openai-codex
 sudo pacman -S veldmuis-video-wallpaper

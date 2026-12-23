@@ -124,7 +124,7 @@ bucket permissions.
 
 ### Watcher Credentials
 
-The scheduled `muis Release Watch` and `NVIDIA Recipe Watch` workflows use the
+The scheduled `NVIDIA Recipe Watch` workload uses the
 `VELDMUIS_SYNC_TOKEN` repository secret: a fine-grained PAT with Contents and
 Pull requests write access. It is long-lived; rotate it on a schedule and keep
 it scoped to this repository.

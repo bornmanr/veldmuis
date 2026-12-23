@@ -1,6 +1,6 @@
 pkgname=calamares
 pkgver=3.3.14
-pkgrel=3
+pkgrel=4
 pkgdesc="Distribution-independent installer framework"
 arch=("x86_64")
 url="https://calamares.io/"
@@ -73,4 +73,7 @@ build() {
 
 package() {
   DESTDIR="${pkgdir}" cmake --install build
+  install -dm755 "${pkgdir}/usr/share/licenses/${pkgname}"
+  install -m644 "calamares-${pkgver}"/LICENSES/*.txt \
+    "${pkgdir}/usr/share/licenses/${pkgname}/"
 }

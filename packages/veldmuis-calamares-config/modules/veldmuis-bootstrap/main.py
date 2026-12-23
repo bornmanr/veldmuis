@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: no
+# SPDX-FileCopyrightText: 2026 Ruanne Bornman
 # SPDX-License-Identifier: CC0-1.0
 """Run one Veldmuis bootstrap phase and report progress to Calamares.
 

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Ruanne Bornman
+# SPDX-License-Identifier: MIT
 
 # shellcheck disable=SC2034
 
@@ -78,5 +80,3 @@ declare -ag veldmuis_installer_dotfiles_packages=(
 
 declare -ag veldmuis_installer_opencode_packages=(opencode)
 declare -ag veldmuis_installer_codex_packages=(openai-codex)
-
-declare -ag veldmuis_installer_muis_packages=(veldmuis-muis)

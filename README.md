@@ -64,9 +64,9 @@ release, keyring, boot, display-manager, multimedia, and branding packages.
 The installer supports open-source graphics choices and an optional NVIDIA
 580xx DKMS path. Optional applications are selected individually on the
 installer's Extras page: Discord, qBittorrent, Syncthing (through
-`veldmuis-sync`), Visual Studio Code with GitHub CLI, dotfiles restore, the
-optional muis terminal, opencode, Codex CLI, video wallpapers, and Wallpaper
-Engine. There is no grouped development, gaming, or downloads metapackage.
+`veldmuis-sync`), Visual Studio Code with GitHub CLI, dotfiles restore,
+opencode, Codex CLI, video wallpapers, and Wallpaper Engine. There is no
+grouped development, gaming, or downloads metapackage.
 
 The default KDE package set does not include Discover, Flatpak, Steam, Lutris,
 Discord, qBittorrent, or Syncthing. Steam and Lutris are not offered; Discover
@@ -74,8 +74,8 @@ and Flatpak are absent from the default install, while Discord, qBittorrent,
 and Syncthing are optional installer choices.
 
 The live image carries the same KDE Plasma desktop the image installs, plus
-Calamares and the smaller optional applications (muis, the dotfiles helper, and
-both wallpaper plugins). It embeds the signed Veldmuis repositories and a
+Calamares and the smaller optional applications (the dotfiles helper and both
+wallpaper plugins). It embeds the signed Veldmuis repositories and a
 signed repository of official Arch packages, so installation works with no
 network and no network interface. Package updates after installation still use
 the Arch and Veldmuis mirrors.
@@ -200,7 +200,6 @@ Optional packages and groups include:
 
 - `veldmuis-sync`
 - `veldmuis-dotfiles`
-- `veldmuis-muis`
 - `veldmuis-video-wallpaper`
 - `veldmuis-wallpaper-engine`
 - `veldmuis-nvidia-legacy`
@@ -266,5 +265,11 @@ the full verification flow.
 ## License
 
 Repository code and documentation are licensed under the MIT License unless a
-file states otherwise. Upstream packages, Arch packages, the vendored NVIDIA
-recipes, and proprietary driver components keep their own licenses.
+file states otherwise. See [LICENSE](LICENSE) for the project notice and
+[LICENSES/](LICENSES/) for the full license texts.
+
+Project artwork is released under CC0-1.0. KDE-derived branding remains under
+GPL-2.0-or-later or LGPL-2.0-or-later as stated in the files. Upstream
+packages, the vendored Arch packaging recipes, and proprietary driver
+components keep their own licenses; see [NOTICE](NOTICE) for attribution
+details.

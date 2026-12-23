@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: no
+ * SPDX-FileCopyrightText: 2026 Ruanne Bornman
  * SPDX-License-Identifier: CC0-1.0
  */
 
@@ -40,9 +40,6 @@ Rectangle {
         if (dotfiles.checked) {
             selected.push("dotfiles")
         }
-        if (muis.checked) {
-            selected.push("muis")
-        }
         if (opencode.checked) {
             selected.push("opencode")
         }
@@ -69,7 +66,6 @@ Rectangle {
         syncthing.checked = selected.indexOf("syncthing") >= 0
         code.checked = selected.indexOf("code") >= 0
         dotfiles.checked = selected.indexOf("dotfiles") >= 0
-        muis.checked = selected.indexOf("muis") >= 0
         opencode.checked = selected.indexOf("opencode") >= 0
         codex.checked = selected.indexOf("codex") >= 0
         videoWallpaper.checked = selected.indexOf("video-wallpaper") >= 0
@@ -249,26 +245,6 @@ Rectangle {
                     id: dotfiles
                     title: qsTr("Dotfiles restore")
                     description: qsTr("chezmoi and the restore helper")
-                }
-
-                Item {
-                    width: parent.width
-                    height: 8
-                }
-
-                Label {
-                    width: parent.width
-                    text: qsTr("Terminal")
-                    color: "#e59c3f"
-                    font.pixelSize: 13
-                    font.bold: true
-                    font.capitalization: Font.AllUppercase
-                }
-
-                OptionRow {
-                    id: muis
-                    title: qsTr("muis")
-                    description: qsTr("Optional Veldmuis terminal; Konsole stays the default")
                 }
 
                 Item {

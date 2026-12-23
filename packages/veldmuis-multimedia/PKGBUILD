@@ -1,6 +1,6 @@
 pkgname=veldmuis-multimedia
 pkgver=20260306
-pkgrel=5
+pkgrel=6
 pkgdesc="Default multimedia stack metapackage for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -22,4 +22,6 @@ sha256sums=(
 package() {
   install -Dm644 "${srcdir}/mpv.conf" \
     "${pkgdir}/etc/mpv/mpv.conf"
+  install -Dm644 "${startdir}/../../LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }

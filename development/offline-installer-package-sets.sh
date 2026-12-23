@@ -19,7 +19,6 @@ offline_installer_seed_packages() {
     "${veldmuis_installer_dotfiles_packages[@]}" \
     "${veldmuis_installer_opencode_packages[@]}" \
     "${veldmuis_installer_codex_packages[@]}" \
-    "${veldmuis_installer_muis_packages[@]}" \
     "${veldmuis_installer_video_wallpaper_packages[@]}" \
     "${veldmuis_installer_wallpaper_engine_packages[@]}" | \
     awk 'NF && !seen[$0]++'

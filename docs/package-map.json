@@ -12,7 +12,6 @@
       "veldmuis-common",
       "veldmuis-boot",
       "veldmuis-displaymanager",
-      "veldmuis-muis",
       "veldmuis-skemer",
       "veldmuis-desktop-kde",
       "veldmuis-dotfiles",
@@ -29,7 +28,7 @@
   },
   "packages": {
     "calamares": {
-      "version": "3.3.14-3",
+      "version": "3.3.14-4",
       "description": "Distribution-independent installer framework",
       "depends": [
         "boost-libs",
@@ -61,7 +60,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-calamares-config": {
-      "version": "20260308-76",
+      "version": "20260308-78",
       "description": "Veldmuis Calamares configuration and bootstrap scripts",
       "depends": [
         "arch-install-scripts",
@@ -77,7 +76,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-keyring": {
-      "version": "20260305-8",
+      "version": "20260305-9",
       "description": "Pacman keyring for Veldmuis Linux",
       "depends": [
         "pacman",
@@ -90,7 +89,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-mirrorlist": {
-      "version": "20260305-8",
+      "version": "20260305-9",
       "description": "Mirrorlist and Arch mirror refresh tooling for Veldmuis Linux",
       "depends": [
         "bash",
@@ -103,7 +102,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-lsb-release": {
-      "version": "20260625-1",
+      "version": "20260625-2",
       "description": "LSB-compatible distribution identification for Veldmuis Linux",
       "depends": [
         "sh"
@@ -119,7 +118,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-release": {
-      "version": "20260305-8",
+      "version": "20260305-9",
       "description": "Release files and repo definitions for Veldmuis Linux",
       "depends": [
         "filesystem",
@@ -182,7 +181,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-boot": {
-      "version": "20260305-6",
+      "version": "20260305-7",
       "description": "UEFI boot policy metapackage for Veldmuis Linux",
       "depends": [
         "veldmuis-base",
@@ -196,7 +195,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-displaymanager": {
-      "version": "20260305-6",
+      "version": "20260305-7",
       "description": "Plasma Login Manager integration and policy for Veldmuis Linux",
       "depends": [
         "veldmuis-base",
@@ -210,28 +209,8 @@
       "conflicts": [],
       "repository": "veldmuis-core"
     },
-    "veldmuis-muis": {
-      "version": "1.8.8-3",
-      "description": "muis terminal emulator (prebuilt signed upstream release)",
-      "depends": [
-        "gtk3",
-        "libsoup3",
-        "webkit2gtk-4.1"
-      ],
-      "makedepends": [],
-      "optdepends": [
-        "fish: OSC 133 shell integration for the last-command bar"
-      ],
-      "provides": [
-        "muis"
-      ],
-      "conflicts": [
-        "muis"
-      ],
-      "repository": "veldmuis-core"
-    },
     "veldmuis-skemer": {
-      "version": "0.2.5-4",
+      "version": "0.2.6-4",
       "description": "Skemer update manager for Veldmuis (prebuilt signed upstream release)",
       "depends": [
         "gtk3",
@@ -256,7 +235,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-desktop-kde": {
-      "version": "20260306-21",
+      "version": "20260306-22",
       "description": "KDE Plasma desktop package for Veldmuis Linux",
       "depends": [
         "veldmuis-base",
@@ -310,7 +289,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-dotfiles": {
-      "version": "20261115-1",
+      "version": "20261115-2",
       "description": "Optional chezmoi-based dotfiles restore helper for Veldmuis Linux",
       "depends": [
         "bash",
@@ -325,7 +304,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-sync": {
-      "version": "20260628-4",
+      "version": "20260628-5",
       "description": "Optional file synchronization metapackage for Veldmuis Linux",
       "depends": [
         "bash",
@@ -339,7 +318,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-multimedia": {
-      "version": "20260306-5",
+      "version": "20260306-6",
       "description": "Default multimedia stack metapackage for Veldmuis Linux",
       "depends": [
         "veldmuis-base",
@@ -357,7 +336,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-branding": {
-      "version": "20260306-27",
+      "version": "20260306-28",
       "description": "Branding assets and default theme configuration for Veldmuis Linux",
       "depends": [
         "breeze",
@@ -438,7 +417,7 @@
       "repository": "veldmuis-extra"
     },
     "veldmuis-wallpaper-engine": {
-      "version": "0.9.0-1",
+      "version": "0.9.0-2",
       "description": "Wallpaper Engine scene, video, and web wallpapers for KDE Plasma 6",
       "depends": [
         "ffmpeg",
@@ -588,13 +567,6 @@
         "title": "Dotfiles restore",
         "description": "chezmoi and the restore helper"
       },
-      "muis": {
-        "packages": [
-          "veldmuis-muis"
-        ],
-        "title": "muis",
-        "description": "Optional Veldmuis terminal; Konsole stays the default"
-      },
       "video-wallpaper": {
         "packages": [
           "veldmuis-video-wallpaper"
@@ -636,7 +608,6 @@
       "mkinitcpio-archiso",
       "veldmuis-desktop",
       "veldmuis-calamares-config",
-      "veldmuis-muis",
       "veldmuis-dotfiles",
       "veldmuis-video-wallpaper",
       "veldmuis-wallpaper-engine",

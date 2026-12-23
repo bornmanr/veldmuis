@@ -1,10 +1,10 @@
 pkgname=veldmuis-calamares-config
 pkgver=20260308
-pkgrel=76
+pkgrel=78
 pkgdesc="Veldmuis Calamares configuration and bootstrap scripts"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
-license=("MIT" "CC-BY-SA")
+license=("MIT" "CC0-1.0")
 depends=(
   "arch-install-scripts"
   "bash"
@@ -20,36 +20,38 @@ source=(
   "installer-package-sets.sh"
 )
 sha256sums=(
-  "fad67274f111f3ba55d563c92ba0d9641b70a8449470cea2dc40ed6c4fa20c03"
-  "62956ccdb2e1eb588c24c2e42690b96fc36283085be004948a6462ced0a7f9f7"
-  "fc21d3628043a53825ce9e3f0f980ac04dab61df359e6cded7b1cc1c6c9d8554"
+  "b1cedf4cfb879d98de6996f5435f94db101e5577aa8ed7bbdec06e02640bd072"
+  "e150d270a0aa9bb434ee6b21aad0942dd364621c18bbfdc191aaa1ac1f244cfb"
+  "d3c1a51605173c927d6722026e9a7148ce510fd259813b582e00505c9a454eb2"
 )
 _payload_sha256sums=(
-  "efbead495c34756036bdcb57a271ef284dcb1eb10e695346321b0cb780c87102  modules/bootloader.conf"
-  "e11e574cc1851fcb6b4bfef0003d6a92ae097ebc6c9e377e37cfc21a9833acec  modules/extras.conf"
-  "4724a10749782c24cb09ec5fc0ef9d14d97ea8bb1d812d72d69e8e1b0568d601  modules/finished.conf"
-  "db65520edee3dd4191ae149c2d1ddf008e39e625a47907d849c0fd677602bb5a  modules/graphics.conf"
-  "d19770bdc577da591d48a0fa98861fe1b87d2788284d69a99ecefc7da453c9c7  modules/initcpiocfg.conf"
-  "f806f0a882d022d9e05ac2ad9f807a626abd8c6b205b8dd1c3fc03e7ca720282  modules/locale.conf"
-  "3f0fb94e982a32065708f753d8c098b43689ef3b25879291746d6fcbe1d13945  modules/partition.conf"
-  "6ce527f16f583c0b45c69d1a58f76cf014264392ffa122b50385cab482eab06c  modules/services-systemd.conf"
-  "4874bbf24c5c1b4d16b2e5bef72cab4ad2fe3f2bf92d93f9565b92cc034727a0  modules/users.conf"
-  "b2894e23003e8631071e36ef2c06e47c6f7e55934732eb9aa6496fea4c1ba082  modules/veldmuis-boot-finalize.conf"
-  "6ada5c6f035e2c2e7d85d8b18d8580d061ade61ae2cb98adc336704fa3ad992f  modules/veldmuis-bootstrap-prepare.conf"
-  "10ebc76ac02cbd92aeb561c7dd00d35a3d97cbc5e8d322cbda0eb4ef5e0abfd8  modules/veldmuis-bootstrap-base.conf"
-  "23d807720286cdc1addc93707c7ae710a0adadc0466f5b0eee11465f1238a89f  modules/veldmuis-bootstrap-graphics.conf"
-  "a36291dbd41bc5fca86ced83364fb20d1ab6501ff30ee7fa5bb8023d1df91341  modules/veldmuis-bootstrap-extras.conf"
-  "b3b0cb94ab6e205ec4a15908550b745e60b0008a963f3cc159aafea071836ac7  modules/veldmuis-bootstrap-finalize.conf"
-  "111a45ec4d3d551e5c3c2e3261b53ae44617cf88bd26fcc758056fff180b1ea3  modules/veldmuis-bootstrap/main.py"
-  "d43c9bd17bbd3819f3d3ab90e5dd5b1e29a2d89a4bea3b9f9cbbefe53a78b979  modules/veldmuis-bootstrap/module.desc"
-  "a2698061b80b71ea9326b4b41a1924b29ef004fda97f6dd51d7d404053980db8  modules/welcome.conf"
-  "431877c5423f68797922ad74da3fde9f4b159fbaced13f2a539b8e3ab439fede  branding/veldmuis/branding.desc"
+  "448fa2bcba5f6160d779f8737679b7f20af906bef9c3950f741855ffa57df036  modules/bootloader.conf"
+  "aa0465106ececbb843997994a4c155d32a49a564efd1a72ca04979a07b808e8e  modules/extras.conf"
+  "eff348d12b1de02a6668523675eb5c012a74f58dff08f4b88696223959433bdc  modules/finished.conf"
+  "21072abd22bffdf78f66025c7faea8c582eee7d9a20abc3fb48a9cfac2973768  modules/graphics.conf"
+  "151f8934cf09b68f7b414f412b1a4ade0ad80f50592c0d0f8a5c6fad112e56fa  modules/initcpiocfg.conf"
+  "dee4a86684bf2ea02ac1e8dfd2226c3016d9558fd4403c2ca2b0739a9d62e263  modules/locale.conf"
+  "909c47797ced8e86cd3f2430f0f9b71b97639c7703f76163d11685a1ce333d91  modules/partition.conf"
+  "6cf82868029093bd38b558fdca3ec4f97d7a3b80df1d2ce03d2479f5ab8acb0f  modules/services-systemd.conf"
+  "1f9d37a7d46c378f12922c2af70307eee3a922d945e814044e5a34a89557f629  modules/users.conf"
+  "64116551e559adefb6fde716cd643da0c80f00594e6265d7123344f9c5a573ae  modules/veldmuis-boot-finalize.conf"
+  "dc679444f226a26d06bd9c4663d582e3fe002a94987457b7638a556113bcc248  modules/veldmuis-bootstrap-prepare.conf"
+  "41f99f412676459606ed34b58e2e5072ba5c3169a25d976d13839180429655a5  modules/veldmuis-bootstrap-base.conf"
+  "2efec6608ca512164f3224ce7057c60b89a9bd80ba9f8c04a0cf67ce8c9851e0  modules/veldmuis-bootstrap-graphics.conf"
+  "2cda0c3bb140c659a07ae1dc98731dcea85fa95cf0859be5d24aa65d11643320  modules/veldmuis-bootstrap-extras.conf"
+  "9b922c52f135502d7c0e135c5a8dadce0484a4833d041131dee917f6b0e703d8  modules/veldmuis-bootstrap-finalize.conf"
+  "4cc44284b0e90f46ef21d032d8e92d3e3ff9d6793e73d9817a6e78661697ee55  modules/veldmuis-bootstrap/main.py"
+  "b013785de5142dfb9d6f1e205926621b2c6488dfbfc8648673d21c37be904c84  modules/veldmuis-bootstrap/module.desc"
+  "4d008e79db6ca745a72226f404709c9041a34548a83c39e8f0f32ce86183fe93  modules/welcome.conf"
+  "047db0969385f3bae24e7a763f8e1ae684b69f0d5bf95fb3f5296e7c3ec373a5  branding/veldmuis/branding.desc"
   "35f5c54e35342c985547da09fb25d714a49b6cd37c4982fc4386e42510c3b116  branding/veldmuis/logomain.png"
-  "0ed19fa527d23dbd6c3b28c718b210e89ab66d555bd7d2654dc2d1e9c7e25fa2  branding/veldmuis/extras.qml"
-  "a516733b5892000e3c1dab72f98087009194c184e459a85fb7a32f1baa2f2142  branding/veldmuis/show.qml"
-  "a3f054058228b12b187c97902fa89efa0058ea8727d73bc92349ab8e33eca2f0  branding/veldmuis/stylesheet.qss"
-  "8702e97c04c9aa3cf95e8f0848402c3493c3311c41e30c86255fa5ffdcbffc75  branding/veldmuis/stylesheet.qss.in"
+  "fbcae09cbc4acf7aac166166da192bdb2dde5ba20ecfbac619a7572f92f78fff  branding/veldmuis/extras.qml"
+  "7b93345dd2107f33dc5fdd8d0f2d39bfa173ed4a9dcc9e6897588e727c303d67  branding/veldmuis/show.qml"
+  "fcff97c390f0ba35156a56dd16cedaa0ac456cb204cd6b3f59dc4639f670dd8e  branding/veldmuis/stylesheet.qss"
+  "c5f25f769f14062e4309b77945638b07c5bc5f15fbc569e585211edc170df16a  branding/veldmuis/stylesheet.qss.in"
   "8755243103bbdf5a27cec8196defa4a33a74328c696c1503f72aebce68f0c1b7  ../veldmuis-branding/rat1.png"
+  "b9f775037e160df79b1fa3d647e17cfc0c1e587174a8448e6180ee27ba4b7aa5  ../../LICENSE"
+  "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499  ../../LICENSES/CC0-1.0.txt"
 )
 
 verify() {
@@ -110,4 +112,9 @@ package() {
     "${pkgdir}/etc/calamares/branding/veldmuis/rat1.png"
   install -Dm644 "${_source_root}/branding/veldmuis/logomain.png" \
     "${pkgdir}/etc/calamares/branding/veldmuis/logomain.png"
+  install -dm755 "${pkgdir}/usr/share/licenses/${pkgname}"
+  install -Dm644 "${_source_root}/../../LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "${_source_root}/../../LICENSES/CC0-1.0.txt" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/CC0-1.0.txt"
 }

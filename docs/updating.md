@@ -125,7 +125,6 @@ Optional applications can be added during a full update:
 
 ```sh
 sudo pacman -Syu veldmuis-sync
-sudo pacman -Syu veldmuis-muis
 sudo pacman -Syu veldmuis-dotfiles
 sudo pacman -Syu veldmuis-video-wallpaper
 sudo pacman -Syu veldmuis-wallpaper-engine

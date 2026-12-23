@@ -26,6 +26,13 @@ copied from the upstream AUR package repositories, and
 recipe was last synced from. The driver payload itself still comes from the
 official NVIDIA `.run` installer referenced by each PKGBUILD.
 
+The vendored files stay byte-identical to their upstream AUR snapshot.
+`development/build-nvidia-packages.sh` applies local license-path corrections
+to the temporary build copy before `makepkg` runs: the NVIDIA license is
+installed under each package's `/usr/share/licenses/<pkgname>/` directory,
+including the 32-bit packages, and the nvidia-settings packages install their
+upstream `COPYING` file.
+
 ## Build Flow
 
 1. `development/run-ci-arch-builder.sh` prepares a disposable Arch builder
