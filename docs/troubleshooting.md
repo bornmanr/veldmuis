@@ -246,7 +246,7 @@ Optional applications are not part of the default desktop install.
 Install them manually with:
 
 ```sh
-sudo pacman -S discord veldmuis-discord-tray
+sudo pacman -S discord
 sudo pacman -S qbittorrent
 sudo pacman -S veldmuis-sync
 sudo pacman -S code github-cli
@@ -274,9 +274,9 @@ force `QSG_RHI_BACKEND=vulkan` for plasmashell: with this plugin it crashes the
 shell. If a scene stays black right after installing, re-apply the wallpaper
 once.
 
-`veldmuis-discord-tray` applies its tray icon at login and whenever Discord
-updates its app files. After installing it mid-session, start the user unit and
-restart Discord:
+`veldmuis-discord-tray` is part of the default KDE desktop and applies its tray
+icon at login and whenever Discord updates its app files. If it is not active
+after installing Discord later, start the user units and restart Discord:
 
 ```sh
 systemctl --user daemon-reload

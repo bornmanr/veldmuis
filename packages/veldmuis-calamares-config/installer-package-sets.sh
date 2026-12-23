@@ -53,10 +53,7 @@ declare -ag veldmuis_installer_graphics_nvidia_580xx_packages=(
   veldmuis-nvidia-legacy
 )
 
-declare -ag veldmuis_installer_discord_packages=(
-  discord
-  veldmuis-discord-tray
-)
+declare -ag veldmuis_installer_discord_packages=(discord)
 
 declare -ag veldmuis_installer_downloads_packages=(qbittorrent)
 

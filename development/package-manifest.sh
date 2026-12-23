@@ -13,6 +13,7 @@ veldmuis_core_package_order=(
   "veldmuis-boot"
   "veldmuis-displaymanager"
   "veldmuis-skemer"
+  "veldmuis-discord-tray"
   "veldmuis-desktop-kde"
   "veldmuis-dotfiles"
   "veldmuis-sync"
@@ -25,7 +26,6 @@ veldmuis_extra_package_order=(
   "veldmuis-nvidia-legacy"
   "veldmuis-video-wallpaper"
   "veldmuis-wallpaper-engine"
-  "veldmuis-discord-tray"
 )
 
 veldmuis_package_order=(

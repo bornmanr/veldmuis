@@ -184,7 +184,7 @@ lists, so an application you do not want is not pulled in:
 
 | Selection | Installs |
 | --- | --- |
-| Discord | `discord`, `veldmuis-discord-tray` |
+| Discord | `discord` |
 | qBittorrent | `qbittorrent` |
 | Syncthing | `veldmuis-sync` (Syncthing, setup helper, Firefox bookmark) |
 | Visual Studio Code | `code`, `github-cli` |
@@ -199,6 +199,9 @@ Konsole is the default terminal and is always installed with the base desktop.
 Discord and qBittorrent are installed individually so each can be removed on
 its own. There is no grouped gaming, downloads, or development metapackage.
 Steam and Lutris are not offered.
+
+The Discord tray icon overlay (`veldmuis-discord-tray`) is part of the default
+KDE desktop and applies automatically if Discord is installed later.
 
 Claude Code is not offered yet: it is AUR-only and its license does not allow
 Veldmuis to redistribute a built package.
