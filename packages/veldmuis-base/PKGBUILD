@@ -1,6 +1,6 @@
 pkgname=veldmuis-base
 pkgver=20260305
-pkgrel=5
+pkgrel=6
 pkgdesc="Minimal base metapackage for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -16,8 +16,16 @@ depends=(
   "sudo"
   "veldmuis-release"
   "xfsprogs"
+  "zram-generator"
 )
 
+backup=('etc/systemd/zram-generator.conf')
+source=("zram-generator.conf")
+sha256sums=("66f900f9fe5e77a5d14d9bef5837fa22c61f7cc9822e006da912a29b64fbac9f")
+
 package() {
-  :
+  install -Dm644 "${srcdir}/zram-generator.conf" \
+    "${pkgdir}/etc/systemd/zram-generator.conf"
+  install -Dm644 "${startdir}/../../LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }

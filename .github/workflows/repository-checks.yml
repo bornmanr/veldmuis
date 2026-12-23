@@ -38,6 +38,12 @@ jobs:
           set -euo pipefail
           ./development/check-repo-hygiene.sh
 
+      - name: Check fresh install basics
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./development/check-fresh-install-basics.sh
+
       - name: Check desktop app split
         shell: bash
         run: |
