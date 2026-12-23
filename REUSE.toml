@@ -39,6 +39,21 @@ SPDX-FileCopyrightText = [
 SPDX-License-Identifier = "LGPL-2.0-or-later"
 
 [[annotations]]
+path = "packages/veldmuis-branding/plasma-theme/plasmarc"
+SPDX-FileCopyrightText = "KDE Visual Design Group"
+SPDX-License-Identifier = "LGPL-2.0-or-later"
+SPDX-FileComment = "Copied from Breeze Dark in libplasma"
+
+[[annotations]]
+path = "packages/veldmuis-branding/org.veldmuis.desktop/contents/defaults"
+SPDX-FileCopyrightText = [
+  "KDE Visual Design Group <plasma-devel@kde.org>",
+  "2026 Ruanne Bornman",
+]
+SPDX-License-Identifier = "GPL-2.0-or-later"
+SPDX-FileComment = "Derived from org.kde.breeze defaults in plasma-workspace"
+
+[[annotations]]
 path = "packages/veldmuis-branding/org.veldmuis.desktop/metadata.json"
 SPDX-FileCopyrightText = "2026 Ruanne Bornman"
 SPDX-License-Identifier = "GPL-2.0-or-later"

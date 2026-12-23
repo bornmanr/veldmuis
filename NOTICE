@@ -9,9 +9,12 @@ KDE Plasma Workspace
 Files:
 - packages/veldmuis-branding/org.veldmuis.desktop/contents/splash/Splash.qml
 - packages/veldmuis-branding/org.veldmuis.desktop/contents/splash/images/busywidget.svgz
+- packages/veldmuis-branding/org.veldmuis.desktop/contents/defaults
+- packages/veldmuis-branding/org.veldmuis.desktop/contents/layouts/org.kde.plasma.desktop-layout.js
 - packages/veldmuis-branding/colors/Veldmuis.colors
 - packages/veldmuis-branding/plasma-theme/colors
 - packages/veldmuis-branding/plasma-theme/metadata.json
+- packages/veldmuis-branding/plasma-theme/plasmarc
 
 Splash.qml is derived from org.kde.breeze in plasma-workspace, copyright
 2014 Marco Martin <mart@kde.org>, licensed GPL-2.0-or-later, with Veldmuis
@@ -20,11 +23,24 @@ modifications copyright 2026 Ruanne Bornman.
 busywidget.svgz is from org.kde.breeze in plasma-workspace, copyright KDE
 Visual Design Group <plasma-devel@kde.org>, licensed GPL-2.0-or-later.
 
-The Veldmuis colour schemes and desktop theme metadata are derived from the
-Breeze Dark colour scheme, copyright KDE Visual Design Group, licensed
+The look-and-feel defaults are derived from org.kde.breeze in
+plasma-workspace, copyright KDE Visual Design Group <plasma-devel@kde.org>,
+licensed GPL-2.0-or-later, with Veldmuis modifications copyright 2026 Ruanne
+Bornman.
+
+The desktop layout script is derived from org.kde.plasma.desktop.defaultPanel
+in plasma-desktop, copyright KDE Plasma Developers <plasma-devel@kde.org>,
+licensed LGPL-2.0-or-later, with Veldmuis modifications copyright 2026 Ruanne
+Bornman.
+
+The Veldmuis colour schemes, desktop theme metadata, and plasmarc are derived
+from Breeze Dark, copyright KDE Visual Design Group, licensed
 LGPL-2.0-or-later, with Veldmuis modifications copyright 2026 Ruanne Bornman.
 
-Upstream: https://invent.kde.org/plasma/plasma-workspace
+Upstreams:
+- https://invent.kde.org/plasma/plasma-workspace
+- https://invent.kde.org/plasma/plasma-desktop
+- https://invent.kde.org/plasma/libplasma
 
 Calamares
 ---------
