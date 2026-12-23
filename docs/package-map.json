@@ -12,7 +12,6 @@
       "veldmuis-common",
       "veldmuis-boot",
       "veldmuis-displaymanager",
-      "veldmuis-muis",
       "veldmuis-skemer",
       "veldmuis-desktop-kde",
       "veldmuis-dotfiles",
@@ -61,7 +60,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-calamares-config": {
-      "version": "20260308-76",
+      "version": "20260308-77",
       "description": "Veldmuis Calamares configuration and bootstrap scripts",
       "depends": [
         "arch-install-scripts",
@@ -208,26 +207,6 @@
       "optdepends": [],
       "provides": [],
       "conflicts": [],
-      "repository": "veldmuis-core"
-    },
-    "veldmuis-muis": {
-      "version": "1.8.9-3",
-      "description": "muis terminal emulator (prebuilt signed upstream release)",
-      "depends": [
-        "gtk3",
-        "libsoup3",
-        "webkit2gtk-4.1"
-      ],
-      "makedepends": [],
-      "optdepends": [
-        "fish: OSC 133 shell integration for the last-command bar"
-      ],
-      "provides": [
-        "muis"
-      ],
-      "conflicts": [
-        "muis"
-      ],
       "repository": "veldmuis-core"
     },
     "veldmuis-skemer": {
@@ -588,13 +567,6 @@
         "title": "Dotfiles restore",
         "description": "chezmoi and the restore helper"
       },
-      "muis": {
-        "packages": [
-          "veldmuis-muis"
-        ],
-        "title": "muis",
-        "description": "Optional Veldmuis terminal; Konsole stays the default"
-      },
       "video-wallpaper": {
         "packages": [
           "veldmuis-video-wallpaper"
@@ -636,7 +608,6 @@
       "mkinitcpio-archiso",
       "veldmuis-desktop",
       "veldmuis-calamares-config",
-      "veldmuis-muis",
       "veldmuis-dotfiles",
       "veldmuis-video-wallpaper",
       "veldmuis-wallpaper-engine",

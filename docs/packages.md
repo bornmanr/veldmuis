@@ -80,8 +80,7 @@ noto-fonts-emoji
 ```
 
 `fuse2` provides the legacy `libfuse.so.2` runtime required by many AppImages.
-Bash is the default interactive shell configured by the installer. `muis` is
-optional and is not part of `veldmuis-common`.
+Bash is the default interactive shell configured by the installer.
 
 ## Boot Policy
 
@@ -193,22 +192,6 @@ terminal. `kdeglobals` sets `TerminalApplication=konsole`, so "Open Terminal",
 the taskbar launcher, and the Calamares installer use it. Konsole is part of the
 live session and every default install.
 
-`muis`, the Veldmuis terminal, is optional. The Calamares Extras page installs
-`veldmuis-muis` only when it is selected, and the package can also be installed
-later with pacman.
-
-`veldmuis-muis` repackages the prebuilt binaries from the latest signed muis
-GitHub release. `development/resolve-muis-release.sh` verifies the release
-signature against the vendored key in `development/muis-keyring/` before pinning
-the version. The scheduled `muis Release Watch` workflow runs that resolver and
-opens a pull request when the pin changes; the pull request is opened with the
-`VELDMUIS_SYNC_TOKEN` repository secret (a fine-grained PAT with Contents and
-Pull requests read/write access) instead of the workflow token, so its
-pull-request checks run without an approval prompt. Merging it triggers the
-package refresh, which rebuilds and publishes.
-`development/check-package-repo-refresh.sh` compares the pinned recipe against
-the published `muis_version` to decide when to publish.
-
 ## Updater
 
 Veldmuis uses Skemer as its updater. `veldmuis-skemer` repackages the signed
@@ -252,7 +235,6 @@ Installer Extras rows:
 | Syncthing | `veldmuis-sync` |
 | Visual Studio Code | `code`, `github-cli` |
 | Dotfiles restore | `veldmuis-dotfiles` |
-| muis | `veldmuis-muis` |
 | opencode | `opencode` |
 | Codex CLI | `openai-codex` |
 | Video wallpapers | `veldmuis-video-wallpaper` |
@@ -343,8 +325,8 @@ It then adds:
   detection is not used.
 - The selected graphics package set.
 - Optional applications selected from the Extras page: Discord, qBittorrent,
-  Syncthing, Visual Studio Code with GitHub CLI, dotfiles restore, muis,
-  opencode, Codex CLI, video wallpapers, and Wallpaper Engine.
+  Syncthing, Visual Studio Code with GitHub CLI, dotfiles restore, opencode,
+  Codex CLI, video wallpapers, and Wallpaper Engine.
 
 Current ISO behavior: the image embeds the Veldmuis repositories and a signed
 repository of official Arch packages, and the installer resolves everything

@@ -269,9 +269,6 @@ main() {
   validate_scenario dotfiles \
     "${veldmuis_installer_base_packages[@]}" \
     "${veldmuis_installer_dotfiles_packages[@]}"
-  validate_scenario muis \
-    "${veldmuis_installer_base_packages[@]}" \
-    "${veldmuis_installer_muis_packages[@]}"
   validate_scenario opencode \
     "${veldmuis_installer_base_packages[@]}" \
     "${veldmuis_installer_opencode_packages[@]}"

@@ -78,5 +78,3 @@ declare -ag veldmuis_installer_dotfiles_packages=(
 
 declare -ag veldmuis_installer_opencode_packages=(opencode)
 declare -ag veldmuis_installer_codex_packages=(openai-codex)
-
-declare -ag veldmuis_installer_muis_packages=(veldmuis-muis)

@@ -174,30 +174,6 @@ validate_known_good_cache() {
   [[ "${actual_source_nvidia_manifest_hash}" == "${source_nvidia_manifest_hash}" ]]
 }
 
-check_muis_refresh() {
-  local pinned_muis=""
-  local published_muis=""
-  local pkgbuild="${repo_root}/packages/veldmuis-muis/PKGBUILD"
-
-  [[ -r "${pkgbuild}" ]] || return 1
-
-  pinned_muis="$(awk -F= '$1 == "pkgver" { print $2; exit }' "${pkgbuild}")"
-  [[ -n "${pinned_muis}" ]] || return 1
-
-  published_muis="$(manifest_value "${published_package_manifest}" muis_version)"
-  if [[ -z "${published_muis}" ]]; then
-    log "Published package manifest records no muis version; a muis refresh is needed."
-    return 0
-  fi
-
-  if [[ "${pinned_muis}" != "${published_muis}" ]]; then
-    log "Pinned muis version ${pinned_muis} differs from published ${published_muis}."
-    return 0
-  fi
-
-  return 1
-}
-
 main() {
   require_cmd awk
   require_cmd curl
@@ -241,11 +217,6 @@ main() {
 
   if [[ "${published_source_commit}" != "${current_source_commit}" ]]; then
     finish "true" "Repository source commit differs from the published package repository."
-    return 0
-  fi
-
-  if check_muis_refresh; then
-    finish "true" "The published muis version differs from the pinned recipe."
     return 0
   fi
 

@@ -131,7 +131,7 @@ normalize_extras_choice() {
   IFS=',' read -r -a extras <<<"${extras_choice}"
   for extra in "${extras[@]}"; do
     case "${extra}" in
-      discord|qbittorrent|syncthing|code|dotfiles|muis|opencode|codex|video-wallpaper|wallpaper-engine)
+      discord|qbittorrent|syncthing|code|dotfiles|opencode|codex|video-wallpaper|wallpaper-engine)
         validated+=("${extra}")
         ;;
       ""|None)
@@ -513,9 +513,6 @@ selected_extras_packages() {
   fi
   if extras_has dotfiles; then
     printf '%s\n' "${veldmuis_installer_dotfiles_packages[@]}"
-  fi
-  if extras_has muis; then
-    printf '%s\n' "${veldmuis_installer_muis_packages[@]}"
   fi
   if extras_has opencode; then
     printf '%s\n' "${veldmuis_installer_opencode_packages[@]}"

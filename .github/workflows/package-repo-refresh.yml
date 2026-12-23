@@ -7,18 +7,15 @@ on:
     paths:
       - packages/nvidia-580xx-src/**
       - packages/veldmuis-nvidia-legacy/**
-      - packages/veldmuis-muis/**
       - packages/veldmuis-skemer/**
       - packages/veldmuis-common/**
       - development/package-manifest.sh
       - development/build-nvidia-packages.sh
       - development/scan-nvidia-packages.sh
       - development/check-package-repo-refresh.sh
-      - development/resolve-muis-release.sh
       - development/resolve-skemer-release.sh
       - development/publish-r2-package-repo.sh
       - development/aws-r2-retry.sh
-      - development/muis-keyring/**
       - development/skemer-keyring/**
   schedule:
     - cron: "17 10 * * 0-6"
@@ -253,11 +250,6 @@ jobs:
         run: |
           set -euo pipefail
 
-          muis_version="unknown"
-          if [[ -r packages/veldmuis-muis/PKGBUILD ]]; then
-            muis_version="$(awk -F= '$1 == "pkgver" { print $2; exit }' packages/veldmuis-muis/PKGBUILD)"
-          fi
-
           {
             echo "## Package Repo Refresh Result"
             echo
@@ -265,7 +257,6 @@ jobs:
             echo "- Reason: ${{ steps.refresh_check.outputs.reason }}"
             echo "- Package build cache key: \`${{ steps.package_cache.outputs.key || 'disabled' }}\`"
             echo "- Recipe source: \`local (packages/nvidia-580xx-src)\`"
-            echo "- muis version: \`${muis_version}\`"
             echo "- Scan risk: \`${{ steps.nvidia_scan.outputs.risk }}\`"
             echo "- Current source commit: \`${{ steps.refresh_check.outputs.current_source_commit }}\`"
             echo "- Published source commit: \`${{ steps.refresh_check.outputs.published_source_commit || 'unavailable' }}\`"

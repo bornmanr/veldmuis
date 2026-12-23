@@ -94,9 +94,9 @@ For a virtual machine, attach the ISO to a VM with UEFI (OVMF) firmware before
 the first start. A VM created with legacy BIOS firmware cannot boot this media.
 
 The live session carries the same KDE Plasma desktop the image installs, plus
-Calamares and the smaller optional applications (muis, the dotfiles helper, and
-both wallpaper plugins), so the desktop can be tried before anything is written
-to disk.
+Calamares and the smaller optional applications (the dotfiles helper and both
+wallpaper plugins), so the desktop can be tried before anything is written to
+disk.
 
 If the live session does not reach a graphical desktop, reboot and use the
 safe-graphics entry. It starts the live system with:
@@ -189,14 +189,12 @@ lists, so an application you do not want is not pulled in:
 | Syncthing | `veldmuis-sync` (Syncthing, setup helper, Firefox bookmark) |
 | Visual Studio Code | `code`, `github-cli` |
 | Dotfiles restore | `veldmuis-dotfiles` (chezmoi and the restore helper) |
-| muis | `veldmuis-muis` (optional Veldmuis terminal) |
 | opencode | `opencode` |
 | Codex CLI | `openai-codex` |
 | Video wallpapers | `veldmuis-video-wallpaper` |
 | Wallpaper Engine | `veldmuis-wallpaper-engine` (needs a local Steam copy of Wallpaper Engine) |
 
 Konsole is the default terminal and is always installed with the base desktop.
-muis is optional and is added only when its row is selected.
 
 Discord and qBittorrent are installed individually so each can be removed on
 its own. There is no grouped gaming, downloads, or development metapackage.

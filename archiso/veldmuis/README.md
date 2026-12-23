@@ -11,7 +11,7 @@ live/install ISO.
   (`veldmuis-desktop`), so the desktop, the browser and the file manager can be
   used before anything is written to disk.
 - The smaller optional applications are installed too, so they can be tried
-  before being selected in the installer: muis, the dotfiles helper and the two
+  before being selected in the installer: the dotfiles helper and the two
   wallpaper plugins. Discord, qBittorrent, opencode and Codex CLI are
   install-time only; Syncthing stays out because it opened outbound connections
   during installation. Steam and Lutris are not offered.
