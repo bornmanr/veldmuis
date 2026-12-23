@@ -210,6 +210,7 @@ write_bls_entry() {
 
 ensure_fallback_initramfs() {
   local pkgbase="$1"
+  local kernel_version="$2"
   local kernel_image="${boot_root}/vmlinuz-${pkgbase}"
   local default_initrd="${boot_root}/initramfs-${pkgbase}.img"
   local fallback_initrd="${boot_root}/initramfs-${pkgbase}-fallback.img"
@@ -223,7 +224,7 @@ ensure_fallback_initramfs() {
   [[ -f "${mkinitcpio_config}" ]] || return 1
   rm -f "${tmp_fallback}"
   if ! "${mkinitcpio_bin}" \
-    -k "${kernel_image}" \
+    -k "${kernel_version}" \
     -c "${mkinitcpio_config}" \
     -S autodetect \
     -g "${tmp_fallback}" >/dev/null 2>&1; then
@@ -240,6 +241,7 @@ ensure_fallback_initramfs() {
 write_static_kernel_entries() {
   local pkgbase="$1"
   local options="$2"
+  local kernel_version="$3"
   local kernel_rel="vmlinuz-${pkgbase}"
   local initrd_rel="initramfs-${pkgbase}.img"
   local normal_id=""
@@ -256,7 +258,7 @@ write_static_kernel_entries() {
   write_bls_entry "${normal_id}" "${title}" "${sort_key}" "${kernel_rel}" "${initrd_rel}" "${options}"
   printf '%s\n' "${normal_id}" >>"${expected_static_ids_file}"
 
-  if ensure_fallback_initramfs "${pkgbase}"; then
+  if ensure_fallback_initramfs "${pkgbase}" "${kernel_version}"; then
     fallback_id="veldmuis-${pkgbase}-fallback.conf"
     title="$(static_entry_title "${pkgbase}" fallback)"
     sort_key="$(static_sort_key "${pkgbase}" fallback)"
@@ -376,7 +378,7 @@ sync_static_boot_entries() {
         options="$(kernel_cmdline)"
       fi
       if [[ -n "${options}" ]]; then
-        write_static_kernel_entries "${pkgbase}" "${options}"
+        write_static_kernel_entries "${pkgbase}" "${options}" "${version}"
         handled_static_versions+=("${version}")
         static_available=1
         continue

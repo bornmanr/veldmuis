@@ -74,6 +74,14 @@ jobs:
           set -euo pipefail
           ./development/generate-package-map.py --check
 
+      - name: Check installer smoke helpers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile \
+            development/fetch-published-iso.py \
+            development/iso-smoke-test.py
+
       - name: Check known-good NVIDIA cache helpers
         shell: bash
         run: |
