@@ -147,6 +147,9 @@ writing the target system.
 The default filesystem is ext4. An erase-disk install also creates a swap
 partition sized for normal memory pressure, without hibernation support; the
 swap choice remains editable and a hibernation-sized swap is still available.
+The installed system also enables a zram compressed swap device through
+`zram-generator` (`zram-size = min(ram / 2, 4096)`). Hibernation requires a
+hibernation-sized swap partition and manual resume configuration.
 The installer also exposes btrfs and XFS, LUKS2 encryption, and LVM.
 
 For UEFI installations, the EFI system partition is mounted at `/boot` with

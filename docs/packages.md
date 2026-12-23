@@ -57,7 +57,14 @@ networkmanager
 sudo
 veldmuis-release
 xfsprogs
+zram-generator
 ```
+
+`veldmuis-base` also installs `/etc/systemd/zram-generator.conf`, which
+configures a compressed RAM swap device with
+`zram-size = min(ram / 2, 4096)` and zstd compression. The installer still
+creates a small disk swap partition by default; hibernation requires a
+separately sized swap partition and manual resume configuration.
 
 `veldmuis-common` adds common CLI and user-facing basics:
 
@@ -67,6 +74,8 @@ bash-completion
 konsole
 veldmuis-skemer
 nano
+man-db
+less
 git
 openssh
 curl
@@ -77,10 +86,15 @@ htop
 btop
 noto-fonts
 noto-fonts-emoji
+noto-fonts-cjk
 ```
 
 `fuse2` provides the legacy `libfuse.so.2` runtime required by many AppImages.
-Bash is the default interactive shell configured by the installer.
+Bash is the default interactive shell configured by the installer. `man-db`
+and `less` provide manual pages and the default pager; `noto-fonts-cjk`
+provides Chinese, Japanese, and Korean glyph coverage. `base-devel` is not part
+of the default install; install it with pacman when building AUR packages or
+running `makepkg`.
 
 ## Boot Policy
 

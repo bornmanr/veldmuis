@@ -135,7 +135,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-base": {
-      "version": "20260305-5",
+      "version": "20260305-6",
       "description": "Minimal base metapackage for Veldmuis Linux",
       "depends": [
         "base",
@@ -147,7 +147,8 @@
         "networkmanager",
         "sudo",
         "veldmuis-release",
-        "xfsprogs"
+        "xfsprogs",
+        "zram-generator"
       ],
       "makedepends": [],
       "optdepends": [],
@@ -156,7 +157,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-common": {
-      "version": "20260305-10",
+      "version": "20260305-11",
       "description": "Common user-facing metapackage for Veldmuis Linux",
       "depends": [
         "veldmuis-base",
@@ -165,6 +166,8 @@
         "konsole",
         "veldmuis-skemer",
         "nano",
+        "man-db",
+        "less",
         "git",
         "openssh",
         "curl",
@@ -174,7 +177,8 @@
         "htop",
         "btop",
         "noto-fonts",
-        "noto-fonts-emoji"
+        "noto-fonts-emoji",
+        "noto-fonts-cjk"
       ],
       "makedepends": [],
       "optdepends": [],
