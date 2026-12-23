@@ -336,7 +336,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-branding": {
-      "version": "20260306-28",
+      "version": "20260306-29",
       "description": "Branding assets and default theme configuration for Veldmuis Linux",
       "depends": [
         "breeze",
