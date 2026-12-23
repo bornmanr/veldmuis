@@ -90,9 +90,10 @@ jobs:
           fi
 
           ./development/resolve-muis-release.sh --update-package
+          ./development/generate-package-map.py
           version="$(awk -F= '$1 == "pkgver" { print $2; exit }' packages/veldmuis-muis/PKGBUILD)"
 
-          git add -- packages/veldmuis-muis/PKGBUILD
+          git add -- packages/veldmuis-muis/PKGBUILD docs/package-map.json
           if git diff --cached --quiet; then
             echo "The pinned muis version already matches the latest signed release on ${branch}."
           else
