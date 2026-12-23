@@ -1,6 +1,6 @@
 pkgname=veldmuis-branding
 pkgver=20260306
-pkgrel=28
+pkgrel=29
 pkgdesc="Branding assets and default theme configuration for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
@@ -37,7 +37,7 @@ _payload_sha256sums=(
   "0f0779456add2067868249218f270be65a6360c25285a6765b915ce01c588b76  plasma-theme/plasmarc"
   "06b765c9615fa52980e6bfb07c5070fb402e987c13ba6ade37b526a7cd8842ef  org.veldmuis.desktop/metadata.json"
   "6b002b371df5eb7824d87c3e8d20f129a3fd94f479a83beb8c816af1c6111c51  org.veldmuis.desktop/contents/defaults"
-  "971be23a7efac019ba99c070327785e90142f0c75187d1bce0a14777ec7ff5a4  org.veldmuis.desktop/contents/layouts/org.kde.plasma.desktop-layout.js"
+  "c084d48a89c0538f186b6ae3c522d68c0bd6bdf0aea18cb9b29538272997c0c0  org.veldmuis.desktop/contents/layouts/org.kde.plasma.desktop-layout.js"
   "281d84f36adea10a6edacdb090a889fe831dbe097ce25978ad2eaa63dcda578a  org.veldmuis.desktop/contents/splash/Splash.qml"
   "606739a68533cd009d7401c25f449b2637cb66264a5358d42969fa1635ff3221  org.veldmuis.desktop/contents/splash/images/busywidget.svgz"
   "211a2bd178b148264b1ac63c478ab84e810557ff4aee4523f0ce99687a60013a  veldmuis-wallpaper/metadata.json"
@@ -45,7 +45,7 @@ _payload_sha256sums=(
   "9bceaaf249a947f4d41529902cdaa796b79978cbd4bffa4bcb359f5fb0c9393d  veldmuis-wallpaper/contents/screenshot.png"
   "01b8c32b366492ec9b25735d39238cd98fb15d3c042bbd5097398090f40202a0  ../../development/generate-brand-palette.py"
   "b9f775037e160df79b1fa3d647e17cfc0c1e587174a8448e6180ee27ba4b7aa5  ../../LICENSE"
-  "ea6b1a36b90baa9b9f548e5f1dd9f37aaefadced62858c00b0c1ac129cb92cab  ../../NOTICE"
+  "99befc82ebc8af3924f658b20216f72b57f45467f6fa8092e97b0d856f89d694  ../../NOTICE"
   "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499  ../../LICENSES/CC0-1.0.txt"
   "aaf135472f81c5b4a0dca9367e5bb5e9750032b5bebe5442b36e4c0a47430df3  ../../LICENSES/GPL-2.0-or-later.txt"
   "86dc99d7e5060915ab1dfc1378b7dd351c62088bfa74067e8aa1868c6fdba7d8  ../../LICENSES/LGPL-2.0-or-later.txt"

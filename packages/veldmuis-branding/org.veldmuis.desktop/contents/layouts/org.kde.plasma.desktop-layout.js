@@ -1,5 +1,6 @@
+// SPDX-FileCopyrightText: KDE Plasma Developers <plasma-devel@kde.org>
 // SPDX-FileCopyrightText: 2026 Ruanne Bornman
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LGPL-2.0-or-later
 
 var panel = new Panel
 var panelScreen = panel.screen
