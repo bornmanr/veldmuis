@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Ruanne Bornman
+ * SPDX-License-Identifier: CC0-1.0
+ */
+
 import QtQuick 2.15
 
 Rectangle {

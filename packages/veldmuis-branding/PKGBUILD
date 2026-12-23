@@ -1,10 +1,10 @@
 pkgname=veldmuis-branding
 pkgver=20260306
-pkgrel=27
+pkgrel=28
 pkgdesc="Branding assets and default theme configuration for Veldmuis Linux"
 arch=("any")
 url="https://github.com/bornmanr/veldmuis"
-license=("MIT" "CC-BY-SA" "GPL-2.0-or-later" "LGPL-2.0-or-later")
+license=("MIT" "CC0-1.0" "GPL-2.0-or-later" "LGPL-2.0-or-later")
 depends=(
   "breeze"
   "breeze-gtk"
@@ -26,24 +26,29 @@ sha256sums=(
 )
 _payload_sha256sums=(
   "13b6df992452624fccd943b049d64784a9ea401e089cf5cdf78f01196134aa2b  palette/veldmuis.palette"
-  "281fe1af429b947880896f98e5a1167506308d58574f424f7be24f000ae552fe  colors/Veldmuis.colors"
+  "21db9fa28d13b29dcd06a9bd07edc057ccaee910fc24ffd4a3ff99e8d938f9b8  colors/Veldmuis.colors"
   "d3917cb120f4b6ae742e54ab9a9803a8b7973758f8e858a8aa6a4b4661ea2ef1  gtk/settings-3.0.ini"
   "d3917cb120f4b6ae742e54ab9a9803a8b7973758f8e858a8aa6a4b4661ea2ef1  gtk/settings-4.0.ini"
   "4d8d27ff4a8a001eb2a88502aeab2e6760d622f1bdcbe994c9dd6998c79f3ef3  gtk/theme/index.theme"
-  "32a097e253892e1e95be34907b6663608e411706fa477450d7f405edcce33360  gtk/theme/gtk-3.0/gtk.css"
-  "3e6a34b9828e9db41e2cb287334ed6d2302c090e0ef2d48ca4a5019acd557110  gtk/theme/gtk-4.0/gtk.css"
+  "625dc03bccbc12056ebbbd50f51d4c6697704b09f204376a6f414ea929477847  gtk/theme/gtk-3.0/gtk.css"
+  "2ffc97cbd122daea32bbe23066ef20d2ba43f45900c371d436b075e00ec67b97  gtk/theme/gtk-4.0/gtk.css"
   "a44aa5a18a964e02870416bef8ba75c7a3916d5667436f8906bffc0ef741e776  plasma-theme/metadata.json"
-  "281fe1af429b947880896f98e5a1167506308d58574f424f7be24f000ae552fe  plasma-theme/colors"
+  "21db9fa28d13b29dcd06a9bd07edc057ccaee910fc24ffd4a3ff99e8d938f9b8  plasma-theme/colors"
   "0f0779456add2067868249218f270be65a6360c25285a6765b915ce01c588b76  plasma-theme/plasmarc"
   "06b765c9615fa52980e6bfb07c5070fb402e987c13ba6ade37b526a7cd8842ef  org.veldmuis.desktop/metadata.json"
   "6b002b371df5eb7824d87c3e8d20f129a3fd94f479a83beb8c816af1c6111c51  org.veldmuis.desktop/contents/defaults"
-  "fb0494c1cec1b826754f16f3e167af3c81ecfd4019d74832d31a1910d131917d  org.veldmuis.desktop/contents/layouts/org.kde.plasma.desktop-layout.js"
-  "d6d8fa5b7a09cf183e94b900481526713c4ea65f18856a1f86095e77182f7088  org.veldmuis.desktop/contents/splash/Splash.qml"
+  "971be23a7efac019ba99c070327785e90142f0c75187d1bce0a14777ec7ff5a4  org.veldmuis.desktop/contents/layouts/org.kde.plasma.desktop-layout.js"
+  "281d84f36adea10a6edacdb090a889fe831dbe097ce25978ad2eaa63dcda578a  org.veldmuis.desktop/contents/splash/Splash.qml"
   "606739a68533cd009d7401c25f449b2637cb66264a5358d42969fa1635ff3221  org.veldmuis.desktop/contents/splash/images/busywidget.svgz"
-  "b8ef66c8b922a4ae6b510dc45ab573d5b6fc0d485a80ee1034eab33b03357a5e  veldmuis-wallpaper/metadata.json"
+  "211a2bd178b148264b1ac63c478ab84e810557ff4aee4523f0ce99687a60013a  veldmuis-wallpaper/metadata.json"
   "ce59f3622432f8e862dae5532cf52e9cd6e4ed0d0d138e47252bfe0f49d47b36  veldmuis-wallpaper/contents/images/1920x1080.png"
   "9bceaaf249a947f4d41529902cdaa796b79978cbd4bffa4bcb359f5fb0c9393d  veldmuis-wallpaper/contents/screenshot.png"
-  "63a1c88d863ea083b9542cfdeb4fac799dd624e34f896138f7a247f121401458  ../../development/generate-brand-palette.py"
+  "01b8c32b366492ec9b25735d39238cd98fb15d3c042bbd5097398090f40202a0  ../../development/generate-brand-palette.py"
+  "b9f775037e160df79b1fa3d647e17cfc0c1e587174a8448e6180ee27ba4b7aa5  ../../LICENSE"
+  "29103532be48649b13f1bda117569b5f189c71eda32b333ec830d82ec0cc4b11  ../../NOTICE"
+  "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499  ../../LICENSES/CC0-1.0.txt"
+  "aaf135472f81c5b4a0dca9367e5bb5e9750032b5bebe5442b36e4c0a47430df3  ../../LICENSES/GPL-2.0-or-later.txt"
+  "86dc99d7e5060915ab1dfc1378b7dd351c62088bfa74067e8aa1868c6fdba7d8  ../../LICENSES/LGPL-2.0-or-later.txt"
 )
 
 verify() {
@@ -96,4 +101,15 @@ package() {
     "${pkgdir}/usr/share/plasma/look-and-feel/org.veldmuis.desktop/contents/splash/Splash.qml"
   install -Dm644 "${_source_root}/org.veldmuis.desktop/contents/splash/images/busywidget.svgz" \
     "${pkgdir}/usr/share/plasma/look-and-feel/org.veldmuis.desktop/contents/splash/images/busywidget.svgz"
+  install -dm755 "${pkgdir}/usr/share/licenses/${pkgname}"
+  install -Dm644 "${_source_root}/../../LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "${_source_root}/../../NOTICE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/NOTICE"
+  install -Dm644 "${_source_root}/../../LICENSES/CC0-1.0.txt" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/CC0-1.0.txt"
+  install -Dm644 "${_source_root}/../../LICENSES/GPL-2.0-or-later.txt" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/GPL-2.0-or-later.txt"
+  install -Dm644 "${_source_root}/../../LICENSES/LGPL-2.0-or-later.txt" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LGPL-2.0-or-later.txt"
 }

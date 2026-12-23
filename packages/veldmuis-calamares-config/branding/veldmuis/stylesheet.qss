@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: no
+ * SPDX-FileCopyrightText: 2026 Ruanne Bornman
  * SPDX-License-Identifier: CC0-1.0
  */
 

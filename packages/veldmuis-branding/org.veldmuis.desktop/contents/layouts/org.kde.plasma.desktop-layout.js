@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Ruanne Bornman
+// SPDX-License-Identifier: MIT
+
 var panel = new Panel
 var panelScreen = panel.screen
 

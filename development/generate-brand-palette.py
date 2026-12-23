@@ -172,12 +172,14 @@ def colours_scheme(pal: dict[str, str]) -> str:
     def section(name: str, entries: list[str]) -> list[str]:
         return [f"[{name}]", *entries, ""]
 
+    # REUSE-IgnoreStart
     out: list[str] = [
-        "# SPDX-FileCopyrightText: Veldmuis Linux",
+        "# SPDX-FileCopyrightText: 2026 Ruanne Bornman",
         "# SPDX-FileCopyrightText: KDE Visual Design Group (Breeze Dark baseline)",
         "# SPDX-License-Identifier: LGPL-2.0-or-later",
         "",
     ]
+    # REUSE-IgnoreEnd
 
     out += section(
         "ColorEffects:Disabled",
@@ -336,15 +338,17 @@ def gtk_css(pal: dict[str, str], gtk_version: int) -> str:
         "success_color": pal["positive"],
     }
 
+    # REUSE-IgnoreStart
     header = [
         "/*",
-        " * SPDX-FileCopyrightText: Veldmuis Linux",
+        " * SPDX-FileCopyrightText: 2026 Ruanne Bornman",
         " * SPDX-License-Identifier: MIT",
         " */",
         "",
         f'@import url("file://{BREEZE_GTK_SOURCE}/gtk-{gtk_version}.0/gtk.css");',
         "",
     ]
+    # REUSE-IgnoreEnd
     body: list[str] = []
     for name, value in pairs.items():
         body.append(f"@define-color {name} {value};")
