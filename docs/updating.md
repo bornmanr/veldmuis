@@ -94,9 +94,11 @@ For an optional LTS recovery kernel, install both:
 sudo pacman -S linux-lts linux-lts-headers
 ```
 
-Confirm that a usable systemd-boot entry exists for the intended recovery
-kernel. See [NVIDIA 580xx support](nvidia.md) for the full support and recovery
-boundary.
+The boot hook creates its systemd-boot entry and fallback entry automatically.
+Confirm that `veldmuis-linux-lts.conf` and
+`veldmuis-linux-lts-fallback.conf` exist under `/boot/loader/entries` before
+relying on it. See [NVIDIA 580xx support](nvidia.md) for the full support and
+recovery boundary.
 
 ## Mirror Problems
 

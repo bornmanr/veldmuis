@@ -38,6 +38,12 @@ jobs:
           set -euo pipefail
           ./development/check-repo-hygiene.sh
 
+      - name: Check boot entry sync
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./development/check-boot-sync.sh
+
       - name: Check package map data
         shell: bash
         run: |

@@ -92,7 +92,10 @@ efibootmgr
 ```
 
 It also installs a pacman hook and helper that refresh Veldmuis systemd-boot
-entries after kernel package transactions.
+entries after kernel package transactions. The helper writes one entry per
+installed kernel (including `linux-lts`) plus a fallback entry, generates a
+missing or stale fallback initramfs with `mkinitcpio -S autodetect`, and keeps
+an existing user-selected `default` in `loader.conf`.
 
 ## Display Manager
 

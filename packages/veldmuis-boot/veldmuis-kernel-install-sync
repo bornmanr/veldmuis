@@ -3,10 +3,17 @@
 set -euo pipefail
 
 kernel_install_bin="${KERNEL_INSTALL_BIN:-kernel-install}"
+mkinitcpio_bin="${MKINITCPIO_BIN:-mkinitcpio}"
+mkinitcpio_config="${MKINITCPIO_CONFIG:-/etc/mkinitcpio.conf}"
+kernel_cmdline_file="${VELDMUIS_KERNEL_CMDLINE:-/etc/kernel/cmdline}"
+machine_id_file="${VELDMUIS_MACHINE_ID_FILE:-/etc/machine-id}"
+proc_cmdline_file="${VELDMUIS_PROC_CMDLINE:-/proc/cmdline}"
+modules_root="${VELDMUIS_MODULES_ROOT:-/usr/lib/modules}"
 inspect_output=""
 boot_root=""
 entry_token=""
-static_entry_id="veldmuis-linux.conf"
+expected_static_ids=()
+handled_static_versions=()
 
 have_bls_layout() {
   if ! inspect_output="$("${kernel_install_bin}" inspect --json=short --no-pager 2>/dev/null)"; then
@@ -35,7 +42,7 @@ kernel_cmdline() {
   local cmdline=""
   local machine_id=""
 
-  if [[ -f /etc/kernel/cmdline ]]; then
+  if [[ -f "${kernel_cmdline_file}" ]]; then
     cmdline="$(
       awk '
         !/^[[:space:]]*(#|$)/ {
@@ -48,7 +55,7 @@ kernel_cmdline() {
           }
         }
         END { print "" }
-      ' /etc/kernel/cmdline
+      ' "${kernel_cmdline_file}"
     )"
   fi
 
@@ -56,7 +63,7 @@ kernel_cmdline() {
     cmdline="$(existing_loader_cmdline)"
   fi
 
-  if [[ -z "${cmdline}" && -r /proc/cmdline ]]; then
+  if [[ -z "${cmdline}" && -r "${proc_cmdline_file}" ]]; then
     cmdline="$(
       awk '
         {
@@ -69,7 +76,7 @@ kernel_cmdline() {
           }
         }
         END { print "" }
-      ' /proc/cmdline
+      ' "${proc_cmdline_file}"
     )"
 
     if [[ "${cmdline}" == *"archisobasedir="* || "${cmdline}" == *"archisosearchuuid="* ]]; then
@@ -77,8 +84,8 @@ kernel_cmdline() {
     fi
   fi
 
-  if [[ -f /etc/machine-id ]]; then
-    read -r machine_id </etc/machine-id || true
+  if [[ -f "${machine_id_file}" ]]; then
+    read -r machine_id <"${machine_id_file}" || true
   fi
 
   if [[ -n "${machine_id}" && "${cmdline}" != *"systemd.machine_id="* ]]; then
@@ -94,7 +101,7 @@ existing_loader_cmdline() {
 
   shopt -s nullglob
   for entry_path in \
-    "${boot_root}/loader/entries/${static_entry_id}" \
+    "${boot_root}/loader/entries/veldmuis-"*.conf \
     "${boot_root}/loader/entries/${entry_token}-"*.conf
   do
     [[ -f "${entry_path}" ]] || continue
@@ -121,84 +128,273 @@ existing_loader_cmdline() {
   printf '\n'
 }
 
-write_static_loader_entry() {
+kernel_pkgbase() {
+  local version="$1"
+  local pkgbase_file="${modules_root}/${version}/pkgbase"
+  local pkgbase=""
+
+  [[ -f "${pkgbase_file}" ]] || return 1
+  read -r pkgbase <"${pkgbase_file}" || true
+  [[ "${pkgbase}" =~ ^[A-Za-z0-9._+-]+$ ]] || return 1
+  printf '%s\n' "${pkgbase}"
+}
+
+static_entry_id() {
+  printf 'veldmuis-%s.conf\n' "$1"
+}
+
+static_entry_title() {
+  local pkgbase="$1"
+  local variant="${2:-}"
+
+  if [[ "${pkgbase}" == "linux" ]]; then
+    printf 'Veldmuis Linux'
+  elif [[ "${pkgbase}" == "linux-lts" ]]; then
+    printf 'Veldmuis Linux (LTS)'
+  else
+    printf 'Veldmuis Linux (%s)' "${pkgbase}"
+  fi
+  if [[ "${variant}" == "fallback" ]]; then
+    printf ' fallback'
+  fi
+  printf '\n'
+}
+
+static_sort_key() {
+  local pkgbase="$1"
+  local variant="${2:-}"
+
+  if [[ "${pkgbase}" == "linux" ]]; then
+    printf 'veldmuis'
+  else
+    printf 'veldmuis-%s' "${pkgbase}"
+  fi
+  if [[ "${variant}" == "fallback" ]]; then
+    printf -- '-fallback'
+  fi
+  printf '\n'
+}
+
+write_bls_entry() {
+  local entry_id="$1"
+  local title="$2"
+  local sort_key="$3"
+  local kernel_rel="$4"
+  local initrd_rel="$5"
+  local options="$6"
   local entries_dir="${boot_root}/loader/entries"
-  local entry_path="${entries_dir}/${static_entry_id}"
   local tmp_entry=""
-  local options=""
 
-  [[ -f "${boot_root}/vmlinuz-linux" ]]
-  [[ -f "${boot_root}/initramfs-linux.img" ]]
-
-  options="$(kernel_cmdline)"
-  [[ -n "${options}" ]]
-
+  [[ -f "${boot_root}/${kernel_rel}" ]]
+  [[ -f "${boot_root}/${initrd_rel}" ]]
   install -d -m755 "${entries_dir}"
-  tmp_entry="$(mktemp "${entries_dir}/.${static_entry_id}.XXXXXX")"
+  tmp_entry="$(mktemp "${entries_dir}/.${entry_id}.XXXXXX")"
 
   {
-    printf 'title      Veldmuis Linux\n'
-    printf 'sort-key   veldmuis\n'
-    printf 'linux      /vmlinuz-linux\n'
-    [[ -f "${boot_root}/amd-ucode.img" ]] && printf 'initrd     /amd-ucode.img\n'
-    [[ -f "${boot_root}/intel-ucode.img" ]] && printf 'initrd     /intel-ucode.img\n'
-    printf 'initrd     /initramfs-linux.img\n'
+    printf 'title      %s\n' "${title}"
+    printf 'sort-key   %s\n' "${sort_key}"
+    printf 'linux      /%s\n' "${kernel_rel}"
+    if [[ -f "${boot_root}/amd-ucode.img" ]]; then
+      printf 'initrd     /amd-ucode.img\n'
+    fi
+    if [[ -f "${boot_root}/intel-ucode.img" ]]; then
+      printf 'initrd     /intel-ucode.img\n'
+    fi
+    printf 'initrd     /%s\n' "${initrd_rel}"
     printf 'options    %s\n' "${options}"
   } >"${tmp_entry}"
 
-  mv "${tmp_entry}" "${entry_path}"
+  chmod 0644 "${tmp_entry}"
+  mv "${tmp_entry}" "${entries_dir}/${entry_id}"
 }
 
-set_static_loader_default() {
+ensure_fallback_initramfs() {
+  local pkgbase="$1"
+  local kernel_image="${boot_root}/vmlinuz-${pkgbase}"
+  local default_initrd="${boot_root}/initramfs-${pkgbase}.img"
+  local fallback_initrd="${boot_root}/initramfs-${pkgbase}-fallback.img"
+  local tmp_fallback="${boot_root}/.initramfs-${pkgbase}-fallback.img.$$"
+
+  if [[ -s "${fallback_initrd}" && "${fallback_initrd}" -nt "${default_initrd}" && "${fallback_initrd}" -nt "${kernel_image}" ]]; then
+    return 0
+  fi
+
+  command -v "${mkinitcpio_bin}" >/dev/null 2>&1 || return 1
+  [[ -f "${mkinitcpio_config}" ]] || return 1
+  rm -f "${tmp_fallback}"
+  if ! "${mkinitcpio_bin}" \
+    -k "${kernel_image}" \
+    -c "${mkinitcpio_config}" \
+    -S autodetect \
+    -g "${tmp_fallback}" >/dev/null 2>&1; then
+    rm -f "${tmp_fallback}"
+    return 1
+  fi
+  if [[ ! -s "${tmp_fallback}" ]]; then
+    rm -f "${tmp_fallback}"
+    return 1
+  fi
+  mv "${tmp_fallback}" "${fallback_initrd}"
+}
+
+write_static_kernel_entries() {
+  local pkgbase="$1"
+  local options="$2"
+  local kernel_rel="vmlinuz-${pkgbase}"
+  local initrd_rel="initramfs-${pkgbase}.img"
+  local normal_id=""
+  local fallback_id=""
+  local title=""
+  local sort_key=""
+
+  [[ -f "${boot_root}/${kernel_rel}" ]]
+  [[ -f "${boot_root}/${initrd_rel}" ]]
+
+  normal_id="$(static_entry_id "${pkgbase}")"
+  title="$(static_entry_title "${pkgbase}")"
+  sort_key="$(static_sort_key "${pkgbase}")"
+  write_bls_entry "${normal_id}" "${title}" "${sort_key}" "${kernel_rel}" "${initrd_rel}" "${options}"
+  printf '%s\n' "${normal_id}" >>"${expected_static_ids_file}"
+
+  if ensure_fallback_initramfs "${pkgbase}"; then
+    fallback_id="veldmuis-${pkgbase}-fallback.conf"
+    title="$(static_entry_title "${pkgbase}" fallback)"
+    sort_key="$(static_sort_key "${pkgbase}" fallback)"
+    write_bls_entry "${fallback_id}" "${title}" "${sort_key}" "${kernel_rel}" "initramfs-${pkgbase}-fallback.img" "${options}"
+    printf '%s\n' "${fallback_id}" >>"${expected_static_ids_file}"
+  fi
+}
+
+prune_static_entries() {
+  local entry_path=""
+  local entry_id=""
+
+  shopt -s nullglob
+  for entry_path in "${boot_root}/loader/entries/veldmuis-"*.conf; do
+    entry_id="$(basename "${entry_path}")"
+    if ! grep -qxF "${entry_id}" "${expected_static_ids_file}"; then
+      rm -f "${entry_path}"
+    fi
+  done
+  shopt -u nullglob
+}
+
+ensure_loader_default() {
   local loader_conf="${boot_root}/loader/loader.conf"
   local tmp_loader=""
+  local default_id=""
+  local current_default=""
+
+  (( ${#expected_static_ids[@]} > 0 )) || return 0
+
+  default_id="veldmuis-linux.conf"
+  if ! grep -qxF "${default_id}" "${expected_static_ids_file}"; then
+    default_id="${expected_static_ids[0]}"
+  fi
 
   install -d -m755 "${boot_root}/loader"
-  tmp_loader="$(mktemp "${boot_root}/loader/.loader.conf.XXXXXX")"
-
   if [[ -f "${loader_conf}" ]]; then
-    if grep -Eq '^default[[:space:]]+' "${loader_conf}"; then
-      sed "s/^default[[:space:]].*/default ${static_entry_id}/" "${loader_conf}" >"${tmp_loader}"
+    current_default="$(awk '$1 == "default" { print $2; exit }' "${loader_conf}")"
+    if [[ -n "${current_default}" && "${current_default}" != "${entry_token}"* ]]; then
+      return 0
+    fi
+    tmp_loader="$(mktemp "${boot_root}/loader/.loader.conf.XXXXXX")"
+    if grep -Eq '^[[:space:]]*default([[:space:]]|$)' "${loader_conf}"; then
+      sed -E "s|^[[:space:]]*default([[:space:]].*)?$|default ${default_id}|" "${loader_conf}" >"${tmp_loader}"
     else
       cat "${loader_conf}" >"${tmp_loader}"
-      printf 'default %s\n' "${static_entry_id}" >>"${tmp_loader}"
+      printf 'default %s\n' "${default_id}" >>"${tmp_loader}"
     fi
   else
-    printf 'default %s\n' "${static_entry_id}" >"${tmp_loader}"
+    tmp_loader="$(mktemp "${boot_root}/loader/.loader.conf.XXXXXX")"
+    printf 'default %s\n' "${default_id}" >"${tmp_loader}"
     printf 'timeout 3\n' >>"${tmp_loader}"
     printf 'console-mode keep\n' >>"${tmp_loader}"
   fi
 
+  chmod 0644 "${tmp_loader}"
   mv "${tmp_loader}" "${loader_conf}"
+}
+
+version_handled_statically() {
+  local version="$1"
+  local handled=""
+
+  for handled in "${handled_static_versions[@]}"; do
+    [[ "${handled}" == "${version}" ]] && return 0
+  done
+  return 1
 }
 
 remove_kernel_install_artifacts() {
   local entry_path=""
   local version=""
   local entry_prefix="${boot_root}/loader/entries/${entry_token}-"
-  local version_dir=""
 
   shopt -s nullglob
   for entry_path in "${entry_prefix}"*.conf; do
     version="${entry_path#"${entry_prefix}"}"
     version="${version%.conf}"
+    version="${version%%+*}"
+    if [[ -e "${modules_root}/${version}/vmlinuz" ]] && ! version_handled_statically "${version}"; then
+      continue
+    fi
     rm -f "${entry_prefix}${version}"*.conf
     rm -rf "${boot_root:?}/${entry_token}/${version}"
-  done
-
-  for version_dir in "${boot_root}/${entry_token}"/*; do
-    [[ -d "${version_dir}" ]] || continue
-    rm -rf "${version_dir}"
   done
   shopt -u nullglob
 
   rmdir "${boot_root}/${entry_token}" 2>/dev/null || true
 }
 
-use_static_boot_entry() {
-  [[ "${boot_root}" == "/boot" ]]
-  [[ -f "${boot_root}/vmlinuz-linux" ]]
-  [[ -f "${boot_root}/initramfs-linux.img" ]]
+static_boot_supported() {
+  local -a boot_kernels=()
+
+  [[ -d "${modules_root}" ]] || return 1
+  shopt -s nullglob
+  boot_kernels=("${boot_root}"/vmlinuz-*)
+  shopt -u nullglob
+  (( ${#boot_kernels[@]} > 0 ))
+}
+
+sync_static_boot_entries() {
+  local kernel_image=""
+  local version=""
+  local pkgbase=""
+  local options=""
+  local static_available=0
+
+  expected_static_ids_file="$(mktemp)"
+
+  shopt -s nullglob
+  for kernel_image in "${modules_root}"/*/vmlinuz; do
+    version="${kernel_image#"${modules_root}/"}"
+    version="${version%/vmlinuz}"
+    pkgbase="$(kernel_pkgbase "${version}" 2>/dev/null || true)"
+    if [[ -n "${pkgbase}" && -f "${boot_root}/vmlinuz-${pkgbase}" && -f "${boot_root}/initramfs-${pkgbase}.img" ]]; then
+      if [[ -z "${options}" ]]; then
+        options="$(kernel_cmdline)"
+      fi
+      if [[ -n "${options}" ]]; then
+        write_static_kernel_entries "${pkgbase}" "${options}"
+        handled_static_versions+=("${version}")
+        static_available=1
+        continue
+      fi
+    fi
+    "${kernel_install_bin}" add "${version}" "${kernel_image}"
+  done
+  shopt -u nullglob
+
+  mapfile -t expected_static_ids < <(sort -u "${expected_static_ids_file}" 2>/dev/null || true)
+  if (( static_available )); then
+    prune_static_entries
+    ensure_loader_default
+    remove_kernel_install_artifacts
+  else
+    prune_missing_entries
+  fi
+  rm -f "${expected_static_ids_file}"
 }
 
 sync_present_kernels() {
@@ -206,8 +402,8 @@ sync_present_kernels() {
   local version=""
 
   shopt -s nullglob
-  for kernel_image in /usr/lib/modules/*/vmlinuz; do
-    version="${kernel_image#/usr/lib/modules/}"
+  for kernel_image in "${modules_root}"/*/vmlinuz; do
+    version="${kernel_image#"${modules_root}/"}"
     version="${version%/vmlinuz}"
     "${kernel_install_bin}" add "${version}" "${kernel_image}"
   done
@@ -223,7 +419,8 @@ prune_missing_entries() {
   for entry_path in "${entry_prefix}"*.conf; do
     version="${entry_path#"${entry_prefix}"}"
     version="${version%.conf}"
-    [[ -e "/usr/lib/modules/${version}/vmlinuz" ]] && continue
+    version="${version%%+*}"
+    [[ -e "${modules_root}/${version}/vmlinuz" ]] && continue
     rm -f "${entry_prefix}${version}"*.conf
     rm -rf "${boot_root:?}/${entry_token}/${version}"
   done
@@ -237,10 +434,8 @@ main() {
   have_bls_layout || exit 0
   load_bls_paths || exit 0
 
-  if use_static_boot_entry; then
-    write_static_loader_entry
-    set_static_loader_default
-    remove_kernel_install_artifacts
+  if static_boot_supported; then
+    sync_static_boot_entries
     exit 0
   fi
 

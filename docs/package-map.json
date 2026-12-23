@@ -181,7 +181,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-boot": {
-      "version": "20260305-7",
+      "version": "20260305-8",
       "description": "UEFI boot policy metapackage for Veldmuis Linux",
       "depends": [
         "veldmuis-base",

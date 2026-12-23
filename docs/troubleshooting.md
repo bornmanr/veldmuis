@@ -167,11 +167,14 @@ entries:
 sudo arch-chroot /mnt /usr/lib/veldmuis/veldmuis-kernel-install-sync
 ```
 
-Check that `/boot` contains the expected kernel and initramfs files:
+Entries are named `veldmuis-<pkgbase>.conf` and
+`veldmuis-<pkgbase>-fallback.conf`. Check that `/boot` contains the expected
+kernel, initramfs, and fallback files, for example:
 
 ```text
 /boot/vmlinuz-linux
 /boot/initramfs-linux.img
+/boot/initramfs-linux-fallback.img
 ```
 
 ## Installed System Boots But Graphics Fail
