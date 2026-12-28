@@ -7,6 +7,7 @@ on:
     paths:
       - packages/nvidia-580xx-src/**
       - packages/veldmuis-nvidia-legacy/**
+      - packages/veldmuis-proton/**
       - packages/veldmuis-skemer/**
       - packages/veldmuis-common/**
       - development/package-manifest.sh

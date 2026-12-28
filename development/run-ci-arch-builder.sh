@@ -44,6 +44,7 @@ common_packages=(
   libpulse
   libpwquality
   lz4
+  mingw-w64-gcc
   mpv
   ninja
   pacman-contrib

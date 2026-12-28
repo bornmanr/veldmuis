@@ -341,7 +341,9 @@ Current choices:
 - `nvidia-580xx-dkms`
 
 The NVIDIA 580xx choice installs `veldmuis-nvidia-legacy` from
-`veldmuis-extra`. See [NVIDIA 580xx Support](nvidia.md).
+`veldmuis-extra`. It depends on `veldmuis-proton`, which provides the optional
+`Proton - Veldmuis` Steam compatibility tool for games affected by the Wine
+LMDB shader-cache mapping bug. See [NVIDIA 580xx Support](nvidia.md).
 
 ## Infrastructure Packages
 

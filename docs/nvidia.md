@@ -38,6 +38,7 @@ That metapackage depends on:
 ```text
 dkms
 linux-headers
+veldmuis-proton
 nvidia-580xx-dkms
 nvidia-580xx-utils
 opencl-nvidia-580xx
@@ -48,6 +49,47 @@ nvidia-580xx-settings
 
 It also declares optional `linux-lts` and `linux-lts-headers` recovery
 dependencies.
+
+## Proton - Veldmuis Compatibility Tool
+
+NVIDIA 610.88 and newer, which carry GGG's Path of Exile 2 shader fix, do not
+support Pascal cards such as the GTX 1080 Ti. The 580xx systems therefore stay
+on the last driver branch for that hardware. `veldmuis-proton` addresses the
+Wine side of the same problem instead: Wine refuses the 100 GiB LMDB mapping
+that Path of Exile uses for its `Shaders` and `Pipelines` caches unless the
+file is grown on commit (Wine MR !8451, still a draft upstream).
+
+`veldmuis-proton` is an optional `veldmuis-extra` package and a dependency of
+`veldmuis-nvidia-legacy`. It builds the patched `wineserver` and 64-bit
+`ntdll.so` from ValveSoftware/wine at the commit shipped in Proton
+Experimental `experimental-11.0-20261221-x86_64`, with the WineHQ MR !8451
+change applied. The package does not replace stock Proton and does not ship a
+full Proton runtime.
+
+`veldmuis-proton-setup` creates a per-user compatibility tool named
+`Proton - Veldmuis` under `compatibilitytools.d/` by copying the Steam-installed
+`Proton - Experimental` snapshot that matches the patched Wine build and
+overlaying the two patched files. The package runs it for each user that has a
+Steam directory during install and upgrade; it can also be run by hand. The
+copy is a frozen snapshot, so a later Steam update to Proton Experimental does
+not change the tool; a `veldmuis-proton` update changes the supported snapshot
+and refreshes the tool.
+
+Restart Steam after the tool is created. Then choose `Proton - Veldmuis` for
+the game under **Properties > Compatibility > Force the use of a specific
+Steam Play compatibility tool**. It is intended for the affected titles rather
+than as the default compatibility tool:
+
+```text
+Path of Exile 2   2694490
+Path of Exile     238960
+```
+
+The patched tool is for 64-bit games. A 32-bit game keeps the unpatched
+32-bit runtime. If Proton Experimental is not installed, or Steam has moved to
+a different Proton Experimental snapshot than the one the package patches,
+`veldmuis-proton-setup` leaves the existing tool alone and reports the version
+mismatch until the package is updated.
 
 ## Package Source
 

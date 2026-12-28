@@ -23,6 +23,7 @@
       "veldmuis-desktop"
     ],
     "veldmuis-extra": [
+      "veldmuis-proton",
       "veldmuis-nvidia-legacy",
       "veldmuis-video-wallpaper",
       "veldmuis-wallpaper-engine"
@@ -398,12 +399,39 @@
       "conflicts": [],
       "repository": "veldmuis-core"
     },
+    "veldmuis-proton": {
+      "version": "11.0.20261221-1",
+      "description": "Patched Proton compatibility tool runtime for Wine LMDB shader and pipeline caches",
+      "depends": [
+        "bash",
+        "coreutils",
+        "util-linux"
+      ],
+      "makedepends": [
+        "autoconf",
+        "automake",
+        "bison",
+        "flex",
+        "gcc",
+        "libtool",
+        "make",
+        "mingw-w64-gcc",
+        "pkgconf"
+      ],
+      "optdepends": [
+        "steam: create the Proton - Veldmuis compatibility tool from Proton Experimental"
+      ],
+      "provides": [],
+      "conflicts": [],
+      "repository": "veldmuis-extra"
+    },
     "veldmuis-nvidia-legacy": {
-      "version": "20260619-4",
+      "version": "20260619-5",
       "description": "Legacy NVIDIA 580xx support metapackage for Veldmuis Linux",
       "depends": [
         "dkms",
         "linux-headers",
+        "veldmuis-proton",
         "nvidia-580xx-dkms",
         "nvidia-580xx-utils",
         "opencl-nvidia-580xx",
