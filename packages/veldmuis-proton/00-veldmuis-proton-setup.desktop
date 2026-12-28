@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Prepare Proton - Veldmuis
+Comment=Create or refresh the Proton - Veldmuis Steam compatibility tool
+Exec=/usr/bin/veldmuis-proton-setup --quiet
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

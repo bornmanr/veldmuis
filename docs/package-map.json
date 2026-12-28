@@ -400,7 +400,7 @@
       "repository": "veldmuis-core"
     },
     "veldmuis-proton": {
-      "version": "11.0.20261221-1",
+      "version": "11.0.20261221-2",
       "description": "Patched Proton compatibility tool runtime for Wine LMDB shader and pipeline caches",
       "depends": [
         "bash",

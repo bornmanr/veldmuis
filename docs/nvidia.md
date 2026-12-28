@@ -61,12 +61,12 @@ file is grown on commit (Wine MR !8451, still a draft upstream).
 
 `veldmuis-proton` is an optional `veldmuis-extra` package and a dependency of
 `veldmuis-nvidia-legacy`. It builds the patched `wineserver` and 64-bit
-`ntdll.so` from ValveSoftware/wine at the commit shipped in Proton
-Experimental `experimental-11.0-20261221-x86_64`, with the WineHQ MR !8451
-change applied. The file-mapping patch also adds `MAP_NORESERVE`, so the
-100 GiB reservation succeeds with Linux's default `overcommit_memory=0`
-instead of failing with out-of-memory. The package does not replace stock
-Proton and does not ship a full Proton runtime.
+`ntdll.so` from the ValveSoftware/wine commit and Proton Experimental snapshot
+pinned in `packages/veldmuis-proton/PKGBUILD` and `veldmuis-proton-setup`,
+with the WineHQ MR !8451 change applied. The file-mapping patch also adds
+`MAP_NORESERVE`, so the 100 GiB reservation succeeds with Linux's default
+`overcommit_memory=0` instead of failing with out-of-memory. The package does
+not replace stock Proton and does not ship a full Proton runtime.
 
 `veldmuis-proton-setup` creates a per-user compatibility tool named
 `Proton - Veldmuis` under `compatibilitytools.d/` by copying the Steam-installed
@@ -75,7 +75,25 @@ overlaying the two patched files. The package runs it for each user that has a
 Steam directory during install and upgrade; it can also be run by hand. The
 copy is a frozen snapshot, so a later Steam update to Proton Experimental does
 not change the tool; a `veldmuis-proton` update changes the supported snapshot
-and refreshes the tool.
+and refreshes the tool. The helper is idempotent: it records the base snapshot
+and a fingerprint of the staged patched files in `.veldmuis-proton` and skips
+recopying when they already match.
+
+Skemer's privileged helper hides `/home`, so package install hooks cannot reach
+a user's Steam directory when Skemer applies an update. The package therefore
+also installs an XDG autostart entry, `00-veldmuis-proton-setup.desktop`, which
+runs `veldmuis-proton-setup --quiet` at login and refreshes the tool outside the
+Skemer helper. Steam must be restarted if the tool is created while Steam is
+already running.
+
+`Proton Recipe Watch` runs daily and compares `ValveSoftware/Proton`
+`experimental_11.0` with the pinned values. When a newer build appears it
+resolves the Wine commit, downloads the Wine archive, checks that both local
+patches still apply, and opens a pull request updating `PKGBUILD` (pkgver,
+pkgrel, `_wine_commit`, Wine tarball checksum, setup checksum) and
+`veldmuis-proton-setup` (`expected_base_version`). Merging it triggers Package
+Repo Refresh; installed systems refresh `Proton - Veldmuis` on the next setup
+run.
 
 Restart Steam after the tool is created. Then choose `Proton - Veldmuis` for
 the game under **Properties > Compatibility > Force the use of a specific

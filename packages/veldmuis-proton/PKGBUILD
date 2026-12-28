@@ -1,6 +1,6 @@
 pkgname=veldmuis-proton
 pkgver=11.0.20261221
-pkgrel=1
+pkgrel=2
 pkgdesc="Patched Proton compatibility tool runtime for Wine LMDB shader and pipeline caches"
 arch=("x86_64")
 url="https://github.com/bornmanr/veldmuis"
@@ -23,12 +23,14 @@ source=(
   "mr8451-ntdll-grow-mapped-file-on-commit.patch"
   "mr8451-map-noreserve.patch"
   "veldmuis-proton-setup"
+  "00-veldmuis-proton-setup.desktop"
 )
 sha256sums=(
   "68935b660c40743a2fa8a95777fa004713887460334c2c1e973a0f84fb02a795"
   "d7dce6adaf0616ce7144e30190bf35451b9d208e294e68af061d2df14d61e1dd"
   "615349ac3b3f37988d42386445e29672f41593a18c11386906039509fe823dc7"
-  "e43e5a4fecf4196bb80d881c74ab9e1e1814ce0e10a24460d9a22565871947cf"
+  "80593ae4423c7887b74bed470efdff662b75e8da95158c5d9cbd6c278d72a702"
+  "19f5ebec3991df98086a7a6beb3b5f82b138875c7c9d8e9e622425fba4c0365b"
 )
 makedepends=(
   "autoconf"
@@ -68,6 +70,8 @@ package() {
     "${pkgdir}/usr/lib/veldmuis/proton/files/lib/wine/x86_64-unix/ntdll.so"
   install -Dm0755 "${srcdir}/veldmuis-proton-setup" \
     "${pkgdir}/usr/bin/veldmuis-proton-setup"
+  install -Dm0644 "${srcdir}/00-veldmuis-proton-setup.desktop" \
+    "${pkgdir}/etc/xdg/autostart/00-veldmuis-proton-setup.desktop"
   install -Dm0644 "wine-${_wine_commit}/COPYING.LIB" \
     "${pkgdir}/usr/share/licenses/veldmuis-proton/COPYING.LIB"
 }

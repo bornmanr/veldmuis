@@ -108,6 +108,12 @@ jobs:
           set -euo pipefail
           ./development/check-package-publish.sh
 
+      - name: Check Proton recipe watch helpers
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./development/check-proton-recipe.sh
+
       - name: Check Calamares package source checksums
         shell: bash
         run: |
