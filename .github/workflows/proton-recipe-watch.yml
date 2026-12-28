@@ -1,0 +1,109 @@
+name: Proton Recipe Watch
+
+on:
+  schedule:
+    - cron: "41 9 * * 0-6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: veldmuis-proton-recipe-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Check Proton Experimental drift
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: refs/heads/main
+
+      - name: Check repository hygiene
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./development/check-repo-hygiene.sh
+
+      - name: Detect Proton Experimental drift
+        id: drift
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          VELDMUIS_PROTON_RECIPE_DRIFT_REPORT: ${{ runner.temp }}/veldmuis-proton-recipe-drift.md
+        run: |
+          set -euo pipefail
+          ./development/check-proton-recipe-drift.sh --report "${VELDMUIS_PROTON_RECIPE_DRIFT_REPORT}"
+
+      - name: Open Proton recipe sync pull request
+        if: steps.drift.outputs.drift == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.VELDMUIS_SYNC_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          VELDMUIS_PROTON_RECIPE_DRIFT_REPORT: ${{ runner.temp }}/veldmuis-proton-recipe-drift.md
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${GH_TOKEN:-}" ]]; then
+            echo "The VELDMUIS_SYNC_TOKEN secret is not set; cannot open the Proton recipe sync pull request." >&2
+            echo "Create a fine-grained PAT with Contents and Pull requests read/write access and store it as the VELDMUIS_SYNC_TOKEN repository secret." >&2
+            exit 1
+          fi
+
+          branch="chore/proton-recipe-sync"
+          title="Proton recipe sync"
+          body="${RUNNER_TEMP}/veldmuis-proton-recipe-sync-pr.md"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+
+          git fetch --no-tags origin main
+          main_ref="$(git rev-parse FETCH_HEAD)"
+          if git ls-remote --exit-code --heads origin "${branch}" >/dev/null 2>&1; then
+            git fetch --no-tags origin "${branch}"
+            git checkout -B "${branch}" FETCH_HEAD
+            if ! git merge --no-edit --no-ff "${main_ref}"; then
+              git merge --abort || true
+              echo "The ${branch} branch conflicts with main; resolve it by hand." >&2
+              exit 1
+            fi
+          else
+            git checkout -B "${branch}" "${main_ref}"
+          fi
+
+          ./development/sync-proton-recipe.sh
+
+          git add -- packages/veldmuis-proton/PKGBUILD packages/veldmuis-proton/veldmuis-proton-setup
+          if git diff --cached --quiet; then
+            echo "Proton package pins already match upstream on ${branch}."
+          else
+            git commit -m "chore(proton): sync Proton Experimental snapshot"
+            git push origin "HEAD:refs/heads/${branch}"
+          fi
+
+          if gh pr list --head "${branch}" --state open --json number --jq 'length' | grep -Eq '^[1-9]'; then
+            echo "A pull request for ${branch} is already open; leaving it in place."
+            exit 0
+          fi
+
+          {
+            printf 'The scheduled Proton Recipe Watch workflow found a newer ValveSoftware/Proton experimental_11.0 build and updated the `veldmuis-proton` pins.\n\n'
+            printf 'It updates `PKGBUILD` (pkgver, pkgrel, `_wine_commit`, Wine tarball and setup checksums) and `veldmuis-proton-setup` (`expected_base_version`), after checking that both local Wine patches still apply to the new Wine source.\n\n'
+            printf 'Review the diff, then merge to let the package refresh rebuild and publish. `veldmuis-proton-setup` on installed systems refreshes the `Proton - Veldmuis` tool on its next run.\n\n'
+            cat "${VELDMUIS_PROTON_RECIPE_DRIFT_REPORT}"
+          } > "${body}"
+
+          gh pr create \
+            --base main \
+            --head "${branch}" \
+            --title "${title}" \
+            --body-file "${body}"

@@ -119,6 +119,19 @@ do
   fi
 done
 
+staged_id="$(sha256sum \
+  "${stage_dir}/files/bin/wineserver" \
+  "${stage_dir}/files/lib/wine/x86_64-unix/ntdll.so" \
+  | sha256sum | awk '{print $1}')"
+marker_value="${base_version}"$'\n'"${staged_id}"
+
+if [[ -f "${target}/${marker_name}" ]] \
+  && [[ "$(<"${target}/${marker_name}")" == "${marker_value}" ]]
+then
+  say "Proton - Veldmuis is already current."
+  exit 0
+fi
+
 compat_dir="${steam_root}/compatibilitytools.d"
 mkdir -p "${compat_dir}"
 
@@ -152,7 +165,7 @@ cat > "${staging}/compatibilitytool.vdf" <<EOF
 }
 EOF
 
-printf '%s\n' "${base_version}" > "${staging}/${marker_name}"
+printf '%s\n' "${marker_value}" > "${staging}/${marker_name}"
 
 rm -rf "${target}"
 mv "${staging}" "${target}"
