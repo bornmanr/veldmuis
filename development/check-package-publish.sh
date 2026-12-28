@@ -167,6 +167,23 @@ case "${service}:${subcommand}" in
       done < <(find "${bucket_dir}/${prefix}" -type f -print0 | sort -z)
     fi
     ;;
+  s3api:delete-object)
+    while (($# > 0)); do
+      case "$1" in
+        --key)
+          key="$2"
+          shift 2
+          ;;
+        --bucket|--endpoint-url)
+          shift 2
+          ;;
+        *)
+          shift
+          ;;
+      esac
+    done
+    rm -f "${bucket_dir}/${key}"
+    ;;
   s3api:head-object)
     while (($# > 0)); do
       case "$1" in
@@ -257,17 +274,27 @@ run_publish() {
 
 test_uploads_each_payload_and_verifies_it() {
   local legacy_pkg="veldmuis-nvidia-legacy-20260619-5-any+build20261228015933"
+  local stale_key="veldmuis-extra/os/x86_64/veldmuis-stale-1-x86_64+build1.pkg.tar.zst"
 
   : > "${fake_log}"
+  mkdir -p "${bucket_dir}/veldmuis-extra/os/x86_64"
+  printf 'stale\n' > "${bucket_dir}/${stale_key}"
   run_publish >/dev/null || fail "publish failed for a complete payload set"
 
   grep -qF "s3 cp ${build_root}/staging/veldmuis-extra/os/x86_64/${legacy_pkg}.pkg.tar.zst s3://veldmuis-packages/veldmuis-extra/os/x86_64/${legacy_pkg}.pkg.tar.zst" "${fake_log}" \
     || fail "payload was not uploaded with an explicit per-file s3 cp"
   [[ -f "${bucket_dir}/veldmuis-extra/os/x86_64/${legacy_pkg}.pkg.tar.zst" ]] \
     || fail "uploaded payload is missing from the bucket"
+  [[ ! -e "${bucket_dir}/${stale_key}" ]] \
+    || fail "superseded payload was not pruned"
+  grep -qF "s3api delete-object --bucket veldmuis-packages --key ${stale_key}" "${fake_log}" \
+    || fail "superseded payload was not deleted explicitly"
+  if grep -q '^s3 sync ' "${fake_log}"; then
+    fail "publish should not use s3 sync for pruning"
+  fi
   [[ ! -e "${bucket_dir}/veldmuis-extra/os/x86_64/${legacy_pkg}.pkg.tar.zst.part" ]] \
     || fail "unexpected partial file in the bucket"
-  log "Uploads payloads explicitly and verifies the published bucket contents"
+  log "Uploads payloads explicitly, prunes superseded objects, and verifies the bucket"
 }
 
 test_missing_payload_fails_before_metadata() {
