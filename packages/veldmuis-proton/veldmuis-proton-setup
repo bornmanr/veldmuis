@@ -130,7 +130,6 @@ trap cleanup EXIT
 
 rm -rf "${staging}"
 cp -a "${base}" "${staging}"
-rm -f "${staging}/toolmanifest.vdf"
 
 install -m 0755 "${stage_dir}/files/bin/wineserver" \
   "${staging}/files/bin/wineserver"
