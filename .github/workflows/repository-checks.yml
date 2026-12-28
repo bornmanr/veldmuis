@@ -102,6 +102,12 @@ jobs:
           set -euo pipefail
           ./development/check-r2-publish-retries.sh
 
+      - name: Check package publish payload verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./development/check-package-publish.sh
+
       - name: Check Calamares package source checksums
         shell: bash
         run: |

@@ -213,18 +213,61 @@ run_aws() {
   aws_r2 -- "$@"
 }
 
+repo_payload_files() {
+  local repo_name="$1"
+  local source_dir="${stage_dir}/${repo_name}"
+
+  find "${source_dir}" -type f \
+    ! -path "${source_dir}/os/${arch}/${repo_name}.db*" \
+    ! -path "${source_dir}/os/${arch}/${repo_name}.files*" \
+    -print0 | sort -z
+}
+
 upload_repo_payloads() {
   local repo_name="$1"
   local source_dir="${stage_dir}/${repo_name}"
-  local target="s3://${bucket}/${repo_name}"
+  local file_path relative
 
-  run_aws s3 cp "${source_dir}" "${target}" \
-    --recursive \
-    --exclude "os/${arch}/${repo_name}.db*" \
-    --exclude "os/${arch}/${repo_name}.files*" \
-    --cache-control "${repo_cache_control}" \
+  while IFS= read -r -d '' file_path; do
+    relative="${file_path#"${source_dir}/"}"
+    upload_file "${file_path}" "${repo_name}/${relative}" "${repo_cache_control}"
+  done < <(repo_payload_files "${repo_name}")
+}
+
+verify_repo_payloads_bucket() {
+  local repo_name="$1"
+  local source_dir="${stage_dir}/${repo_name}"
+  local listing file_path relative key size remote_key remote_size
+  local -A remote_sizes=()
+
+  listing="$(aws_r2 --attempts "${R2_VERIFY_ATTEMPTS}" --label "list-objects ${repo_name}" -- \
+    s3api list-objects-v2 \
+    --bucket "${bucket}" \
+    --prefix "${repo_name}/" \
     --endpoint-url "${endpoint}" \
-    --only-show-errors
+    --paginate \
+    --query 'Contents[].[Key,Size]' \
+    --output text)" \
+    || die "Unable to list published payloads for ${repo_name}"
+
+  while IFS=$'\t' read -r remote_key remote_size; do
+    [[ -n "${remote_key}" ]] || continue
+    remote_sizes["${remote_key}"]="${remote_size}"
+  done <<< "${listing}"
+
+  while IFS= read -r -d '' file_path; do
+    relative="${file_path#"${source_dir}/"}"
+    key="${repo_name}/${relative}"
+    if [[ -z "${remote_sizes[${key}]+present}" ]]; then
+      die "Published payload missing from bucket: ${key}"
+    fi
+    size="$(stat -c %s "${file_path}")"
+    if [[ "${remote_sizes[${key}]}" != "${size}" ]]; then
+      die "Published payload size mismatch for ${key}: expected ${size}, found ${remote_sizes[${key}]}"
+    fi
+  done < <(repo_payload_files "${repo_name}")
+
+  log "Verified published payloads for ${repo_name}"
 }
 
 prune_repo_payloads() {
@@ -264,9 +307,11 @@ publish_repo() {
   local repo_name="$1"
 
   upload_repo_payloads "${repo_name}"
+  verify_repo_payloads_bucket "${repo_name}"
   upload_repo_metadata "${repo_name}"
   verify_repo_metadata_bucket "${repo_name}"
   prune_repo_payloads "${repo_name}"
+  verify_repo_payloads_bucket "${repo_name}"
 }
 
 upload_repo_metadata() {
@@ -375,6 +420,7 @@ main() {
   require_cmd curl
   require_cmd find
   require_cmd git
+  require_cmd stat
 
   configure_credentials
   configure_endpoint
