@@ -234,19 +234,25 @@ upload_repo_payloads() {
   done < <(repo_payload_files "${repo_name}")
 }
 
+list_repo_objects() {
+  local repo_name="$1"
+
+  aws_r2 --attempts "${R2_VERIFY_ATTEMPTS}" --label "list-objects ${repo_name}" -- \
+    s3api list-objects-v2 \
+    --bucket "${bucket}" \
+    --prefix "${repo_name}/" \
+    --endpoint-url "${endpoint}" \
+    --query 'Contents[].[Key,Size]' \
+    --output text
+}
+
 verify_repo_payloads_bucket() {
   local repo_name="$1"
   local source_dir="${stage_dir}/${repo_name}"
   local listing file_path relative key size remote_key remote_size
   local -A remote_sizes=()
 
-  listing="$(aws_r2 --attempts "${R2_VERIFY_ATTEMPTS}" --label "list-objects ${repo_name}" -- \
-    s3api list-objects-v2 \
-    --bucket "${bucket}" \
-    --prefix "${repo_name}/" \
-    --endpoint-url "${endpoint}" \
-    --query 'Contents[].[Key,Size]' \
-    --output text)" \
+  listing="$(list_repo_objects "${repo_name}")" \
     || die "Unable to list published payloads for ${repo_name}"
 
   while IFS=$'\t' read -r remote_key remote_size; do
@@ -272,16 +278,44 @@ verify_repo_payloads_bucket() {
 prune_repo_payloads() {
   local repo_name="$1"
   local source_dir="${stage_dir}/${repo_name}"
-  local target="s3://${bucket}/${repo_name}"
+  local listing file_path relative remote_key remote_size
+  local -A keep=()
 
-  run_aws s3 sync "${source_dir}" "${target}" \
-    --exclude "os/${arch}/${repo_name}.db*" \
-    --exclude "os/${arch}/${repo_name}.files*" \
-    --cache-control "${repo_cache_control}" \
-    --size-only \
-    --delete \
-    --endpoint-url "${endpoint}" \
-    --only-show-errors
+  while IFS= read -r -d '' file_path; do
+    relative="${file_path#"${source_dir}/"}"
+    keep["${repo_name}/${relative}"]=1
+  done < <(repo_payload_files "${repo_name}")
+
+  for relative in \
+    "${repo_name}.db" \
+    "${repo_name}.db.sig" \
+    "${repo_name}.db.tar.gz" \
+    "${repo_name}.db.tar.gz.sig" \
+    "${repo_name}.files" \
+    "${repo_name}.files.sig" \
+    "${repo_name}.files.tar.gz" \
+    "${repo_name}.files.tar.gz.sig"
+  do
+    keep["${repo_name}/os/${arch}/${relative}"]=1
+  done
+
+  listing="$(list_repo_objects "${repo_name}")" \
+    || die "Unable to list published payloads for ${repo_name}"
+
+  while IFS=$'\t' read -r remote_key remote_size; do
+    [[ -n "${remote_key}" ]] || continue
+    if [[ -n "${keep[${remote_key}]+present}" ]]; then
+      continue
+    fi
+    log "Deleting superseded object: ${remote_key}"
+    aws_r2 --attempts "${R2_VERIFY_ATTEMPTS}" --label "delete-object ${remote_key}" -- \
+      s3api delete-object \
+      --bucket "${bucket}" \
+      --key "${remote_key}" \
+      --endpoint-url "${endpoint}" \
+      >/dev/null \
+      || die "Unable to delete superseded object: ${remote_key}"
+  done <<< "${listing}"
 }
 
 verify_repo_metadata_bucket() {
