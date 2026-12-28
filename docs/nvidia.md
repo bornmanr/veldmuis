@@ -63,8 +63,10 @@ file is grown on commit (Wine MR !8451, still a draft upstream).
 `veldmuis-nvidia-legacy`. It builds the patched `wineserver` and 64-bit
 `ntdll.so` from ValveSoftware/wine at the commit shipped in Proton
 Experimental `experimental-11.0-20261221-x86_64`, with the WineHQ MR !8451
-change applied. The package does not replace stock Proton and does not ship a
-full Proton runtime.
+change applied. The file-mapping patch also adds `MAP_NORESERVE`, so the
+100 GiB reservation succeeds with Linux's default `overcommit_memory=0`
+instead of failing with out-of-memory. The package does not replace stock
+Proton and does not ship a full Proton runtime.
 
 `veldmuis-proton-setup` creates a per-user compatibility tool named
 `Proton - Veldmuis` under `compatibilitytools.d/` by copying the Steam-installed
