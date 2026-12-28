@@ -245,7 +245,6 @@ verify_repo_payloads_bucket() {
     --bucket "${bucket}" \
     --prefix "${repo_name}/" \
     --endpoint-url "${endpoint}" \
-    --paginate \
     --query 'Contents[].[Key,Size]' \
     --output text)" \
     || die "Unable to list published payloads for ${repo_name}"
