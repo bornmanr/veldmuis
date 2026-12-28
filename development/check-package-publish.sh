@@ -150,14 +150,12 @@ case "${service}:${subcommand}" in
           prefix="$2"
           shift 2
           ;;
-        --bucket|--endpoint-url|--query|--output|--page-size)
+        --bucket|--endpoint-url|--query|--output)
           shift 2
           ;;
-        --paginate)
-          shift
-          ;;
         *)
-          shift
+          printf 'unexpected list-objects-v2 option: %s\n' "$1" >&2
+          exit 1
           ;;
       esac
     done
