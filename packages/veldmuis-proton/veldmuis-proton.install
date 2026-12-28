@@ -1,0 +1,49 @@
+# shellcheck shell=bash
+_veldmuis_proton_users() {
+  local home user
+
+  for home in /home/*; do
+    [[ -d "${home}" ]] || continue
+    user="$(stat -c %U "${home}" 2>/dev/null || true)"
+    [[ -n "${user}" && "${user}" != "root" ]] || continue
+    if [[ -d "${home}/.local/share/Steam" \
+          || -d "${home}/.steam" \
+          || -d "${home}/.var/app/com.valvesoftware.Steam" ]]
+    then
+      printf '%s\t%s\n' "${user}" "${home}"
+    fi
+  done
+}
+
+_veldmuis_proton_setup_users() {
+  local user home
+
+  while IFS=$'\t' read -r user home; do
+    [[ -n "${user}" ]] || continue
+    if ! runuser -u "${user}" -- env HOME="${home}" \
+      /usr/bin/veldmuis-proton-setup --quiet
+    then
+      echo "veldmuis-proton: run 'veldmuis-proton-setup' as ${user} to prepare Proton - Veldmuis." >&2
+    fi
+  done < <(_veldmuis_proton_users)
+}
+
+post_install() {
+  _veldmuis_proton_setup_users
+  echo "Proton - Veldmuis appears in Steam's compatibility tool list after Steam restarts."
+  echo "Select it per game under Properties > Compatibility."
+}
+
+post_upgrade() {
+  _veldmuis_proton_setup_users
+}
+
+post_remove() {
+  local user home
+
+  while IFS=$'\t' read -r user home; do
+    [[ -n "${user}" ]] || continue
+    runuser -u "${user}" -- env HOME="${home}" \
+      /usr/bin/veldmuis-proton-setup --uninstall --quiet || true
+  done < <(_veldmuis_proton_users)
+}

@@ -1,0 +1,73 @@
+pkgname=veldmuis-proton
+pkgver=11.0.20261221
+pkgrel=1
+pkgdesc="Patched Proton compatibility tool runtime for Wine LMDB shader and pipeline caches"
+arch=("x86_64")
+url="https://github.com/bornmanr/veldmuis"
+license=("LGPL-2.1-or-later")
+depends=(
+  "bash"
+  "coreutils"
+  "util-linux"
+)
+optdepends=(
+  "steam: create the Proton - Veldmuis compatibility tool from Proton Experimental"
+)
+install="${pkgname}.install"
+options=("!debug" "!strip")
+# ValveSoftware/wine experimental_11.0 commit shipped in Proton Experimental
+# experimental-11.0-20261221-x86_64.
+_wine_commit=99e19772ac5575219e0ec8fd2ba473742a7642b7
+source=(
+  "wine-${_wine_commit}.tar.gz::https://github.com/ValveSoftware/wine/archive/${_wine_commit}.tar.gz"
+  "mr8451-ntdll-grow-mapped-file-on-commit.patch"
+  "mr8451-map-noreserve.patch"
+  "veldmuis-proton-setup"
+)
+sha256sums=(
+  "68935b660c40743a2fa8a95777fa004713887460334c2c1e973a0f84fb02a795"
+  "d7dce6adaf0616ce7144e30190bf35451b9d208e294e68af061d2df14d61e1dd"
+  "615349ac3b3f37988d42386445e29672f41593a18c11386906039509fe823dc7"
+  "e43e5a4fecf4196bb80d881c74ab9e1e1814ce0e10a24460d9a22565871947cf"
+)
+makedepends=(
+  "autoconf"
+  "automake"
+  "bison"
+  "flex"
+  "gcc"
+  "libtool"
+  "make"
+  "mingw-w64-gcc"
+  "pkgconf"
+)
+
+prepare() {
+  cd "wine-${_wine_commit}"
+  patch -Np1 -i "${srcdir}/mr8451-ntdll-grow-mapped-file-on-commit.patch"
+  patch -Np1 -i "${srcdir}/mr8451-map-noreserve.patch"
+  ./autogen.sh
+}
+
+build() {
+  mkdir -p build
+  cd build
+  # Wine's syscall trampolines do not link with makepkg's LTO flags.
+  unset CFLAGS CXXFLAGS LDFLAGS
+  "../wine-${_wine_commit}/configure" \
+    --enable-archs=x86_64,i386 \
+    --disable-tests \
+    --without-unwind
+  make -j"$(nproc)" server/wineserver dlls/ntdll/ntdll.so
+}
+
+package() {
+  install -Dm0755 "build/server/wineserver" \
+    "${pkgdir}/usr/lib/veldmuis/proton/files/bin/wineserver"
+  install -Dm0755 "build/dlls/ntdll/ntdll.so" \
+    "${pkgdir}/usr/lib/veldmuis/proton/files/lib/wine/x86_64-unix/ntdll.so"
+  install -Dm0755 "${srcdir}/veldmuis-proton-setup" \
+    "${pkgdir}/usr/bin/veldmuis-proton-setup"
+  install -Dm0644 "wine-${_wine_commit}/COPYING.LIB" \
+    "${pkgdir}/usr/share/licenses/veldmuis-proton/COPYING.LIB"
+}

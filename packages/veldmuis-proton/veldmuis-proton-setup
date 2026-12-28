@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+# Build a per-user "Proton - Veldmuis" Steam compatibility tool from the
+# installed Proton Experimental snapshot and the patched wineserver/ntdll.so
+# shipped by veldmuis-proton.
+
+set -euo pipefail
+
+readonly tool_name="Proton-Veldmuis"
+readonly display_name="Proton - Veldmuis"
+readonly expected_base_version="experimental-11.0-20261221-x86_64"
+readonly stage_dir="${VELDMUIS_PROTON_STAGE_DIR:-/usr/lib/veldmuis/proton}"
+readonly marker_name=".veldmuis-proton"
+readonly base_rel="steamapps/common/Proton - Experimental"
+
+quiet=0
+uninstall=0
+
+usage() {
+  cat <<'EOF'
+Usage: veldmuis-proton-setup [--quiet] [--uninstall]
+
+Creates ~/.local/share/Steam/compatibilitytools.d/Proton-Veldmuis from the
+Steam-installed Proton Experimental snapshot and the patched Wine runtime in
+veldmuis-proton.
+
+Options:
+  --quiet      only report errors
+  --uninstall  remove a previously created Proton-Veldmuis tool
+EOF
+}
+
+for arg in "$@"; do
+  case "${arg}" in
+    --quiet) quiet=1 ;;
+    --uninstall) uninstall=1 ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "veldmuis-proton-setup: unknown option: ${arg}" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
+
+say() {
+  if ((quiet == 0)); then
+    printf '%s\n' "$*"
+  fi
+}
+
+steam_root="${VELDMUIS_PROTON_STEAM_ROOT:-}"
+if [[ -z "${steam_root}" ]]; then
+  for candidate in \
+    "${XDG_DATA_HOME:-${HOME}/.local/share}/Steam" \
+    "${HOME}/.steam/steam" \
+    "${HOME}/.steam/root" \
+    "${HOME}/.var/app/com.valvesoftware.Steam/.local/share/Steam"
+  do
+    if [[ -f "${candidate}/${base_rel}/version" ]]; then
+      steam_root="${candidate}"
+      break
+    fi
+  done
+fi
+
+if [[ -z "${steam_root}" ]]; then
+  if ((uninstall == 1)); then
+    exit 0
+  fi
+  say "Proton - Experimental was not found in this user's Steam libraries."
+  say "Install Proton Experimental in Steam, then run veldmuis-proton-setup."
+  exit 0
+fi
+
+target="${steam_root}/compatibilitytools.d/${tool_name}"
+
+if ((uninstall == 1)); then
+  if [[ -f "${target}/${marker_name}" ]]; then
+    rm -rf "${target}"
+    say "Removed ${target}."
+  fi
+  exit 0
+fi
+
+base="${steam_root}/${base_rel}"
+for required in \
+  "version" \
+  "proton" \
+  "files/bin/wineserver" \
+  "files/lib/wine/x86_64-unix/ntdll.so"
+do
+  if [[ ! -e "${base}/${required}" ]]; then
+    echo "veldmuis-proton-setup: missing ${base}/${required}" >&2
+    exit 1
+  fi
+done
+
+base_version="$(tr -d '\r\n' < "${base}/version")"
+case "${base_version}" in
+  *"${expected_base_version}"*) ;;
+  *)
+    echo "veldmuis-proton-setup: installed Proton Experimental is '${base_version}'," >&2
+    echo "but this veldmuis-proton package patches ${expected_base_version}." >&2
+    echo "Update the system or install the matching Proton Experimental build, then retry." >&2
+    exit 1
+    ;;
+esac
+
+for required in \
+  "files/bin/wineserver" \
+  "files/lib/wine/x86_64-unix/ntdll.so"
+do
+  if [[ ! -f "${stage_dir}/${required}" ]]; then
+    echo "veldmuis-proton-setup: missing ${stage_dir}/${required}; reinstall veldmuis-proton." >&2
+    exit 1
+  fi
+done
+
+compat_dir="${steam_root}/compatibilitytools.d"
+mkdir -p "${compat_dir}"
+
+staging="${compat_dir}/.${tool_name}.tmp.$$"
+cleanup() {
+  rm -rf "${staging}"
+}
+trap cleanup EXIT
+
+rm -rf "${staging}"
+cp -a "${base}" "${staging}"
+
+install -m 0755 "${stage_dir}/files/bin/wineserver" \
+  "${staging}/files/bin/wineserver"
+install -m 0755 "${stage_dir}/files/lib/wine/x86_64-unix/ntdll.so" \
+  "${staging}/files/lib/wine/x86_64-unix/ntdll.so"
+
+cat > "${staging}/compatibilitytool.vdf" <<EOF
+"compatibilitytools"
+{
+	"compat_tools"
+	{
+		"${tool_name}"
+		{
+			"install_path" "."
+			"display_name" "${display_name}"
+			"from_oslist" "windows"
+			"to_oslist" "linux"
+		}
+	}
+}
+EOF
+
+printf '%s\n' "${base_version}" > "${staging}/${marker_name}"
+
+rm -rf "${target}"
+mv "${staging}" "${target}"
+trap - EXIT
+
+say "Proton - Veldmuis is ready in ${target}."
+say "Restart Steam, then select '${display_name}' in the game's Properties > Compatibility."
+say "Affected titles: Path of Exile 2 (appid 2694490) and Path of Exile (appid 238960)."
