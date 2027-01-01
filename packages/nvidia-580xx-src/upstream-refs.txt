@@ -1,5 +1,5 @@
 # Upstream AUR commits that the vendored recipes were copied from.
 # Update this file together with packages/nvidia-580xx-src/<base> when syncing.
-nvidia-580xx-utils 7b6fe3fa1f0fc6af531f553c5be15d51c824f237
+nvidia-580xx-utils 444a1747c95f22195d5932f9a7515cfbe3e84671
 lib32-nvidia-580xx-utils ba5d41b7a2b123ba2ad516b8c82f75028c640d8c
 nvidia-580xx-settings 93bae6d551ec308b3dca6bcd8c1ad18d332c967d
